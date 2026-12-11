@@ -7,9 +7,9 @@ Um jogo de exploração espacial em português, com arte ilustrada, expedições
 **[Baixar APK 1.2.1](https://github.com/Urcodione/orbita/releases/download/v1.2.1/orbita-1.2.1.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v1.2.1) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
 
 <p align="center">
-  <img src="docs/images/planeta.png" width="240" alt="Tela de exploração orbital do planeta Auralis">
-  <img src="docs/images/sistema.png" width="240" alt="Mapa de Porto Boreal com planetas, entreposto e Olho de Íris">
-  <img src="docs/images/nave.png" width="240" alt="Nave de exploração com casco claro, detalhes dourados e cabine azul">
+  <img src="docs/images/planeta.png" width="190" alt="Tela de exploração orbital do planeta Auralis">
+  <img src="docs/images/sistema.png" width="190" alt="Mapa de Porto Boreal com planetas, entreposto e Olho de Íris">
+  <img src="docs/images/nave.png" width="190" alt="Nave de exploração com casco claro, detalhes dourados e cabine azul">
 </p>
 
 ## Uma saída, muitas escolhas
