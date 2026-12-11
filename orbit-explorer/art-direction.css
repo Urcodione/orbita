@@ -1,0 +1,587 @@
+/* Órbita — bronze instruments, ivory lettering and a quiet forest-black canvas.
+   This is the final visual layer. Game state, painted sprites, rarity and biome
+   colors remain owned by their existing components. */
+html:has(#orbit-game),body:has(#orbit-game){background:#07120f}
+.og-emulator{width:100%;height:100dvh;min-height:0;padding:0;background:#07120f;overflow:hidden}
+#orbit-game{
+  --og-bg:#07120f;--og-panel:#10201a;--og-panel-raised:#182b22;
+  --og-line:#b98b4b4d;--og-line-strong:#b98b4b99;
+  --og-text:#f3ead5;--og-dim:#b9bba7;--og-orange:#efbd74;
+  --og-blue:#d6bd8b;--og-green:#abc68b;--og-red:#f0a18c;
+  --og-cosmic:#b8a0d3;--og-cosmic-ink:#1c1b24;--og-cosmic-glow:#e0cee9;
+  --og-heading-font:Georgia,"Times New Roman",serif;
+  width:100%;height:100dvh;max-width:none;max-height:100dvh;
+  border:0;border-radius:0;box-shadow:none;background-color:var(--og-bg);
+  font-family:"Segoe UI","Trebuchet MS",Arial,sans-serif;
+  grid-template-rows:54px 48px minmax(0,1fr) 58px 6px;
+}
+#orbit-game .og-device-camera{display:none}
+#orbit-game :is(button,input,select,textarea){font-family:inherit}
+#orbit-game :is(button,input,select,textarea):focus-visible{outline:2px solid var(--og-orange);outline-offset:3px}
+#orbit-game button:disabled{opacity:.48}
+#orbit-game :is(.og-header,.og-resources,.og-tabs,.og-home-indicator){background:#0b1813}
+#orbit-game .og-header{padding:6px 18px 0}
+#orbit-game .og-brand{color:#f5e8c8;letter-spacing:2.2px}
+#orbit-game .og-brand small{color:var(--og-dim);letter-spacing:.4px}
+#orbit-game .og-emblem:after{background:#0b1813}
+#orbit-game .og-resources{border-bottom:1px solid var(--og-line);padding:4px 18px 7px}
+#orbit-game .og-meter{background:#3c45332e}
+#orbit-game .og-meter i{box-shadow:none}
+#orbit-game .og-resource strong{font-variant-numeric:tabular-nums;color:var(--og-text)}
+#orbit-game .og-resource.is-low strong{color:var(--og-red)}
+#orbit-game .og-stage{background:#07120f}
+#orbit-game .og-shade{background:linear-gradient(180deg,#07120f18 25%,#07120f00 48%,#07120f99 78%,#07120f 100%)}
+#orbit-game .og-heading{z-index:2;text-shadow:0 2px 12px #0008}
+#orbit-game .og-heading h1{font-family:var(--og-heading-font);font-weight:400;letter-spacing:-.6px;color:#f5e8c8}
+#orbit-game .og-eyebrow{color:#c3b691;letter-spacing:1.65px;font-size:9px}
+#orbit-game .og-context h2{font-family:var(--og-heading-font);font-size:22px;color:#f5e8c8;letter-spacing:0}
+#orbit-game .og-context p{color:var(--og-dim)}
+#orbit-game .og-context .og-subtle{color:#a7ad96}
+#orbit-game .og-camera-control{background:#0d1d17cf;border:1px solid var(--og-line-strong);color:var(--og-orange)}
+#orbit-game .og-round,#orbit-game .og-history-controls button{background:#16281f;border:1px solid var(--og-line);color:var(--og-orange);border-radius:10px}
+#orbit-game .og-round{letter-spacing:1px}
+#orbit-game .og-tabs{border-top:1px solid var(--og-line);padding:4px 8px 0}
+#orbit-game .og-tabs button{color:#a8ad97;border-radius:10px;gap:2px}
+#orbit-game .og-tabs button.is-active{background:#233425;color:#f0c789;box-shadow:inset 0 1px #ba925147}
+#orbit-game .og-tabs button>span{font-weight:400}
+#orbit-game .og-home-indicator:after{background:#a99a7355}
+
+/* Shared instruments and actions. Explicit component lists avoid recoloring
+   art atlases, ship paint swatches, climate tags or rarity indicators. */
+#orbit-game :is(.og-button,.og-link,.og-button.secondary,.og-ship-back,.og-lab-back,
+  .og-panel-navigation>button,.og-page-controls button,.og-trade-quantity button,
+  .og-capacity-tools button,.og-service-selector button,.og-site-choices button,
+  .og-menu-resume,.og-trail-picker button,button.og-lab-ingredient){
+  background:#15271e;border:1px solid var(--og-line-strong);color:var(--og-text);
+  border-radius:10px;box-shadow:inset 0 1px #eee1bc08;
+}
+#orbit-game .og-button.primary{background:linear-gradient(180deg,#56452a,#342e20);border:1px solid #dca957;color:#ffe5b5;box-shadow:inset 0 1px #ffdfa02e,0 5px 16px #0002;font-weight:600}
+#orbit-game .og-button.primary:not(:disabled):hover{background:linear-gradient(180deg,#6a5330,#443822);border-color:#f3c47e}
+#orbit-game .og-button:not(.primary):not(:disabled):hover{background:#263b2a}
+#orbit-game .og-link[aria-pressed=true],#orbit-game .og-part-actions .og-button[aria-pressed=true]{background:#31412b;border-color:#c6a76f;color:#f1d39c}
+#orbit-game .og-sheet-close{background:#213026;border:1px solid var(--og-line);color:#e9d8b6}
+#orbit-game .og-field-energy strong{color:#f1d49b}
+#orbit-game .og-field-energy.is-warning>div:last-child strong{color:var(--og-orange)}
+#orbit-game .og-field-energy.is-danger strong{color:var(--og-red)}
+#orbit-game .og-control-symbol{color:var(--og-orange)}
+#orbit-game :is(.og-control-caption,.og-menu-tile small,.og-action-dock .og-control-caption,
+  .og-service-action .og-control-caption,.og-panel-figure .og-control-caption,
+  .og-rescue-control .og-control-caption,.og-salvage-actions>button .og-control-caption){
+  color:#ecd8af;background:#101e17ed;border-color:var(--og-line-strong);text-shadow:none;
+}
+#orbit-game .og-menu-tile,#orbit-game button.og-panel-figure{color:var(--og-text)}
+#orbit-game #og-context .og-link:has(.og-control-symbol){background:#102019;border-color:var(--og-line-strong)}
+#orbit-game .og-panel-navigation .og-back-control{background:#0c1913e8!important;border:1px solid var(--og-line-strong)}
+#orbit-game .og-backup-actions button.og-panel-figure{background:#15271e!important;border-color:var(--og-line-strong)!important}
+#orbit-game .og-sheet-footer>button.og-panel-figure{color:var(--og-text)}
+#orbit-game :is(.og-back-control,.og-cosmic-control,.og-object-arrow,.og-object-switch button){color:#e3c68d}
+#orbit-game :is(.og-back-control .og-control-caption,.og-cosmic-control .og-control-caption,.og-object-arrow small,.og-object-switch button small){color:#c3b591}
+#orbit-game :is(.og-menu-tile,#og-context .og-figure-control):focus-visible{outline-color:var(--og-orange)}
+@media(hover:hover){
+  #orbit-game :is(.og-link,.og-button.secondary,.og-ship-back,.og-lab-back,button.og-lab-ingredient,
+    .og-lab-type,.og-lab-parts-link,.og-lab-component,.og-lab-recipe,.og-catalog-system,
+    .og-atlas-tile,.og-menu-tile,.og-fleet-card,.og-xeno-tile):not(:disabled):hover{
+    background-color:#26392a;border-color:#c8a268;color:#f6e5bf;
+  }
+}
+#orbit-game :is(.og-link,.og-button.secondary,.og-ship-back,.og-lab-back,button.og-lab-ingredient):not(:disabled):active{
+  background:#0d1a13;border-color:#d6b174;box-shadow:inset 0 2px 5px #0005;
+}
+
+/* Every sheet uses the same matte chassis; artwork stays inside its own frame. */
+#orbit-game .og-sheet-backdrop{background:#07120ff2;backdrop-filter:blur(8px)}
+#orbit-game .og-sheet,#orbit-game .og-sheet[data-room]{background:#10201a;color:var(--og-text)}
+#orbit-game .og-sheet-header h2{font-family:var(--og-heading-font);font-size:23px;letter-spacing:-.3px;color:#f4e4c0}
+#orbit-game .og-sheet-content{scrollbar-color:#8d7549 transparent}
+#orbit-game .og-sheet :is(p,.og-note){color:var(--og-dim)}
+#orbit-game .og-sheet :is(h3,.og-catalog-identity strong,.og-atlas-detail>strong){color:var(--og-text)}
+#orbit-game .og-sheet-footer,#orbit-game .og-divider{border-color:var(--og-line)}
+#orbit-game .og-page-status{color:#c2b38e}
+#orbit-game .og-room-heading{
+  background-color:#0b1712;
+  background-image:linear-gradient(180deg,#07120f33,transparent 38%,transparent 60%,#07120fe8),var(--og-room-image);
+  border-bottom:1px solid var(--og-line);
+}
+#orbit-game .og-room-heading :is(.og-place-exit,.og-sheet-close){background:#0a1812e8!important;color:#f5e4bd!important;border-color:var(--og-line-strong)}
+#orbit-game .og-place-exit{color:#d6c18f!important}
+#orbit-game :is(input,select,textarea),#orbit-game #og-module-choice,#orbit-game .og-atlas-picker select{
+  background:#0b1912;color:var(--og-text);border:1px solid var(--og-line-strong);border-radius:9px;accent-color:var(--og-orange);
+}
+#orbit-game :is(input,textarea)::placeholder{color:#a7a88f}
+#orbit-game :is(.og-sheet-tabs,.og-lab-tabs,.og-map-levels){background:#0c1913ed;border:1px solid var(--og-line-strong);border-radius:12px}
+#orbit-game :is(.og-sheet-tabs,.og-lab-tabs,.og-map-levels) button{color:var(--og-dim)}
+#orbit-game :is(.og-sheet-tabs button.is-active,.og-sheet-tabs button[aria-pressed=true],
+  .og-lab-tabs button[aria-pressed=true],.og-map-levels button.is-active){background:#30402b;color:#f4d79e;box-shadow:inset 0 0 0 1px #b98b4b59}
+#orbit-game :is(.og-catalog-tabs button,.og-atlas-tabs button,.og-maintenance-tabs button,
+  .og-market-categories button,.og-post-tabs button){background:#14251c;border-color:var(--og-line);color:var(--og-dim)}
+#orbit-game :is(.og-catalog-tabs button,.og-atlas-tabs button,.og-maintenance-tabs button,
+  .og-market-categories button,.og-post-tabs button)[aria-pressed=true]{background:#30402b;border-color:#c7a263;color:#f4d79e}
+
+/* Workshop, trading, catalog, ship cards and civilization services. */
+#orbit-game :is(.og-module,.og-site,.og-anomaly,.og-lab-type,.og-lab-parts-link,
+  .og-lab-recipe,.og-lab-component,.og-catalog-system,.og-catalog-record,.og-catalog-mystery,
+  .og-atlas-tile,.og-atlas-detail,.og-collection-slot.is-unknown,.og-trade-tile,
+  .og-service-preview,.og-service-offer,.og-service-report,.og-project-dock,
+  .og-civ-entry,.og-civ-cards>article,.og-civ-offer,.og-alliance-next,
+  .og-fleet-card,.og-fleet-hint,.og-xeno-tile,.og-xeno-hint,.og-xeno-module,
+  .og-xeno-toolcard,.og-xeno-howto,.og-contract-card,.og-component-slot,
+  .og-recovered-part,.og-delivery-item,.og-task-gauges>div,.og-route-reserves>div,
+  .og-descent-facts .og-fact,.og-protection-checks>div,.og-record-pair div,
+  .og-record-row,.og-record-achievement,.og-collection-progress,.og-descent-launch){
+  background:#16271e;border-color:var(--og-line);box-shadow:inset 0 1px #ecd8af04;
+}
+#orbit-game .og-sheet[data-room] .og-trade-tile{background:#16271ef0}
+#orbit-game .og-sheet[data-room] .og-lab-fixed{background:#102019ed}
+#orbit-game .og-module-code,#orbit-game .og-module-code.og-painted-module{background-color:#0b1a13;border-color:var(--og-line)}
+#orbit-game .og-item-card{background:radial-gradient(ellipse at 50% 20%,#36452b,#102019 70%);border-color:var(--rarity)}
+#orbit-game .og-item-card.is-cosmic{background:radial-gradient(ellipse at 50% 25%,#3b324659,#102019 75%);border-color:var(--og-cosmic)}
+#orbit-game .og-product-identity{background:radial-gradient(ellipse at 30% 45%,#34462c,#15251c);border-color:var(--og-line-strong)}
+#orbit-game :is(.og-market-card,.og-delivery-special){background:linear-gradient(145deg,#223427,#101d16);border-color:var(--og-line-strong)}
+#orbit-game .og-market-display{background:radial-gradient(ellipse at bottom,#bc9b4a22,transparent 65%)}
+#orbit-game :is(.og-card-metrics>div,.og-service-budget,.og-market-prices>span,.og-voyage-summary span,
+  .og-task-sequence span,.og-storage-object>b,.og-evacuation-loss){background:#0a1812cc;border-color:var(--og-line);color:var(--og-text)}
+#orbit-game :is(.og-card-tools,.og-lab-stock,.og-lab-ingredient,.og-lab-fit-row,.og-lab .og-lab-use){border-color:var(--og-line)}
+#orbit-game .og-card-metrics strong,#orbit-game .og-record-pair strong,#orbit-game .og-record-row strong{color:var(--og-text)}
+#orbit-game .og-card-crest,#orbit-game .og-card-specialty{color:var(--rarity)}
+#orbit-game .og-lab-stock strong{color:#e5d2a4}
+#orbit-game .og-lab-parts-link strong,#orbit-game .og-lab-parts-link .og-lab-icon{color:var(--og-orange)}
+#orbit-game :is(.og-lab-type small,.og-lab .og-lab-description,.og-lab-recipe-meta>span,
+  .og-lab-recipe-label,.og-lab .og-lab-batch-note,.og-lab .og-lab-note,.og-lab-effect-label span,
+  .og-lab-fit-row>span,.og-lab-fit-row i,.og-lab-fit-row b,.og-lab .og-lab-use,
+  .og-lab-progress>span,.og-lab-quantity i,.og-trade-tile small,.og-trade-balance,
+  .og-product-identity small,.og-card-metrics small,.og-card-tools button,
+  .og-service-preview h3 span,.og-service-budget>small,.og-service-budget strong small,
+  .og-maintenance-tabs small,.og-atlas-tile small,.og-atlas-summary small,
+  .og-atlas-detail>small,.og-atlas-picker,.og-record-pair small,.og-record-row small,
+  .og-record-empty,.og-record-achievement,.og-record-achievement strong,
+  .og-collection-progress span,.og-market-prices small,.og-market-stock,
+  .og-storage-capacity,.og-fleet-hero span,.og-fleet-body small,.og-fleet-empty,
+  .og-fleet-count,.og-xeno-summary span,.og-xeno-heading,.og-xeno-empty,.og-xeno-reason,
+  .og-xeno-hint small,.og-xeno-rune small,.og-xeno-tile small,.og-xeno-hero small,
+  .og-xeno-module small,.og-xeno-toolcard small,.og-trail-picker small,
+  .og-studio-preview>small,.og-studio-note,.og-audio-hero small,.og-contract-card small,
+  .og-route-preflight>small,.og-component-slot>small,.og-recovered-part small,
+  .og-recovered-part div>span,.og-service-comparison){color:var(--og-dim)}
+#orbit-game button.og-lab-ingredient .og-lab-ingredient-name small{color:var(--og-dim)}
+#orbit-game :is(.og-lab-effect-label,.og-lab-capabilities,.og-lab .og-lab-target,.og-component-slot>b){color:#e3c88e}
+#orbit-game .og-lab .og-lab-target{background:#0d1c14;border-color:var(--og-line-strong)}
+#orbit-game :is(.og-lab-quantity strong,.og-lab-quantity small,.og-lab-fit-row strong,.og-lab-progress strong,.og-lab .og-lab-world,.og-lab-ready){color:var(--og-green)}
+#orbit-game :is(.og-lab-ingredient.is-missing .og-lab-quantity strong,.og-lab-ingredient.is-missing .og-lab-quantity small,.og-lab-missing,.og-lab-fit-row.is-down strong,.og-lab .og-lab-world.is-down){color:var(--og-red)}
+#orbit-game :is(.og-catalog-track,.og-lab-progress progress,.og-lab-progress progress::-webkit-progress-bar){background:#35402e}
+#orbit-game .og-lab-progress progress::-webkit-progress-value{background:var(--og-green)}
+#orbit-game .og-lab-progress progress::-moz-progress-bar{background:var(--og-green)}
+#orbit-game progress,#orbit-game meter{accent-color:var(--og-green)}
+#orbit-game .og-record-achievement progress{accent-color:var(--og-orange)}
+#orbit-game .og-atlas-unknown{background:radial-gradient(circle at 30% 25%,#34402c,#0b1710);color:#afa680}
+#orbit-game .og-silhouette{background:radial-gradient(ellipse,#5d653644,transparent 70%)}
+#orbit-game .og-silhouette b{color:#c0b58e}
+#orbit-game .og-install-tag,#orbit-game .og-fleet-badge{background:#35452b;color:#d8e8bd}
+#orbit-game .og-fleet-card.is-active,#orbit-game .og-xeno-tile.is-captured{border-color:var(--og-green)}
+#orbit-game .og-fleet-hero,#orbit-game .og-studio-preview,#orbit-game .og-station-portrait{background:radial-gradient(ellipse at 40% 50%,#657c382d,transparent 70%)}
+#orbit-game :is(.og-fleet-merchant,.og-fleet-trait,.og-record-achievement.is-earned){background:linear-gradient(110deg,#342d1d,#17281d);border-color:#b98b4b99}
+#orbit-game :is(.og-fleet-trait b,.og-fleet-merchant small,.og-fleet-hero small,.og-record-title,.og-record-when){color:var(--og-orange)}
+#orbit-game :is(.og-fleet-hero strong,.og-fleet-body strong,.og-fleet-lore,.og-fleet-traits li,
+  .og-fleet-count strong,.og-fleet-trait span,.og-xeno-lore,.og-xeno-tile){color:var(--og-text)}
+#orbit-game :is(.og-fleet-unlocks,.og-fleet-hint,.og-fleet-unlocks strong,.og-xeno-summary strong,.og-xeno-hero span,.og-xeno-tool,.og-alliance-next b){color:var(--og-green)}
+#orbit-game .og-record-achievement.is-earned b{background:var(--og-orange);border-color:var(--og-orange);color:#282114}
+#orbit-game :is(.og-xeno-runecard,.og-rune-slot,.og-xeno-rune){background:linear-gradient(120deg,#241f29,#112019);border-color:#9981ae88}
+#orbit-game :is(.og-xeno-runecard.is-locked,.og-rune-slot:not(.is-filled)){background:#101d16}
+#orbit-game .og-xeno-signal{background:#211d27de;border-color:#9c80b277;color:#e0cee9}
+
+/* Story, mission, tutorial and event feedback share the same visual grammar. */
+#orbit-game :is(.og-mission-objective,.og-quest-card,.og-quest-vendor,.og-gate-resistance,
+  .og-mission-compact,.og-gate-title,.og-journey-purpose,.og-journey-banner,
+  .og-story-receipt,.og-encounter-clue,.og-alliance-story,.og-mission-transmission){background:#19291f;border-color:var(--og-line-strong)}
+#orbit-game :is(.og-campaign-cover,.og-campaign-poster){background-color:#101b14;border-color:var(--og-line-strong)}
+#orbit-game .og-campaign-cover>div:last-child{background:linear-gradient(transparent,#0d1a15eb 47%,#0d1a15)}
+#orbit-game .og-sheet[data-sheet=campaign] .og-gate-cover>div:last-child{background:#101d16eb}
+#orbit-game .og-campaign-rack>div{background:#14231b;border-color:var(--og-line)}
+#orbit-game .og-campaign-rack>.is-ready{border-color:#bf9b60;box-shadow:inset 0 0 15px #a9903e13}
+#orbit-game .og-mission-progress{background:#0b1913a8}
+#orbit-game :is(.og-campaign-cover h3,.og-mission-objective h3,.og-quest-vendor h3,.og-gate-resistance strong){color:var(--og-text)}
+#orbit-game :is(.og-campaign-cover small,.og-mission-objective>small,.og-quest-card small,
+  .og-quest-vendor small,.og-mission-location,.og-quest-card b,.og-campaign-rack b,
+  .og-mission-ready,.og-mission-transmission small,.og-mission-compact>small,
+  .og-gate-title small,.og-journey-purpose small,.og-journey-next small,.og-journey-next b,
+  .og-journey-banner b,.og-story-receipt small,.og-story-receipt b){color:#d9bb82}
+#orbit-game :is(.og-campaign-cover p,.og-mission-objective p,.og-quest-card p,.og-quest-lock,
+  .og-gate-resistance span,.og-mission-transmission p){color:var(--og-dim)}
+#orbit-game .og-journey-track{background:linear-gradient(110deg,#15261df2,#292b1eea);border:1px solid var(--og-line);box-shadow:none}
+#orbit-game .og-journey-track>span{color:#dfc18a}
+#orbit-game .og-journey-rack i{background:#435039}
+#orbit-game .og-journey-rack i.is-done{background:#c3a05f}
+#orbit-game .og-journey-rack i.is-current{background:#e4cc99}
+#orbit-game .og-campaign-stages i{background:#18271e;border-color:#776c43;color:#aca78c}
+#orbit-game .og-campaign-stages .is-current{border-color:#dfbc77;color:#ffe1a3;box-shadow:0 0 12px #c28a2922}
+#orbit-game .og-campaign-stages .is-done{color:#241f13;background:#c4a064;border-color:#c4a064}
+#orbit-game .og-campaign-tabs button[aria-pressed=true]{background:#34402b;color:#f4d79e;border-color:#c6a46b}
+#orbit-game .og-story-receipt.is-progress,#orbit-game .og-delivery-stamp.is-story{background:linear-gradient(110deg,#30351f,#1b2821);border-color:#b49c65}
+#orbit-game .og-story-clip,#orbit-game .og-xeno-cine,#orbit-game .og-arrival{background:#07120f;color:var(--og-text)}
+#orbit-game .og-story-pan .og-campaign-scene{background-color:#07120f}
+#orbit-game .og-story-clip:after{background:linear-gradient(transparent 40%,#07120f 61%)}
+#orbit-game .og-story-caption{background:linear-gradient(transparent,#07120f 12%)}
+#orbit-game .og-story-caption h2{font-family:var(--og-heading-font);font-weight:400;color:#f6e6c2}
+#orbit-game :is(.og-story-top>span,.og-story-caption>small){color:#d7bc88}
+#orbit-game .og-story-caption p{color:#c4c3ad}
+#orbit-game :is(.og-story-top button,.og-story-controls button){background:#17271fe8;border-color:var(--og-line-strong);color:var(--og-text)}
+#orbit-game .og-story-controls button:last-child{background:#d2ad69;color:#211e13}
+#orbit-game .og-story-progress i{background:#76694055}
+#orbit-game .og-story-progress .is-current{background:#e5bf79;box-shadow:0 0 10px #cfa04b33}
+#orbit-game .og-story-progress .is-done{background:#9e8952}
+#orbit-game #og-guide{background:linear-gradient(115deg,#102119fa,#252a1bfa);border-color:#b99b65;color:var(--og-text)}
+#orbit-game #og-guide strong{color:#f0cc8b}
+#orbit-game #og-guide p{color:#e3dfcb}
+#orbit-game #og-guide small{color:var(--og-dim)}
+#orbit-game #og-guide button{background:#293a26;border-color:#b0945e;color:#f5e3bc}
+#orbit-game .og-guide-target{outline-color:var(--og-orange)!important;box-shadow:0 0 18px #d6a14e44!important}
+#orbit-game .og-field-cell.og-guide-target{background:#e4b55d30!important}
+#orbit-game .og-prisma-progress span{border-color:#5b6445;color:var(--og-dim)}
+#orbit-game .og-descent-launch [role=status]>strong{color:#d8e1c3}
+#orbit-game .og-descent-launch.is-blocked,#orbit-game .og-protection-checks .is-missing{background:#38271d;border-color:#bc8b60}
+#orbit-game .og-protection-checks b{color:var(--og-green)}
+#orbit-game .og-protection-checks small{color:var(--og-dim)}
+#orbit-game :is(.og-operation-note,.og-system-warning){background:linear-gradient(125deg,#2b3020,#332a1c);border-color:#ba965a80;color:#f2ce93}
+#orbit-game .og-operation-note p{color:#e6d8ba}
+#orbit-game .og-operation-note small{color:#c4bfa9}
+#orbit-game .og-operation-note.is-danger{background:#3a2621;border-color:#d69274}
+#orbit-game .og-risk.safe,#orbit-game .og-planet-tag{color:#c0d29a;background:#2b3c2599;border-color:#8caa6244}
+#orbit-game .og-risk.risky{color:#f0cc91;background:#493b20a8}
+#orbit-game .og-risk.blocked,#orbit-game .og-risk.hostile{color:#f0b299;background:#472c24b3}
+#orbit-game :is(.og-toast,.og-delta,.og-species-card,.og-xeno-scene){background:#102019f5;border-color:var(--og-line-strong);color:var(--og-text)}
+#orbit-game .og-toast.error{border-color:#c08664;color:#f5b69b}
+#orbit-game .og-delta strong{color:#e8cb90}
+#orbit-game .og-delta small{color:var(--og-dim)}
+#orbit-game :is(.og-species-card small,.og-xeno-scene small,.og-reward-float span small){color:var(--og-dim)}
+#orbit-game .og-species-card p{color:var(--og-text)}
+#orbit-game .og-xeno-stage{background:radial-gradient(circle at 50% 60%,#2c3c25,#0b1911)}
+#orbit-game .og-reward-float span{background:#07150fdf}
+#orbit-game .og-evacuation-card{background:radial-gradient(ellipse at 50% 10%,#4a3825,#14231b 70%);border-color:#b88c53}
+#orbit-game .og-evacuation-card p,#orbit-game .og-evacuation-loss small{color:var(--og-dim)}
+#orbit-game .og-delivery-stamp{background:linear-gradient(110deg,#30432b,#112119);border-color:#839459}
+#orbit-game .og-delivery-done{background:#1d3022;border-color:#839459;color:#e5eacf}
+#orbit-game .og-delivery-progress,#orbit-game .og-delivery-empty{background:#1b2c20;border-color:#9aaa73;color:#cdd6b6}
+#orbit-game .og-achievement.is-marco{background:linear-gradient(110deg,#352b19f5,#1c2c21f5);border-color:#d4ab65}
+#orbit-game .og-achievement.is-chapter{background:radial-gradient(ellipse at 50% 40%,#34402be6,#07120ff7)}
+#orbit-game .og-achievement-card{color:var(--og-text)}
+#orbit-game .og-achievement-card p{color:#cfcbb6}
+#orbit-game .og-effect{color:#eacb8d;text-shadow:0 0 15px #dbac4d}
+#orbit-game .og-ship-stats dl,#orbit-game .og-ship-stats.is-open dl{background:#0c1a13c9;border-color:var(--og-line)}
+#orbit-game .og-ship-stats .og-stats-toggle{background:#0c1a13ec;border-color:var(--og-line-strong);color:#ead5a9}
+#orbit-game .og-ship-stats dt{color:#b6b79e}
+#orbit-game .og-ship-stats dd{color:#efe3c4}
+#orbit-game .og-module-hotspot span{background:#0c1b13ed;border-color:var(--og-line-strong);color:#ead5a9;text-shadow:none;box-shadow:0 3px 10px #0004}
+#orbit-game .og-module-hotspot:hover span,#orbit-game .og-module-hotspot:focus-visible span{background:#34412a;border-color:#e0ba74}
+
+/* Expedition: transparent hit regions above the projected landscape. */
+#orbit-game[data-field-active=true] .og-field-board{background:#0a1710;border-radius:12px;box-shadow:0 12px 35px #0003}
+#orbit-game #og-field-cells{inset:0;display:block;pointer-events:none}
+#orbit-game .og-field-cell{position:absolute;padding:0;border:0;border-radius:0;pointer-events:auto;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:transparent}
+#orbit-game[data-field-active=true] .og-field-cell{border-radius:0}
+#orbit-game[data-field-active=true] .og-field-cell:not(:disabled):hover{background:#e2be6b16}
+#orbit-game .og-field-cell:focus-visible{background:#e5bd6344;outline:0;box-shadow:inset 0 0 0 3px #ebc77b}
+#orbit-game[data-field-active=true] .og-field-caption{background:#0c1b13e8;border:1px solid var(--og-line-strong);border-radius:8px;color:#daceab}
+#orbit-game[data-field-active=true] .og-heading h1{font-family:var(--og-heading-font);font-size:23px}
+#orbit-game[data-field-active=true] .og-context .og-field-message{color:#cbc19e}
+#orbit-game .og-field-native{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(26px,42%,50px);height:auto;aspect-ratio:1;border:1px solid #b5a46c60;background:#122319bd;box-shadow:0 2px 6px #0005}
+#orbit-game .og-weather-status{color:#bfcba8}
+#orbit-game .og-field-caption.is-warning,#orbit-game[data-field-weather=warning] .og-weather-status{color:#efcc87}
+#orbit-game[data-field-weather=storm] .og-weather-status{color:#eeb58a}
+
+/* Wide screens are an observatory, not a phone inside a browser. */
+@media(min-width:900px){
+  #orbit-game{
+    grid-template-columns:minmax(290px,.9fr) minmax(420px,1.4fr);
+    grid-template-rows:76px minmax(0,1fr) 64px;
+    grid-template-areas:"header resources" "stage stage" "tabs tabs";
+  }
+  #orbit-game .og-header{grid-area:header;padding:12px 28px;border-bottom:1px solid var(--og-line);gap:12px}
+  #orbit-game .og-brand{font-size:20px;letter-spacing:2.7px;gap:14px}
+  #orbit-game .og-brand small{font-size:12px;max-width:220px;margin-top:2px}
+  #orbit-game .og-emblem{width:30px;height:30px}
+  #orbit-game .og-emblem:after{top:11px;height:7px;left:-7px;right:-7px}
+  #orbit-game .og-round{width:40px;height:40px;flex:none}
+  #orbit-game .og-resources{grid-area:resources;align-content:center;padding:14px 32px;gap:24px}
+  #orbit-game .og-resource{grid-template-columns:25px minmax(0,1fr) auto;column-gap:9px;min-height:39px;border-left:1px solid var(--og-line);padding-left:22px}
+  #orbit-game .og-resource>.og-gauge-icon{grid-row:1;width:24px;height:24px}
+  #orbit-game .og-resource>.og-resource-name{font-size:12px;line-height:20px}
+  #orbit-game .og-resource>strong{grid-column:3;font-size:18px;line-height:24px}
+  #orbit-game .og-resource>.og-meter{grid-column:2/4;height:2px;margin-top:2px}
+  #orbit-game .og-field-energy{gap:28px}
+  #orbit-game .og-field-energy>div{padding-left:24px;border-left:1px solid var(--og-line);gap:3px}
+  #orbit-game .og-field-energy span{font-size:12px;gap:7px}
+  #orbit-game .og-field-energy strong{font-size:22px}
+  #orbit-game .og-field-energy .og-gauge-icon{width:17px;height:17px}
+  #orbit-game .og-stage{grid-area:stage}
+  #orbit-game .og-tabs{grid-area:tabs;grid-template-columns:repeat(4,minmax(125px,190px));justify-content:center;gap:18px;padding:7px 24px}
+  #orbit-game .og-tabs button{flex-direction:row;gap:10px;font-size:13px;border:1px solid transparent}
+  #orbit-game .og-tabs button>span{font-size:23px;height:auto}
+  #orbit-game .og-tabs button.is-active{border-color:var(--og-line-strong);background:#233425;box-shadow:none}
+  #orbit-game .og-home-indicator{display:none}
+  #orbit-game .og-heading{top:25px;left:34px;right:auto;width:min(350px,32%)}
+  #orbit-game .og-heading h1,#orbit-game[data-view=galaxy] .og-heading h1{font-size:38px;line-height:1.12;margin:6px 0 9px}
+  #orbit-game .og-eyebrow{font-size:10px;letter-spacing:1.7px}
+  #orbit-game .og-heading p{font-size:12px}
+  #orbit-game .og-journey-track{margin-top:14px;padding:10px 12px;max-width:300px}
+  #orbit-game .og-journey-track strong{font-size:13px;line-height:1.4}
+  #orbit-game .og-context{left:auto;right:28px;bottom:24px;width:320px;padding:19px;gap:11px;text-align:left;background:#0e1e17ef;border:1px solid var(--og-line-strong);border-radius:18px;box-shadow:0 12px 36px #0003;z-index:3}
+  #orbit-game .og-context h2{font-size:25px;line-height:1.2}
+  #orbit-game .og-context p{align-self:flex-start;font-size:12px;max-width:none}
+  #orbit-game .og-context>.og-risk,#orbit-game .og-context>.og-xeno-signal{align-self:flex-start}
+  #orbit-game .og-context .og-button.primary{font-size:14px}
+  #orbit-game #og-context .og-action-dock{gap:9px;margin-top:3px;max-width:none}
+  #orbit-game .og-camera-control{top:24px;right:28px;width:40px;height:40px}
+  #orbit-game .og-map{inset:110px 42px 55px}
+  #orbit-game .og-map-levels{left:auto;right:28px;top:24px;width:420px;padding:4px;z-index:4}
+  #orbit-game .og-map-levels button{min-height:38px;font-size:13px}
+  #orbit-game .og-nav-caption{font-size:12px;max-width:170px;color:#e6d0a6;text-shadow:0 2px 8px #000}
+  #orbit-game .og-ship-back{top:20px;left:28px;z-index:5}
+  #orbit-game[data-view=ship] .og-heading{top:78px;left:34px;width:270px}
+  #orbit-game[data-view=ship] .og-heading h1{font-size:33px}
+  #orbit-game[data-view=ship] .og-camera-control{top:20px}
+  #orbit-game[data-ship-mode=interior] .og-context{left:auto;right:28px;bottom:24px;display:grid;width:320px;padding:15px}
+  #orbit-game .og-ship-stats{left:30px;right:auto;max-width:310px;width:27%;gap:8px;z-index:2}
+  #orbit-game .og-ship-stats dl{padding:10px 12px}
+  #orbit-game .og-ship-stats dt{font-size:10px}
+  #orbit-game .og-ship-stats dd{font-size:12px}
+  #orbit-game .og-beacon:has(.og-campaign-poster),#orbit-game[data-compact=true] .og-beacon:has(.og-campaign-poster){left:32%;right:375px;top:35px;bottom:30px;max-height:none}
+  #orbit-game .og-campaign-poster>span{font-family:var(--og-heading-font);font-size:37px;font-weight:400;letter-spacing:.03em;bottom:65px}
+  #orbit-game .og-campaign-poster{border-radius:18px}
+  #orbit-game[data-field-active=true] .og-field{inset:0!important;transform:none;max-width:none;width:100%!important;height:100%;pointer-events:none}
+  #orbit-game[data-field-active=true] .og-field-board{width:100%;max-width:none;height:100%;aspect-ratio:auto;border-radius:0;margin:0;box-shadow:none;pointer-events:auto}
+  #orbit-game[data-field-active=true] .og-heading{left:30px;right:auto;top:20px;width:330px;padding:10px 13px;background:linear-gradient(90deg,#07120fda,#07120f99,transparent);border-left:1px solid var(--og-line-strong);border-radius:0}
+  #orbit-game[data-field-active=true] .og-heading h1{font-size:28px;margin:4px 0}
+  #orbit-game[data-field-active=true] .og-heading p{font-size:11px}
+  #orbit-game[data-field-active=true] .og-context{bottom:15px;left:50%;right:auto;transform:translateX(-50%);width:min(620px,65%);background:transparent;border:0;box-shadow:none;padding:0;gap:6px;pointer-events:none;text-align:center}
+  #orbit-game[data-field-active=true] .og-context :is(button,a){pointer-events:auto}
+  #orbit-game[data-field-active=true] .og-context .og-field-message{align-self:center;padding:5px 12px;border-radius:7px;background:#07120fcc;font-size:12px;max-width:100%}
+  #orbit-game[data-field-active=true] #og-context .og-action-dock{gap:12px;margin:0}
+  #orbit-game[data-field-active=true] #og-context .og-action-dock .og-figure-control{height:65px;min-height:65px;display:grid;grid-template-columns:40px 1fr;grid-template-rows:1fr auto;gap:0 5px;padding:6px 10px;background:#0c1c14ed;border:1px solid var(--og-line-strong);border-radius:12px;box-shadow:0 5px 16px #0004}
+  #orbit-game[data-field-active=true] .og-action-dock .og-control-symbol{grid-row:1/3;width:40px;height:42px;filter:none}
+  #orbit-game[data-field-active=true] .og-action-dock .og-control-symbol :is(.og-painted-module,.og-trade-art,.og-purpose-art,.og-semantic-art){width:40px;height:40px}
+  #orbit-game[data-field-active=true] .og-action-dock .og-control-caption{font-size:12px;border:0;background:transparent;padding:0;text-align:left}
+  #orbit-game[data-field-active=true] #og-context .og-action-dock .og-cost{font-size:10px;color:var(--og-dim);text-align:left}
+  #orbit-game[data-field-active=true] .og-field-caption{position:absolute;left:27px;bottom:24px;max-width:270px;padding:7px 11px;margin:0;white-space:normal;line-height:1.45;pointer-events:none}
+  #orbit-game .og-sheet-backdrop{background:#030a07b8;align-items:center;justify-content:center;padding:24px}
+  #orbit-game .og-sheet,#orbit-game .og-sheet[data-sheet=system-module]{width:min(700px,100%);height:min(820px,100%);max-height:100%;border:1px solid var(--og-line-strong);border-radius:19px;padding:14px 26px 20px;box-shadow:0 30px 90px #0008}
+  #orbit-game .og-sheet-header{margin-bottom:14px}
+  #orbit-game .og-sheet-header h2{font-size:29px}
+  #orbit-game .og-panel-navigation{margin-bottom:10px}
+  #orbit-game .og-page-body{gap:13px}
+  #orbit-game .og-sheet p{font-size:13px;line-height:1.6}
+  #orbit-game .og-fact{font-size:13px}
+  #orbit-game .og-sheet-footer .og-button{min-height:45px;font-size:13px}
+  #orbit-game .og-room-heading{margin:-14px -26px 16px;padding:14px 26px 15px;max-height:250px}
+  #orbit-game .og-sheet.og-single-card .og-room-heading{min-height:105px;max-height:155px}
+  #orbit-game .og-lab-types{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #orbit-game .og-lab-type{min-height:79px;flex-direction:column;text-align:center;gap:6px}
+  #orbit-game .og-lab-type strong{font-size:12px}
+  #orbit-game .og-lab-type small{font-size:10px}
+  #orbit-game .og-atlas-tile{height:132px;padding:10px}
+  #orbit-game .og-atlas-tile strong{font-size:13px;line-height:1.3}
+  #orbit-game .og-atlas-tile small{font-size:11px}
+  #orbit-game .og-atlas-grid{gap:12px}
+  #orbit-game .og-atlas-detail{padding:15px;gap:10px}
+  #orbit-game .og-atlas-detail>canvas{width:175px;height:125px}
+  #orbit-game .og-menu-tile small{font-size:12px}
+  #orbit-game .og-toast{top:92px;left:50%;right:auto;transform:translateX(-50%);width:min(480px,80%);font-size:13px}
+  #orbit-game .og-delta{left:50%;right:auto;transform:translateX(-50%);width:360px}
+  #orbit-game #og-guide{top:88px;left:24px;right:auto;width:350px;border:1px solid var(--og-line-strong);border-radius:13px;padding:13px 15px}
+  #orbit-game #og-guide[data-position=bottom]{top:auto;bottom:84px}
+  #orbit-game .og-story-top{padding:25px 34px 0}
+  #orbit-game .og-story-pan{inset:76px 44% 45px 4%;height:auto}
+  #orbit-game .og-story-pan .og-campaign-scene{background-size:contain}
+  #orbit-game .og-story-clip:after{background:linear-gradient(90deg,transparent 35%,#07120f 62%)}
+  #orbit-game .og-story-caption{position:absolute;left:59%;right:6%;bottom:10%;padding:0;background:transparent}
+  #orbit-game .og-story-caption h2,#orbit-game[data-compact=true] .og-story-caption h2{font-size:44px;max-width:none;line-height:1.12}
+  #orbit-game .og-story-caption p{max-width:none;font-size:16px;line-height:1.7}
+  #orbit-game .og-arrival p{max-width:640px;background:#102019ed;border:1px solid var(--og-line)}
+}
+@media(min-width:1400px){
+  #orbit-game .og-header{padding-left:38px;padding-right:35px}
+  #orbit-game .og-resources{padding-left:70px;padding-right:50px;gap:40px}
+  #orbit-game .og-context{right:38px;bottom:30px;width:350px;padding:23px}
+  #orbit-game .og-map-levels{right:38px;width:460px}
+  #orbit-game .og-heading{left:40px}
+  #orbit-game .og-sheet,#orbit-game .og-sheet[data-sheet=system-module]{width:760px}
+}
+@media(min-width:900px) and (max-height:700px){
+  #orbit-game{grid-template-rows:66px minmax(0,1fr) 57px}
+  #orbit-game .og-header{padding-top:8px;padding-bottom:8px}
+  #orbit-game .og-context{bottom:15px;padding:13px 16px;gap:7px}
+  #orbit-game .og-context h2{font-size:22px}
+  #orbit-game .og-heading h1,#orbit-game[data-view=galaxy] .og-heading h1{font-size:31px}
+  #orbit-game .og-sheet-backdrop{padding:14px}
+  #orbit-game .og-sheet,#orbit-game .og-sheet[data-sheet=system-module]{padding-top:9px;padding-bottom:12px}
+  #orbit-game .og-room-heading{margin-top:-9px;max-height:165px}
+  #orbit-game .og-atlas-tile{height:100px}
+  #orbit-game .og-atlas-detail>canvas{height:85px;width:120px}
+  #orbit-game #og-guide{top:75px}
+  #orbit-game .og-story-caption{bottom:8%}
+  #orbit-game .og-story-caption h2,#orbit-game[data-compact=true] .og-story-caption h2{font-size:32px}
+  #orbit-game .og-story-caption p{font-size:14px}
+}
+@media(max-width:899px){
+  #orbit-game .og-context{z-index:3}
+  #orbit-game .og-map-levels{z-index:4}
+  #orbit-game .og-sheet{padding-left:18px;padding-right:18px}
+  #orbit-game .og-sheet-header h2{font-size:22px}
+  #orbit-game[data-field-active=true] .og-field{max-width:calc(100% - 20px)}
+  #orbit-game[data-field-active=true] .og-field-board{max-width:none}
+  #orbit-game[data-field-active=true] .og-context{left:12px;right:12px}
+  #orbit-game[data-field-active=true] .og-heading{left:18px;right:18px}
+  #orbit-game #og-context .og-action-dock .og-figure-control{color:var(--og-text)}
+}
+@media(max-width:350px), (max-height:620px) and (max-width:899px){
+  #orbit-game .og-sheet-header h2{font-size:20px}
+  #orbit-game .og-context h2{font-size:19px}
+  #orbit-game .og-sheet{padding-left:15px;padding-right:15px}
+  #orbit-game[data-field-active=true] .og-heading h1{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  #orbit-game *,#orbit-game *:before,#orbit-game *:after{animation:none!important;transition:none!important}
+}
+
+/* Observatory chart: the landscape uses the whole screen; the destination
+   inspector occupies one corner. Geometry is shared with the canvas renderer. */
+#orbit-game[data-view=galaxy] .og-shade{background:linear-gradient(180deg,#07120f28,transparent 22%,transparent 76%,#07120f44)}
+#orbit-game[data-view=galaxy] .og-map-levels button{min-height:44px}
+#orbit-game[data-view=galaxy] .og-context{gap:9px;text-align:left;border:1px solid var(--og-line-strong);background:#0d1c15f0;box-shadow:0 10px 35px #0004;border-radius:17px}
+#orbit-game[data-view=galaxy] .og-map-identity{min-width:0}
+#orbit-game[data-view=galaxy] .og-map-identity h2{font-family:var(--og-heading-font);font-size:28px;line-height:1.12;font-weight:400;letter-spacing:0;color:#f4e3bc;margin:0 0 5px;overflow-wrap:anywhere}
+#orbit-game[data-view=galaxy] .og-map-identity p{font-size:12px;line-height:1.45;max-width:none;margin:0;color:#c3bca5}
+#orbit-game[data-view=galaxy] .og-context>.og-risk{align-self:flex-start;font-size:11px;line-height:1.4;padding:4px 9px}
+#orbit-game .og-map-actions{display:grid;gap:7px;width:100%;margin-top:2px}
+#orbit-game .og-map-actions .og-button{width:100%;min-height:46px;padding:10px 13px;justify-content:space-between;text-align:left;gap:9px;font-size:14px;line-height:1.35;border-radius:12px}
+#orbit-game .og-map-actions .og-button.primary{margin:0;font-family:var(--og-heading-font);font-weight:400;font-size:17px;background:linear-gradient(180deg,#514126ed,#322d1fe8);border:1px solid #c99d55;color:#ffe2a8;box-shadow:inset 0 1px #ffdb8e20}
+#orbit-game .og-map-actions .og-button>span[aria-hidden]{font:23px/1 Georgia,serif;flex:none;color:#edbf72}
+#orbit-game .og-map-actions .og-map-secondary{min-height:44px;padding:7px 9px;background:#14241bbb;border-color:#b98b4b42;color:#c8c1a8;font-size:11px;line-height:1.3;border-radius:10px}
+#orbit-game .og-map-identity .og-route-label{display:block;margin-bottom:5px;color:#ceb37c;font-size:10px;letter-spacing:.7px}
+#orbit-game[data-view=galaxy] .og-context .og-route-blocked{color:#e7b188;font-size:11px;line-height:1.4;max-width:none}
+#orbit-game[data-view=galaxy] .og-context .og-map-arrival-note{font-size:11px;color:#aeb49b;line-height:1.4}
+#orbit-game .og-nav-node,#orbit-game .og-station-node,#orbit-game .og-wormhole-node{min-width:44px;min-height:44px}
+#orbit-game .og-nav-caption{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:3px;max-width:160px;line-height:1.2;letter-spacing:.1px;color:#e6d7b6;text-shadow:0 2px 6px #031009,0 0 13px #031009;white-space:normal;text-align:center}
+#orbit-game .og-nav-caption:empty{display:none}
+#orbit-game .og-nav-caption strong{font-family:var(--og-heading-font);font-size:14px;line-height:1.2;font-weight:400;color:#edddba}
+#orbit-game .og-nav-caption small{font:10px/1.25 "Segoe UI",Arial,sans-serif;letter-spacing:.4px;color:#cfb477}
+#orbit-game .og-nav-node.is-current .og-nav-caption{padding:6px 10px;margin-top:3px;background:#0c1c15e8;border:1px solid #bb965d80;border-radius:9px;box-shadow:0 5px 14px #0003}
+#orbit-game .og-nav-node.is-current .og-nav-caption small{color:#e4ba74;text-transform:uppercase;font-size:9px;letter-spacing:1.4px}
+#orbit-game .og-nav-node.is-selected .og-nav-caption strong{color:#ffe1a2}
+#orbit-game .og-nav-node.is-signal .og-nav-caption{font-weight:400;color:#f2c78c}
+#orbit-game .og-nav-node.is-signal .og-nav-caption small{color:#efc48a}
+#orbit-game .og-nav-node.is-signal .og-nav-hit::after{inset:auto;right:4%;top:7%;width:7px;height:7px;border:1px solid #ffd28c;border-radius:1px;background:#be8742;box-shadow:0 0 9px #e6a74866;transform:rotate(45deg);animation:none}
+#orbit-game .og-nav-node.is-living .og-nav-hit::before{width:7px;height:7px;background:#b39acb;box-shadow:0 0 7px #ab7ece88;right:7%;top:9%}
+#orbit-game .og-nav-hit i{width:17px;height:17px;font-size:10px;background:#352b1f;color:#dfb47e;box-shadow:0 0 0 2px #0c1b14}
+#orbit-game .og-wormhole-node>.og-nav-hit{inset:0;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
+#orbit-game .og-wormhole-node>.og-nav-caption{top:100%;left:50%;right:auto;width:max-content;max-width:150px;transform:translateX(-50%)}
+#orbit-game .og-wormhole-node .og-nav-caption strong{color:#ddd0e7}
+#orbit-game .og-station-node .og-nav-caption{font-family:var(--og-heading-font);font-size:13px;color:#e8d0a1}
+#orbit-game :is(.og-nav-node,.og-station-node,.og-wormhole-node):focus-visible{outline:1px solid #e6bf76;outline-offset:4px;border-radius:50%;background:#d4b4710b}
+@media(min-width:900px){
+  #orbit-game[data-view=galaxy] .og-heading{top:21px;left:30px;width:min(490px,43%)}
+  #orbit-game[data-view=galaxy] .og-heading h1{font-size:35px;line-height:1.08;margin:5px 0 6px}
+  #orbit-game[data-view=galaxy] .og-heading p{font-size:11px;color:#b7bca4}
+  #orbit-game[data-view=galaxy] .og-heading .og-eyebrow{font-size:9px;letter-spacing:1.8px}
+  #orbit-game[data-view=galaxy] .og-map{left:24px;right:24px;bottom:16px}
+  #orbit-game[data-view=galaxy] .og-map-levels{top:20px;right:24px;left:auto;width:408px;padding:3px;border-radius:14px;background:#0a1912d9}
+  #orbit-game[data-view=galaxy] .og-map-levels button{font-size:13px;min-height:44px;border-radius:10px}
+  #orbit-game[data-view=galaxy] .og-context{right:24px;bottom:20px;left:auto;width:310px;padding:17px 18px;gap:10px;max-height:calc(100% - 126px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8b744a transparent}
+  #orbit-game .og-map-actions .og-button.primary{min-height:48px;font-size:17px}
+  #orbit-game .og-map-actions .og-map-secondary{min-height:44px}
+  #orbit-game .og-nav-caption{max-width:190px;padding-top:4px;gap:3px}
+  #orbit-game .og-nav-caption strong{font-size:17px;line-height:1.2}
+  #orbit-game .og-nav-caption small{font-size:11px}
+  #orbit-game .og-nav-node.is-current .og-nav-caption{padding:7px 12px;border-radius:10px}
+  #orbit-game .og-nav-node.is-current .og-nav-caption small{font-size:10px}
+  #orbit-game .og-station-node .og-nav-caption{font-size:15px}
+  #orbit-game .og-wormhole-node>.og-nav-caption{max-width:185px}
+}
+@media(min-width:1400px){
+  #orbit-game[data-view=galaxy] .og-context{right:30px;bottom:24px;width:330px;padding:20px}
+  #orbit-game[data-view=galaxy] .og-heading{left:36px}
+  #orbit-game[data-view=galaxy] .og-map{left:30px;right:30px}
+  #orbit-game[data-view=galaxy] .og-map-levels{right:30px;width:445px}
+}
+@media(min-width:900px) and (max-height:700px){
+  #orbit-game[data-view=galaxy] .og-heading{top:14px}
+  #orbit-game[data-view=galaxy] .og-heading h1{font-size:29px;margin:4px 0}
+  #orbit-game[data-view=galaxy] .og-map-levels{top:14px;width:385px}
+  #orbit-game[data-view=galaxy] .og-context{bottom:14px;width:290px;padding:13px 15px;gap:7px}
+  #orbit-game[data-view=galaxy] .og-map-identity h2{font-size:24px}
+  #orbit-game .og-map-actions .og-button.primary{min-height:44px;font-size:16px;padding:8px 11px}
+}
+@media(max-width:899px){
+  #orbit-game[data-view=galaxy] .og-heading{top:10px;left:18px;right:18px}
+  #orbit-game[data-view=galaxy] .og-heading h1{font-size:29px;line-height:1.1;margin:4px 0}
+  #orbit-game[data-view=galaxy] .og-heading p{font-size:10px}
+  #orbit-game[data-view=galaxy] .og-map-levels{top:87px;left:14px;right:14px;gap:2px;padding:3px;border-radius:11px}
+  #orbit-game[data-view=galaxy] .og-map-levels button{padding:3px 2px;font-size:11px;min-height:44px}
+  #orbit-game[data-view=galaxy] .og-map{left:13px;right:13px}
+  #orbit-game[data-view=galaxy] .og-context{left:12px;right:12px;bottom:9px;width:auto;padding:10px 12px;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-radius:13px}
+  #orbit-game[data-view=galaxy] .og-map-identity{grid-column:1/-1;padding-right:0}
+  #orbit-game[data-view=galaxy] .og-map-identity h2{font-size:23px;line-height:1.1;margin:0 0 3px}
+  #orbit-game[data-view=galaxy] .og-map-identity p{font-size:10px;line-height:1.35;white-space:normal}
+  #orbit-game[data-view=galaxy] .og-context>.og-risk{grid-column:1/-1;justify-self:start;margin:0;padding:2px 7px;font-size:10px;line-height:1.3}
+  #orbit-game[data-view=galaxy] .og-context>.og-route-blocked,#orbit-game[data-view=galaxy] .og-context>.og-map-arrival-note{grid-column:1/-1;font-size:10px;line-height:1.3;margin:0}
+  #orbit-game .og-map-actions{grid-column:1/-1;grid-template-columns:1fr;gap:7px;margin-top:0}
+  #orbit-game .og-map-actions:has(.og-map-secondary){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+  #orbit-game .og-map-actions .og-button.primary{font:600 12px/1.25 "Segoe UI",Arial,sans-serif;min-height:44px;padding:7px 9px;border-radius:9px}
+  #orbit-game .og-map-actions .og-map-secondary{min-height:44px;padding:5px 8px;font-size:10px;border-radius:9px}
+  #orbit-game .og-nav-caption{max-width:95px;gap:1px}
+  #orbit-game .og-nav-caption strong{font-size:11px}
+  #orbit-game .og-nav-caption small{font-size:8px;line-height:1.2;letter-spacing:.1px}
+  #orbit-game .og-nav-node.is-current .og-nav-caption{padding:3px 6px;margin-top:1px;border-radius:6px}
+  #orbit-game .og-nav-node.is-current .og-nav-caption small{font-size:8px;letter-spacing:.8px}
+  #orbit-game .og-station-node .og-nav-caption{font-size:10px;max-width:90px}
+  #orbit-game .og-wormhole-node>.og-nav-caption{max-width:100px}
+}
+@media(max-width:899px) and (max-height:680px){
+  #orbit-game[data-view=galaxy] .og-heading{top:6px}
+  #orbit-game[data-view=galaxy] .og-heading .og-eyebrow{display:none}
+  #orbit-game[data-view=galaxy] .og-heading h1{font-size:24px;line-height:1.1;margin:2px 0 3px}
+  #orbit-game[data-view=galaxy] .og-heading p{font-size:9px;line-height:1.3}
+  #orbit-game[data-view=galaxy] .og-map-levels{top:52px}
+  #orbit-game[data-view=galaxy] .og-context{padding:8px 10px;gap:5px;bottom:6px}
+  #orbit-game[data-view=galaxy] .og-map-identity h2{font-size:20px}
+  #orbit-game[data-view=galaxy] .og-map-identity p{font-size:9px}
+}
+
+/* Specimens sit inside their actual diamond, rather than stretching across its bounds. */
+#orbit-game .og-field-cell[data-specimen]::after{inset:auto;left:35%;top:48%;width:30%;height:18%;border:1px solid #dbb5f4;box-shadow:0 0 7px #a46cff66;animation:none;background:#1c152559}
+#orbit-game .og-field-cell .og-xeno-art.is-cell{inset:auto;left:50%;top:44%;width:30%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:og-xeno-grounded 2.4s ease-in-out infinite}
+@keyframes og-xeno-grounded{50%{transform:translate(-50%,calc(-50% - 2px))}}
+
+/* Short browser windows put the inspector beside the chart, keeping its touch targets clear. */
+@media(min-width:568px) and (max-width:899px) and (max-height:500px) and (orientation:landscape){
+  #orbit-game[data-view=galaxy]{grid-template-rows:44px 38px minmax(0,1fr) 58px 0}
+  #orbit-game[data-view=galaxy] .og-header{padding-top:2px}
+  #orbit-game[data-view=galaxy] .og-resources{padding-top:1px;padding-bottom:3px}
+  #orbit-game[data-view=galaxy] .og-heading{top:4px;left:12px;right:262px}
+  #orbit-game[data-view=galaxy] .og-heading h1{font-size:21px;margin:0 0 2px}
+  #orbit-game[data-view=galaxy] #og-map-levels{top:4px;left:auto;right:10px;width:240px;height:auto}
+  #orbit-game[data-view=galaxy] .og-map{left:12px;right:262px}
+  #orbit-game[data-view=galaxy] .og-context{left:auto;right:10px;top:60px;bottom:auto;width:240px;max-height:calc(100% - 68px);overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+  #orbit-game[data-view=galaxy] .og-map-actions:has(.og-map-secondary){grid-template-columns:1fr}
+  #orbit-game[data-view=galaxy] .og-context>.og-risk{flex-shrink:0}
+}
+
+/* Prisma: all scene contents are grounded on the fixed 2D canvas. */
+#orbit-game #og-field-cells[data-projection=planar] .og-field-cell{clip-path:none;border-radius:8px;background:transparent}
+#orbit-game #og-field-cells[data-projection=planar] .og-field-cell::before,
+#orbit-game #og-field-cells[data-projection=planar] .og-field-cell::after,
+#orbit-game #og-field-cells[data-projection=planar] .og-field-native,
+#orbit-game #og-field-cells[data-projection=planar] .og-xeno-art{display:none!important}
+#orbit-game #og-field-cells[data-projection=planar] .og-field-cell:focus-visible{background:#e4bd6325;box-shadow:inset 0 0 0 2px #edc977;border-radius:8px}
+#orbit-game #og-field-cells[data-projection=planar] .og-field-cell.og-guide-target{background:#e4bd6320!important;box-shadow:inset 0 0 0 1px #edc97788}
+#orbit-game[data-field-scene=prisma] .og-field-board{border:1px solid #b98b4b60}
+#orbit-game[data-field-scene=prisma] .og-heading .og-eyebrow{letter-spacing:.7px;font-size:8px}
+
+/* Clear tutorial message and unclipped touch target. */
+#orbit-game #og-guide{background:#132019;max-height:calc(100% - 86px);overflow-y:auto;isolation:isolate}
+#orbit-game #og-guide>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+#orbit-game #og-guide strong{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#orbit-game #og-guide button{position:static;max-width:100%;white-space:normal;min-height:40px;margin:0;line-height:1.35}
+#orbit-game #og-guide>[data-guide-start]{display:block;width:100%;margin:10px 0 5px;min-height:44px;outline-offset:0}
+#orbit-game #og-guide p{clear:both;overflow-wrap:anywhere;line-height:1.45}
+#orbit-game #og-guide-ring{position:absolute;z-index:80;border:3px solid #ffe4a2;border-radius:10px;box-shadow:0 0 0 2px #33210e,0 0 0 5px #efb94b,0 0 22px #efb94b99;pointer-events:none;background:#ffc75c18;animation:og-guide-beacon 1.2s ease-in-out infinite}
+@keyframes og-guide-beacon{50%{box-shadow:0 0 0 2px #33210e,0 0 0 7px #efb94b99,0 0 28px #efb94baa}}
+@media(prefers-reduced-motion:reduce){#orbit-game #og-guide-ring{animation:none}}

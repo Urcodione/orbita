@@ -136,4 +136,9 @@
 
 #orbit-game .og-gate-title{display:flex;flex-direction:column;gap:4px;padding:7px;background:#191b31;border-radius:10px}
 #orbit-game .og-gate-title small{font-size:10px;color:#c9bfdb}
+#orbit-game .og-gate-title:has(.og-gate-portrait){display:flex;flex-direction:row;align-items:center;gap:15px;background:linear-gradient(120deg,#1c251c,#171923);border:1px solid #af895145;padding:8px 14px}
+#orbit-game .og-gate-portrait{display:block;object-fit:contain;flex:none;width:104px;height:104px;filter:drop-shadow(0 0 12px #79609822)}
+#orbit-game .og-gate-title>div{display:flex;flex-direction:column;gap:7px}
+#orbit-game .og-gate-title>div>strong{font-family:Georgia,serif;font-size:24px;font-weight:400;color:#edddba}
+@media(max-width:899px){#orbit-game .og-gate-portrait{width:70px;height:70px}#orbit-game .og-gate-title>div>strong{font-size:20px}}
 #orbit-game .og-sheet[data-sheet=campaign] .og-campaign-rack small{min-height:20px;line-height:1.1}

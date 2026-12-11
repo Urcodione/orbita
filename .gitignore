@@ -4,3 +4,19 @@
 
 # Art delivery packages stay outside Git; installed sources live in orbit-explorer/assets/src/
 art-delivery/
+
+# Dependencies, private credentials and generated validation output
+node_modules/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+__pycache__/
+*.pyc
+*.log
+orbit-explorer/qa/*artifacts/
+orbit-explorer/android/dist/*
+!orbit-explorer/android/dist/orbita-1.2.1.apk
+!orbit-explorer/android/dist/build-report.json

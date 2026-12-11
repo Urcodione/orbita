@@ -1,3 +1,35 @@
+# Android 1.2.1 — entrada na exploração
+
+APK `dist/orbita-1.2.1.apk`, código 27. Retira os atalhos de Xenobiologia e Coro do Limiar do cabeçalho, preservando o acesso pelo menu. Antecipa a decodificação do cenário atual e usa contornos pré-calculados em `assets/field-crops.json`, evitando leitura de pixels durante o desenho. Se necessário, apresenta preparação antes de liberar o terreno. Umbilical continua sem limite de comprimento.
+
+Ao substituir artes de nave, recursos ou espécies, regenerar os contornos com `node qa/prepare-field-crops.cjs` usando um index atualizado, depois executar `python3 build.py` novamente.
+
+# Android 1.2.0 — exploração 2D global
+
+APK `dist/orbita-1.2.0.apk`, código 26, Android 8+, retrato. Cenários fixos e humanoide nos 10 biomas; nave pousada conforme o modelo ativo da frota, depósitos pintados apoiados no solo e 16 espécimes únicos com ancoragem à célula. Painéis das civilizações passam a paginar quando não cabem em telas pequenas.
+
+Versão de validação: umbilical sem limite de comprimento e sem aprimoramento obrigatório. Energia, integridade, carga e obstáculos mantêm suas regras. A futura progressão do umbilical ainda não está ativada. Usa a mesma assinatura local da versão 1.1.1 e preserva o progresso ao atualizar.
+
+# Histórico: Android 1.1.0 — prévia Prisma 2D
+
+APK `dist/orbita-1.1.0.apk`, código24, Android8+, retrato. Os quatro ambientes do tutorial Prisma usam fundos 2D fixos, explorador com traje, mangueira ligada à nave e névoa de exploração. A nave permanece no ponto de extração; o retorno segue terreno já visitado. Mar de nuvens usa uma plataforma de simulação, com proteção atmosférica do traje.
+
+Esta prévia mantém os custos, recursos, ferramentas e progressão do tutorial. A capacidade aprimorável da mangueira e a expansão das áreas/revisitas são etapas futuras. A exploração fora de Prisma continua com o sistema anterior.
+
+Instale por cima do APK1.0.1 assinado com a mesma chave local. Para ver os cenários, abra o tutorial Prisma. Antes de reiniciar uma partida já avançada para testar, exporte seu save pelo menu.
+# Android 1.0.1
+
+APK: `dist/orbita-1.0.1.apk`, versionCode 23, Android 8.0+, orientação retrato. Inclui a distinção entre rover/sonda/nave, correção do texto da Forja no tutorial, normalização do save ao sair de Prisma e ajuste dos mapas no navegador em paisagem.
+
+Usa a mesma chave local de teste preservada desde o APK 1.0.0. A compatibilidade de atualização depende da assinatura da versão instalada. Não desinstale sem antes exportar sua partida. Preserve `android/.private/orbita-test.jks` para builds seguintes. Não é uma publicação na Play Store.
+
+Build: `python3 android/build-apk.py --toolchain /home/felipe/.cache/orbita-android-toolchain`.
+# Android 1.0.0
+
+APK de teste: `dist/orbita-1.0.0.apk`, versionCode 22, orientação retrato. Tema de diorama, mapas refeitos, rover direcional e marcadores dos itens incluídos. Assinatura v2/v3 verificada. Não foi gerado AAB 1.0.0.
+
+A chave anterior não estava neste workspace; esta versão usa uma nova chave de teste local. Atualização direta sobre APKs antigos pode ser recusada pelo Android. Exporte a partida antes de desinstalar uma versão existente. Preserve `android/.private/orbita-test.jks` para os próximos builds.
+
 # Órbita para Android — versão 0.3.9
 
 Pacotes da versão 0.3.9 gerados e assinados em `dist/orbita-0.3.9.apk` e `dist/orbita-0.3.9.aab`. O APK usa a chave local de teste, e o AAB usa a chave de upload da Play. Os relatórios de build registram os hashes e o conteúdo empacotado. A publicação está descrita em `play/PUBLICAR.md`.
@@ -166,3 +198,5 @@ Tutorial com mensagens unificadas e introdução atualizada para as civilizaçõ
 - Pelicano recupera recursos especiais e registra os depósitos que forneceram a carga salva.
 - Viajante permanece na galáxia de origem durante o retorno da campanha.
 - 41 arquivos de testes de lógica aprovados; rotas, intro, alianças e serviços móveis validados. Primeira abertura dos assets do APK testada em dois tamanhos móveis.
+
+

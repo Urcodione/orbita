@@ -1,0 +1,49 @@
+'use strict';
+const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), test = require('node:test');
+const context = { window: {} };
+for (const name of ['prisma-scene.js', 'expedition-scene.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, name), 'utf8'), context);
+const Prisma = context.window.OrbitPrismaScene, Scene = context.window.OrbitExpeditionScene;
+const plain = value => JSON.parse(JSON.stringify(value));
+function scene(width, height) { return Object.assign(Object.create(Scene.prototype), { width, height, data: { planet: { trainingPrisma: true }, view: { width: 6, height: 6 } } }); }
+
+test('Prisma uses a fixed planar map and preserves every sector after resizing', () => {
+  for (const [width, height] of [[284,180],[296,280],[366,420],[740,540]]) {
+    const s = scene(width, height), g = s.geometry(); assert.equal(g.planar, true); assert.equal(g.follow, false);
+    const original = s.project(2,3); s.position = {x:0,y:0}; assert.deepEqual(s.project(2,3), original);
+    for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+      const p=s.project(x,y); assert.deepEqual(plain(s.cellAt(p.x,p.y)),{x,y});
+      assert(p.x-g.halfWidth>=0&&p.x+g.halfWidth<=width);assert(p.y-g.halfHeight>=0&&p.y+g.halfHeight<=height);
+    }
+    assert.equal(s.cellAt(0,0),null);assert.equal(s.cellAt(width,height),null);
+  }
+  const normal=scene(320,400);normal.data.planet.trainingPrisma=false;assert.equal(normal.geometry().planar,true);
+});
+
+test('planar DOM hit regions match painted ground without diamond clipping',()=>{
+  const buttons=Array.from({length:36},(_,i)=>({dataset:{expeditionX:String(i%6),expeditionY:String(Math.floor(i/6))},style:{},disabled:i===0}));
+  const layer={dataset:{},style:{},querySelectorAll:()=>buttons};const s=scene(296,280);s.canvas={parentElement:{querySelector:()=>layer}};
+  s.layoutCells();assert.equal(layer.dataset.projection,'planar');
+  for(const b of buttons){assert.equal(b.style.clipPath,'none');const p={x:parseFloat(b.style.left)+parseFloat(b.style.width)/2,y:parseFloat(b.style.top)+parseFloat(b.style.height)/2};assert.deepEqual(plain(s.cellAt(p.x,p.y)),{x:Number(b.dataset.expeditionX),y:Number(b.dataset.expeditionY)});}
+  assert.equal(buttons[0].tabIndex,-1);
+});
+
+test('the hose follows visited ground around obstacles and reconstructs from a save',()=>{
+  const positions=[[2,5],[1,5],[1,4],[1,3],[2,3],[3,3],[3,4]], cells=positions.map(([x,y])=>({x,y,visited:true,visible:true,kind:'empty'}));
+  cells.push({x:2,y:4,visited:false,visible:true,kind:'wall'});
+  const view={base:{x:2,y:5},position:{x:3,y:4},cells,trail:positions.map(([x,y])=>({x,y}))};
+  const route=plain(Prisma.hoseRoute(view));assert.deepEqual(route[0],view.base);assert.deepEqual(route.at(-1),view.position);
+  assert.equal(route.length,7);assert(!route.some(p=>p.x===2&&p.y===4));
+  for(let i=1;i<route.length;i++)assert.equal(Math.abs(route[i].x-route[i-1].x)+Math.abs(route[i].y-route[i-1].y),1);
+  assert.deepEqual(plain(Prisma.hoseRoute(JSON.parse(JSON.stringify(view)))),route);
+  const home={...view,position:view.base};assert.deepEqual(plain(Prisma.hoseRoute(home)),[view.base]);
+});
+
+test('an unknown route never makes the hose cross hidden terrain',()=>{
+  const view={base:{x:2,y:5},position:{x:4,y:1},cells:[],trail:[]};assert.deepEqual(plain(Prisma.hoseRoute(view)),[view.base]);
+});
+
+test('automatic return interpolates the visited route instead of cutting through a wall',()=>{
+  const s=scene(320,400);s.motion={start:0,duration:600,points:[{x:3,y:4},{x:3,y:3},{x:2,y:3},{x:1,y:3},{x:1,y:4},{x:1,y:5},{x:2,y:5}]};
+  for(let time=0;time<600;time+=25){const p=s.currentPosition(time);assert(!(Math.abs(p.x-2)<.5&&Math.abs(p.y-4)<.5),'crossed wall');}
+  assert.deepEqual(plain(s.currentPosition(600)),{x:2,y:5});assert.equal(s.motion,null);
+});

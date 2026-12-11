@@ -12,7 +12,7 @@
  }
  // Images are created on first use instead of all 30 at startup; listeners can wait for 'load' or the window event.
  const created={};
- function image(key){if(created[key])return created[key];if(!(key in sources))return undefined;const im=new Image();im.decoding='async';im.addEventListener('load',()=>window.dispatchEvent(new CustomEvent('orbit-art-ready',{detail:key})),{once:true});im.src=sources[key];return created[key]=im;}
+ function image(key){if(created[key])return created[key];if(!(key in sources))return undefined;const im=new Image();im.orbitArtKey=key;im.decoding='async';im.addEventListener('load',()=>window.dispatchEvent(new CustomEvent('orbit-art-ready',{detail:key})),{once:true});im.src=sources[key];return created[key]=im;}
  const images=new Proxy(created,{get:(target,key)=>typeof key==='string'?image(key):undefined,has:(target,key)=>key in sources,ownKeys:()=>Object.keys(sources),getOwnPropertyDescriptor:(target,key)=>key in sources?{value:image(key),writable:true,enumerable:true,configurable:true}:undefined});
  const ready=key=>{const im=images[key];return !!im&&im.complete&&im.naturalWidth>0;};
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -20,11 +20,17 @@
  const cosmicTypes=['engine','warp','life','shield','scanner','arm','cargo','survival'];
  function module(c,type,x,y,w,h,m){if(m?.mission&&ready('cosmic')){const i=cosmicTypes.indexOf(type),im=images.cosmic;c.drawImage(im,i%4*im.width/4,Math.floor(i/4)*im.height/2,im.width/4,im.height/2,x-w/2,y-h/2,w,h);return true;}if(!ready('modules')||!types.includes(type))return false;c.drawImage(images.modules,...moduleRect(type),x-w/2,y-h/2,w,h);return true;}
  function icon(type,className='',m){if(m?.mission){const i=cosmicTypes.indexOf(type);return `<span class="og-painted-module is-cosmic ${className}" aria-hidden="true" style="background-position:${i%4/3*100}% ${Math.floor(i/4)*100}%"></span>`;}const i=types.indexOf(type);if(i<0)return '';return `<span class="og-painted-module ${className}" aria-hidden="true" style="background-position:${i%2*100}% ${Math.floor(i/2)/3*100}%"></span>`;}
- function world(c,planet,x,y,r){if(!ready('worlds'))return false;if(planet.trainingPrisma){
+ function world(c,planet,x,y,r){if(!ready('worldsDiorama')&&!ready('worlds'))return false;if(planet.trainingPrisma){
    const climates=['forest','ice','volcanic','gas'];
    climates.forEach((biome,i)=>{c.save();c.beginPath();c.moveTo(x,y);c.arc(x,y,r,i*Math.PI/2-Math.PI*.75,(i+1)*Math.PI/2-Math.PI*.75);c.closePath();c.clip();world(c,{...planet,trainingPrisma:false,biome},x,y,r);c.restore();});
    c.save();c.strokeStyle='#d1c1ff';c.lineWidth=Math.max(1,r*.012);c.shadowColor='#ac83ff';c.shadowBlur=r*.1;c.beginPath();c.ellipse(x,y,r*1.16,r*.26,-.45,0,Math.PI*2);c.stroke();c.shadowBlur=0;c.restore();return true;
-  }let i=biomes.indexOf(planet.biome);if(i<0)i=0;const im=images.worlds,s=im.width/1024;const cx=[295,732][i%2]*s,cy=[150,451,751,1048,1348][Math.floor(i/2)]*s;
+  }let i=biomes.indexOf(planet.biome);if(i<0)i=0;
+  if(ready('worldsDiorama')){
+   const im=images.worldsDiorama,tw=im.naturalWidth/4,th=im.naturalHeight/3;
+   c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
+   c.drawImage(im,i%4*tw,Math.floor(i/4)*th,tw,th,x-r,y-r,r*2,r*2);c.restore();return true;
+  }
+  const im=images.worlds,s=im.width/1024;const cx=[295,732][i%2]*s,cy=[150,451,751,1048,1348][Math.floor(i/2)]*s;
   const hash=String(planet.id||planet.seed||'').split('').reduce((n,v)=>(Math.imul(n,31)+v.charCodeAt(0))>>>0,17);
   // The per-world tint used to be a canvas filter applied on every frame (and per node on the system map);
   // it is baked once into a small cached tile instead.
@@ -35,6 +41,7 @@
  const worldTiles=new Map();
  const galaxyTiles=new Map();
  function galaxy(c,node,x,y,r){
+  if(ready('galaxyDiorama')){c.drawImage(images.galaxyDiorama,x-r*1.5,y-r,r*3,r*2);return true;}
   if(!ready('galaxies'))return false;
   const kind=String(node.kind||''),i=/forge|ellip/.test(kind)?1:/abyss|neb|irreg/.test(kind)?2:0;
   if(!galaxyTiles.has(i)){
@@ -46,15 +53,20 @@
   c.drawImage(galaxyTiles.get(i),x-r*1.25,y-r*1.6,r*2.5,r*3.2);return true;
  }
  function phenomenon(c,node,x,y,r){
+  const key=node.kind==='forge'?'warpForge':node.kind==='verdant'?'warpVerdant':'warpAbyss';
+  if(ready(key)){c.drawImage(images[key],x-r*1.5,y-r,r*3,r*2);return true;}
   if(!ready('phenomena'))return false;
   const i=node.kind==='forge'?0:node.kind==='verdant'?1:2,im=images.phenomena;
   c.drawImage(im,i*im.width/3,0,im.width/3,im.height,x-r*1.5,y-r*2.1,r*3,r*4.2);return true;
  }
  function star(c,kind,x,y,r){
-  if(!ready('stars'))return false;
-  const index=({'yellow':0,'red-dwarf':1,'blue-giant':2,pulsar:3})[kind]??0,im=images.stars;
+  if(!ready('starsDiorama')&&!ready('stars'))return false;
+  const index=({'yellow':0,'red-dwarf':1,'blue-giant':2,pulsar:3})[kind]??0,im=ready('starsDiorama')?images.starsDiorama:images.stars;
   c.drawImage(im,(index%2)*im.width/2,Math.floor(index/2)*im.height/2,im.width/2,im.height/2,x-r*1.65,y-r*1.65,r*3.3,r*3.3);return true;
  }
+ function landmark(c,key,x,y,r){if(!ready(key))return false;c.drawImage(images[key],x-r,y-r,r*2,r*2);return true;}
+ const station=(c,x,y,r)=>landmark(c,'stationDiorama',x,y,r);
+ const wormhole=(c,x,y,r)=>landmark(c,'irisDiorama',x,y,r);
  const game=document.getElementById('orbit-game');for(const key of ['commerce','biology','cosmic','relics','purpose','lume','warpCell'])if(key in sources)game.style.setProperty('--og-'+key+'-art','url("'+sources[key]+'")');
  // Story and room scenes are cut at build time (qa/prepare-ui-art.py): no canvas crop or WebP encode on the main thread.
  for(let i=0;i<4;i++)if(('story'+i)in sources)game.style.setProperty('--og-story-scene-'+i,'url("'+sources['story'+i]+'")');
@@ -64,7 +76,7 @@
  const hullKeys=id=>id&&id!=='andorinha'&&('hull-'+id)in sources&&('open-'+id)in sources?{ship:'hull-'+id,interior:'open-'+id}:{ship:'ship',interior:'interior'};
  const ANDORINHA_NOZZLES=[[21,84,0],[50,95.5,1],[79,84,0]];
  const nozzlesOf=id=>window.OrbitEngine?.fleetCatalog?.SHIPS.find(s=>s.id===id)?.nozzles||ANDORINHA_NOZZLES;
- window.OrbitArt={images,ready,loading,module,icon,world,galaxy,phenomenon,star,types,hullKeys};
+ window.OrbitArt={images,ready,loading,module,icon,world,galaxy,phenomenon,star,station,wormhole,types,hullKeys};
  if('modules' in sources)game.style.setProperty('--og-module-art',`url("${sources.modules}")`);
  const premiumCache=new Map(),tintCache=new Map();
  // Paint colours were a canvas filter re-applied to the full hull on every frame; bake each tint once.

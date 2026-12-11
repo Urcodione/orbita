@@ -112,9 +112,25 @@
   }
   function fitStage(){
     const stage=$('og-stage'),field=$('og-field');
-    if(!field.hidden){const heading=$('og-heading').getBoundingClientRect(),context=$('og-context').getBoundingClientRect(),bounds=stage.getBoundingClientRect();const top=Math.ceil(heading.bottom-bounds.top+8);const size=Math.max(120,Math.min(390,stage.clientWidth-24,Math.floor(context.top-bounds.top-top-(state.expedition&&E.fieldWeather(state)?.rigorous?52:34))));field.style.top=top+'px';field.style.width=size+'px';}
+    if(!field.hidden){
+      const board=field.querySelector('.og-field-board');
+      if(root.clientWidth>=900){field.style.removeProperty('top');field.style.removeProperty('width');board.style.removeProperty('height');}
+      else{const heading=$('og-heading').getBoundingClientRect(),context=$('og-context').getBoundingClientRect(),bounds=stage.getBoundingClientRect();const top=Math.ceil(heading.bottom-bounds.top+8);const height=Math.max(120,Math.floor(context.top-bounds.top-top-(state.expedition&&E.fieldWeather(state)?.rigorous?52:34)));field.style.top=top+'px';field.style.width=(stage.clientWidth-24)+'px';board.style.height=height+'px';}
+      fieldScene?.resize();fieldScene?.layoutCells();
+    }
     root.dataset.compact=String(root.clientHeight<680);
-    if(tab==='galaxy'){const context=$('og-context').getBoundingClientRect(),bounds=stage.getBoundingClientRect();$('og-map').style.bottom=Math.ceil(bounds.bottom-context.top+20)+'px';$('og-map').style.top=Math.ceil($('og-map-levels').getBoundingClientRect().bottom-bounds.top+22)+'px';}
+    if(tab==='galaxy'){
+      const map=$('og-map'),bounds=stage.getBoundingClientRect(),context=$('og-context').getBoundingClientRect(),wide=root.clientWidth>=900;
+      const landscape=!wide&&root.clientWidth>=568&&root.clientHeight<=500&&root.clientWidth>root.clientHeight;
+      const heading=$('og-heading').getBoundingClientRect(),levels=$('og-map-levels').getBoundingClientRect();
+      // On a wide display the destination card occupies one corner, not a full horizontal band.
+      // Give the renderer its actual exclusion rectangle so worlds can use the rest of the chart.
+      map.style.top=Math.ceil((landscape?heading.bottom:Math.max(heading.bottom,levels.bottom))-bounds.top+(landscape?6:wide?12:10))+'px';
+      map.style.bottom=landscape?'8px':wide?'16px':Math.ceil(bounds.bottom-context.top+10)+'px';
+      scene.update({navigationLayout:{wide,reserved:wide?[{x:context.left-bounds.left-14,y:context.top-bounds.top-14,width:context.width+28,height:context.height+28}]:[]}});
+      // Recreated buttons must use the painted destinations immediately, before the next animation frame.
+      scene.prepareNavigation();
+    }
     if(tab==='ship'){
       const bounds=stage.getBoundingClientRect(),heading=$('og-heading').getBoundingClientRect(),context=$('og-context').getBoundingClientRect(),label=$('og-module-hotspots').querySelector('button');
       scene.update({inspectionLayout:shipDetail.mode==='exterior'?{top:45,bottom:stage.clientHeight-25,labelWidth:44,labelHeight:44}:{top:heading.bottom-bounds.top+6,bottom:context.top-bounds.top-8,labelWidth:label?.offsetWidth||88,labelHeight:44}});
@@ -161,6 +177,7 @@
     root.dataset.view=tab;root.dataset.shipMode=tab==='ship'?shipDetail.mode:'exterior';root.dataset.fieldActive=String(tab==='expedition'&&!!state.expedition);const p=tab==='galaxy'?target():here(),s=E.stats(state),r=state.resources;
     $('og-galaxy-label').textContent=state.galaxy.name;
     const ex=tab==='expedition'?E.expeditionView?.(state):null;
+    root.dataset.fieldScene=ex?'prisma':'isometric';
     if(window.OrbitCampaignUI)root.querySelector('.og-tabs [data-tab="expedition"]').innerHTML='<span aria-hidden="true">◆</span>'+(state.expedition?'Expedição':'Missão');
     $('og-resources').innerHTML=ex?`<div id="og-field-energy" class="og-field-energy ${ex.returnBlocked?'is-danger':ex.returnMargin<=3?'is-warning':''}" aria-label="Reserva da expedição"><div><span>${window.OrbitJourney.glyph('reserve')}ENERGIA</span><strong>${ex.reserve}<small> / ${ex.maxReserve}</small></strong></div><div><span>${window.OrbitJourney.glyph('return')}VOLTA</span><strong>${ex.returnReserve??'—'}</strong></div><div><span>${window.OrbitJourney.glyph('free')}LIVRE</span><strong>${ex.returnMargin??'—'}</strong></div></div>`:resource('hull','Casco',r.hull,s.maxHull,'var(--og-green)')+resource('oxygen','Oxigênio',r.oxygen,s.maxOxygen,'var(--og-blue)')+resource('fuel','Combustível',r.fuel,s.maxFuel,'var(--og-orange)');
     root.querySelectorAll('.og-tabs button').forEach(b=>{b.classList.toggle('is-active',b.dataset.tab===tab);b.setAttribute('aria-pressed',String(b.dataset.tab===tab));});
@@ -168,14 +185,16 @@
     if(window.OrbitIllustrations?.civilizations)root.style.setProperty('--og-civil-art','url('+window.OrbitIllustrations.civilizations+')');
     scene.update({planet:p,shipModel:state.fleet?.active||'andorinha',shipColor:state.ship.color,shipTrail:state.ship.trail||'blue',modules:state.equipped,resources:state.resources,shipDetail:tab==='ship'?shipDetail:{mode:'exterior'},mode:state.location.mode,view:tab==='ship'?'ship':tab==='galaxy'?'galaxy':'explore',viewport:'mobile',navigation:tab==='galaxy'?navigationData():null});
     $('og-map').hidden=tab!=='galaxy';$('og-field').hidden=!ex;$('og-beacon').hidden=tab!=='expedition'||!!ex;$('og-context').hidden=false;$('og-heading').hidden=false;root.querySelector('.og-camera-control').hidden=tab==='galaxy'||tab==='expedition';
-    fieldScene?.update({planet:here(),view:ex});
+    fieldScene?.update({planet:here(),view:ex,shipModel:state.fleet?.active||'andorinha'});
     $('og-map-levels').hidden=tab!=='galaxy';$('og-map-levels').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mapLevel===mapLevel));b.classList.toggle('is-active',b.dataset.mapLevel===mapLevel);});
     $('og-ship-back').hidden=tab!=='ship';$('og-module-hotspots').hidden=tab!=='ship'||shipDetail.mode!=='interior';
     $('og-canvas').setAttribute('aria-label',tab==='ship'&&shipDetail.mode!=='exterior'?'Interior do foguete com oito módulos. Selecione um compartimento para examinar seu encaixe.':'Foguete e planeta. Toque na nave para abrir o casco. Arraste para girar.');
     if(tab==='explore')renderExplore();else if(tab==='ship')renderShip();else if(tab==='galaxy')renderMap();else renderExpedition(ex);
     renderShipStats();
     window.OrbitXenoUI?.header(root,state);
-    window.OrbitJourney.controls($('og-context'));
+    // Chart decisions are readable text actions, like the instruments in the approved observatory view.
+    // Other scenes keep their illustrated control dock.
+    if(tab!=='galaxy')window.OrbitJourney.controls($('og-context'));
     fitStage();if(sheet)renderSheet();updateHistoryButtons();syncExperience();
   }
   function syncExperience(){
@@ -343,38 +362,36 @@
   }
   function renderMap(){
     const p=target(),sy=mapSystem(),nav=navigationData(),local=p.id===state.location.planetId;
+    root.dataset.mapLevel=mapLevel;
     let content='';
     if(mapLevel==='system'){
       const trip=preview('travel',{planetId:p.id}),a=assessment(p),route=systemAssessment(sy.id);
       const record=E.discoveryCatalog(state).current.systems.find(s=>s.id===sy.id);
       $('og-heading').innerHTML=`<div class="og-eyebrow">${esc(state.galaxy.name)} · Carta do sistema</div><h1>${esc(sy.name)}</h1><p>${sy.planetIds.length} mundos · ${record.discovered} descobertos · ${record.percent}% explorado</p>`;
-      content=`${riskBadge(route.allowed?a:route)}<h2>${esc(p.name)}</h2><p>${esc(biomes[p.biome]||p.biomeName)} · ${local?'Local atual':costText(trip.cost)||E.travelCost(state,p.id)+' comb.'}</p>${local?'<button class="og-button primary" data-tab="explore">Explorar este mundo</button>':'<button class="og-button primary" data-action="route-info">Viajar · revisar chegada</button>'}<button class="og-link" data-action="environment">Ambiente e equipamentos ↗</button>`;
+      content=`<div class="og-map-identity"><h2>${esc(p.name)}</h2><p>${esc(biomes[p.biome]||p.biomeName)} · ${local?'Local atual':costText(trip.cost)||E.travelCost(state,p.id)+' comb.'}</p></div>${riskBadge(route.allowed?a:route)}<div class="og-map-actions">${local?'<button class="og-button primary" data-tab="explore">Explorar este mundo <span aria-hidden="true">›</span></button>':'<button class="og-button primary" data-action="route-info">Revisar viagem <span aria-hidden="true">›</span></button>'}<button class="og-link og-map-secondary" data-action="environment" aria-label="Ver ambiente e equipamentos">Condições e equipamentos</button></div>`;
     }else if(mapLevel==='galaxy'){
       const isHere=sy.id===currentSystem().id;
       $('og-heading').innerHTML=`<div class="og-eyebrow">Galáxia atual · ${state.galaxy.planets.length} mundos</div><h1>${esc(state.galaxy.name)}</h1><p>${systems().length} sistemas · ${E.discoveryCatalog(state).current.percent}% explorado</p>`;
-      content=`<h2>${esc(sy.name)}</h2><p>${isHere?'Você está neste sistema':'Escolha um mundo para traçar a rota'} · ${sy.planetIds.length} mundos</p><button class="og-button" data-map-level="system">Ver mundos do sistema</button>`;
+      content=`<div class="og-map-identity"><h2>${esc(sy.name)}</h2><p>${isHere?'Sistema atual':'Sistema selecionado'} · ${sy.planetIds.length} mundos</p></div><div class="og-map-actions"><button class="og-button primary" data-map-level="system">Ver mundos do sistema <span aria-hidden="true">›</span></button></div>`;
     }else{
       const d=destination(),jump=d?preview('warp',{destinationId:d.id}):null;
       $('og-heading').innerHTML=`<div class="og-eyebrow">Fronteira de dobra</div><h1>Rotas de dobra.</h1><p>${state.resources.warpFuel} células a bordo · escolha seu destino</p>`;
-      content=d?`<span class="og-route-label">${({verdant:'Nebulosa',forge:'Buraco negro',abyss:'Fenda luminosa'})[d.kind]||'Fenda luminosa'} · ${d.warpCost} células</span><h2>${esc(d.name)}</h2><p class="og-travel-budget">Dobra ${d.warpCost} / ${state.resources.warpFuel} células · O₂ 5 / ${num(state.resources.oxygen)}</p>${!jump.allowed?`<p class="og-route-blocked">${esc(jump.reason)}</p>`:'<p>Rota disponível · mundos revelados na chegada.</p>'}<button class="og-button primary" data-action="warp-menu">Viajar · revisar salto</button>`:'';
+      content=d?`<div class="og-map-identity"><span class="og-route-label">${({verdant:'Nebulosa',forge:'Buraco negro',abyss:'Fenda luminosa'})[d.kind]||'Fenda luminosa'}</span><h2>${esc(d.name)}</h2><p class="og-travel-budget">Dobra ${d.warpCost} / ${state.resources.warpFuel} células · O₂ 5 / ${num(state.resources.oxygen)}</p></div>${!jump.allowed?`<p class="og-route-blocked">${esc(jump.reason)}</p>`:'<p class="og-map-arrival-note">Mundos revelados na chegada.</p>'}<div class="og-map-actions"><button class="og-button primary" data-action="warp-menu">Revisar salto de dobra <span aria-hidden="true">›</span></button></div>`:'';
     }
     // Direction on the map: the next signal of the campaign (and its system in the galaxy view), worlds hiding a unique
     // exemplar, and the station when the merchant waits there.
     const lead=!state.guide?.active&&state.campaign?.introSeen&&E.campaignLead?E.campaignLead(state):null,leadPlanet=lead?.planetId&&state.galaxy.planets.find(q=>q.id===lead.planetId);
     const signalOf=n=>mapLevel==='system'?n.id===leadPlanet?.id:mapLevel==='galaxy'&&n.id===leadPlanet?.systemId;
     const living=new Set(!state.guide?.active&&E.xenoView?E.xenoView(state).specimens.filter(x=>x.hint&&!x.captured&&!x.pending).map(x=>x.hint.planetId):[]),livingOf=n=>mapLevel==='system'&&living.has(n.id);
-    const caption=n=>n.current?'AQUI':signalOf(n)?(mapLevel==='system'?'Sinal do Coro':esc(n.name)+' · sinal'):livingOf(n)?'Sinal vivo':mapLevel!=='system'?esc(n.name):'';
-    $('og-map').innerHTML=nav.nodes.map(n=>`<button class="og-nav-node ${n.selected?'is-selected':''} ${n.blocked?'is-blocked':''} ${signalOf(n)?'is-signal':''} ${livingOf(n)?'is-living':''}" ${mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:`data-destination="${esc(n.id)}"`} style="left:${n.x}%;top:${n.y}%" aria-label="${esc(n.name)}${n.current?', localização atual':''}${signalOf(n)?', próximo sinal da missão':''}${livingOf(n)?', sinal de exemplar único':''}${n.blocked?', exige preparo':''}" aria-pressed="${n.selected}"><span class="og-nav-hit" aria-hidden="true">${n.blocked?'<i>!</i>':''}</span><span class="og-nav-caption">${caption(n)}</span></button>`).join('');
+    const caption=n=>{
+      const known=mapLevel!=='system'||n.current||n.selected||n.planet?.scanned;
+      const statuses=[n.current?'Aqui':null,signalOf(n)?'Sinal do Coro':null,livingOf(n)?'Sinal vivo':null].filter(Boolean);
+      return `${known?'<strong>'+esc(n.name)+'</strong>':''}${statuses.length?'<small>'+statuses.map(esc).join(' · ')+'</small>':''}`;
+    };
+    $('og-map').innerHTML=nav.nodes.map(n=>`<button class="og-nav-node ${n.selected?'is-selected':''} ${n.current?'is-current':''} ${n.blocked?'is-blocked':''} ${signalOf(n)?'is-signal':''} ${livingOf(n)?'is-living':''}" ${mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:`data-destination="${esc(n.id)}"`} style="left:${n.x}%;top:${n.y}%" aria-label="${esc(n.name)}${n.current?', localização atual':''}${signalOf(n)?', próximo sinal da missão':''}${livingOf(n)?', sinal de exemplar único':''}${n.blocked?', exige preparo':''}" aria-pressed="${n.selected}"><span class="og-nav-hit" aria-hidden="true">${n.blocked?'<i>!</i>':''}</span><span class="og-nav-caption">${caption(n)}</span></button>`).join('');
     if(mapLevel==='galaxy')$('og-map').insertAdjacentHTML('beforeend',`<button class="og-station-node" data-action="station" aria-label="Traçar rota ao entreposto do sistema atual"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption">${state.fleet?.offer&&state.fleet.offer.stay===state.fleet.rolled?'Entreposto · viajante':'Entreposto local'}</span></button>`);
-    // The wormhole goes to a free spot measured on screen: its marker and label must not touch any world or caption.
-    if(nav.wormhole){const map=$('og-map'),spots=[[82,67],[18,67],[82,24],[18,24],[50,86],[86,46],[14,46],[50,12]];
-     map.insertAdjacentHTML('beforeend','<button class="og-wormhole-node" data-action="campaign-gate" aria-label="Examinar o buraco de minhoca Olho de Íris"><span>Olho de Íris</span></button>');
-     const hole=map.lastElementChild,box=map.getBoundingClientRect();
-     if(box.width){const taken=[...map.querySelectorAll('.og-nav-node')].flatMap(n=>[n.getBoundingClientRect(),n.querySelector('.og-nav-caption')?.getBoundingClientRect()]).filter(r=>r&&r.width);
-      const area=([x,y])=>{const cx=box.left+box.width*x/100,cy=box.top+box.height*y/100;return {left:cx-54,right:cx+54,top:cy-34,bottom:cy+40};};
-      const gap=(a,r)=>Math.max(r.left-a.right,a.left-r.right,r.top-a.bottom,a.top-r.bottom);
-      const scored=spots.map(spot=>({spot,clear:Math.min(...taken.map(r=>gap(area(spot),r)))})),free=scored.find(o=>o.clear>4)||scored.sort((a,b)=>b.clear-a.clear)[0];
-      hole.style.left=free.spot[0]+'%';hole.style.top=free.spot[1]+'%';}}
+    // Painting and DOM markers use the same renderer layout, including the corner card exclusion.
+    if(nav.wormhole)$('og-map').insertAdjacentHTML('beforeend','<button class="og-wormhole-node" data-action="campaign-gate" aria-label="Examinar o buraco de minhoca Olho de Íris"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption"><strong>Olho de Íris</strong></span></button>');
     $('og-context').innerHTML=content;
   }
   function renderExpedition(ex){
@@ -390,10 +407,11 @@
       return;
     }
     const on=ex.cells.find(c=>c.current)||ex.cells.find(c=>c.x===ex.position.x&&c.y===ex.position.y);
-    const vehicle=p.medium==='gas'?'Sonda atmosférica':p.medium==='liquid'?'Explorador submersível':'Veículo de superfície';
+    const vehicle=(p.medium==='gas'?'Explorador atmosférico':p.medium==='liquid'?'Traje submersível':'Explorador')+' · umbilical sem limite';
     $('og-heading').innerHTML=`<div class="og-eyebrow">${esc(p.name)} · ${vehicle}</div><h1>${esc(ex.siteName)}</h1><p>${ex.beacons&&!ex.coreSecured?'Balizas '+ex.beacons.done+'/2 · triangule a tecnologia':ex.coreSecured?'Retorno de coleta · recupere os depósitos restantes':ex.coreRecovered?'Núcleo a bordo · volte à extração':'Sinal antigo ao norte · encontre uma rota'}</p>`;
     $('og-field-cells').style.setProperty('--grid-size',ex.width);
-    $('og-field-cells').innerHTML=ex.cells.map(c=>`<button data-expedition-x="${c.x}" data-expedition-y="${c.y}" data-kind="${esc(c.collected?'empty':c.kind)}" class="og-field-cell ${c.current?'is-current':''}" ${c.specimen?'data-specimen="'+esc(c.specimen)+'"':''} ${!c.visible&&!c.moveAllowed?'disabled':''} ${!c.moveAllowed&&c.visible?`data-field-hint="${esc(c.kind==='wall'?'Obstáculo do terreno: não pode ser coletado. Contorne pela trilha.':c.current&&['ore','crystal','data'].includes(c.kind)&&!c.collected?'Você está sobre o depósito. Use Coletar abaixo do mapa.':c.current?'Posição atual do veículo.':c.adjacent?c.reason:'Aproxime-se pelos quadros vizinhos da trilha.') }"`:''} aria-label="${esc((E.materials[c.resourceId]?.name||terrainNames[c.kind]||'Terreno')+', coluna '+(c.x+1)+', linha '+(c.y+1)+(c.current?', posição atual':c.moveAllowed?', mover: '+costText(c.moveCost):c.reason?', '+c.reason:''))}"><span class="og-sr-only">${c.current?'Você está aqui':terrainNames[c.kind]||'Terreno'}${c.specimen?', exemplar único':''}</span>${c.resourceId&&E.materials[c.resourceId]?.category&&!c.collected?'<span class="og-field-native">'+window.OrbitCommerce.art(c.resourceId)+'</span>':''}${c.specimen?window.OrbitXenoUI?.cellArt(c.specimen)||'':''}</button>`).join('');
+    $('og-field-cells').innerHTML=ex.cells.map(c=>`<button data-expedition-x="${c.x}" data-expedition-y="${c.y}" data-kind="${esc(c.collected?'empty':c.kind)}" class="og-field-cell ${c.current?'is-current':''}" ${c.specimen?'data-specimen="'+esc(c.specimen)+'"':''} ${!c.visible&&!c.moveAllowed?'disabled':''} ${!c.moveAllowed&&c.visible?`data-field-hint="${esc(c.kind==='wall'?'Obstáculo do terreno: não pode ser coletado. Contorne pela trilha.':c.current&&['ore','crystal','data'].includes(c.kind)&&!c.collected?'Você está sobre o depósito. Use Coletar abaixo do mapa.':c.current&&c.specimen?'Exemplar nesta casa. Use Capturar abaixo do mapa; confira a ferramenta necessária.':c.current?'Posição atual do veículo.':c.adjacent?c.reason:'Aproxime-se pelos quadros vizinhos da trilha.') }"`:''} aria-label="${esc((E.materials[c.resourceId]?.name||terrainNames[c.kind]||'Terreno')+', coluna '+(c.x+1)+', linha '+(c.y+1)+(c.current?', posição atual':c.moveAllowed?', mover: '+costText(c.moveCost):c.reason?', '+c.reason:''))}"><span class="og-sr-only">${c.current?'Você está aqui':terrainNames[c.kind]||'Terreno'}${c.specimen?', exemplar único':''}</span>${c.resourceId&&E.materials[c.resourceId]?.category&&!c.collected?'<span class="og-field-native">'+window.OrbitCommerce.art(c.resourceId)+'</span>':''}${c.specimen?window.OrbitXenoUI?.cellArt(c.specimen)||'':''}</button>`).join('');
+    fieldScene?.layoutCells();
     const warning=ex.returnRisk;
     $('og-field-caption').classList.toggle('is-warning',warning);
     root.dataset.fieldWeather=ex.weather?.active?'storm':ex.weather?.warning?'warning':'calm';
@@ -571,7 +589,7 @@
     window.OrbitJourney.controls(backdrop);
     if(sheet==='catalog')window.OrbitDiscoveryCatalog.paint(backdrop,state);
     Array.from(root.children).forEach(el=>{if(el!==backdrop)el.inert=true;});
-    const content=backdrop.querySelector('.og-sheet-content'),pages=backdrop.querySelector('.og-page-controls'),requested=sheetPage;pages.hidden=true;if(info.singleCard){content.dataset.pages='1';sheetPage=0;pages.hidden=true;}else{
+    const content=backdrop.querySelector('.og-sheet-content'),pages=backdrop.querySelector('.og-page-controls'),requested=sheetPage;pages.hidden=true;if(info.singleCard&&content.scrollHeight<=content.clientHeight+1){content.dataset.pages='1';sheetPage=0;pages.hidden=true;}else{
       // Content that already overflows will need page controls: show them first and paginate once (not twice).
       if(content.scrollHeight>content.clientHeight+1)pages.hidden=false;
       const markup=pages.hidden?content.innerHTML:'';sheetPage=window.OrbitPanelPager.mount(content,pages,requested);
@@ -801,7 +819,7 @@
   window.orbitApp={back:navigateBack,getState:()=>state,getView:()=>({tab,selected,sheet,sheetPage,campaignPage,history:{back:history.past.length,forward:history.future.length},systemType,selectedCandidateId,lab:{...lab},catalogView:{...catalogView},cargoResource,mapLevel,selectedSystem,selectedDestination,environmentSite,shipDetail:{...shipDetail}}),act,destroy(){tutorialCleanup?.();window.OrbitCampaignUI?.closeClip();resizeObserver.disconnect();scene.destroy();fieldScene?.destroy();clearTimeout(toastTimer);clearTimeout(effectTimer);clearTimeout(deltaTimer);root.removeEventListener('orbit-clip',syncExperience);flushSave();document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',flushSave);root.removeEventListener('change',onChangeBatched);root.removeEventListener('click',onClickBatched);root.removeEventListener('submit',onSubmitBatched);root.removeEventListener('keydown',onKeyBatched);audioModule?.destroy();delete window.orbitReceiveSave;}};
   let lastSize='';
   const resizeObserver=new ResizeObserver(()=>{const size=root.clientWidth+'x'+root.clientHeight;if(size===lastSize)return;lastSize=size;fitStage();if(sheet)renderSheet();});resizeObserver.observe(root);
-  if(window.OrbitCampaignUI){const menu=root.querySelector('.og-header [data-action="menu"]');if(window.OrbitXenoUI)menu.insertAdjacentHTML('beforebegin','<button class="og-round og-xeno-access" data-action="xeno" aria-label="Xenobiologia: caça aos exemplares únicos"><span class="og-xeno-access-art" aria-hidden="true"></span><i class="og-xeno-dot" aria-hidden="true"></i></button>');menu.insertAdjacentHTML('beforebegin','<button class="og-round og-campaign-access" data-action="campaign" aria-label="O Coro do Limiar: missão atual">✦</button>');}
+  // Xenobiology and campaign remain accessible through the main menu.
   render();
   tutorialCleanup=window.OrbitTutorial?.mount(root,window.orbitApp);
   if(window.OrbitCampaignUI&&!E.campaignView(state).introSeen)window.OrbitCampaignUI.playClip(root,()=>{E.dispatch(state,'campaignIntro');save();render();});

@@ -333,7 +333,9 @@ const gameURL = 'file://' + path.resolve(__dirname, '../index.html');
   await test('Return to the ship follows a known route, charges its cost and preserves recovered cargo', async () => {
     await boot('field-cargo'); const before = await state();
     const p = await page.evaluate(() => OrbitEngine.preview(orbitApp.getState(), 'expeditionReturn'));
-    assert.equal(p.allowed, true, p.reason); assert.ok(before.expedition.pending.ore > 0);
+    const cargoKeys = ['ore', 'crystals', 'credits', 'data'];
+    assert.equal(p.allowed, true, p.reason);
+    assert.ok(cargoKeys.some(key => before.expedition.pending[key] > 0), 'fixture collected a real resource');
     await click('expedition-return'); assert.equal((await view()).sheet, 'expedition-return-menu'); assert.deepEqual(await state(), before);
     await auditPages('Return confirmation'); await click('expeditionReturn');
     const after = await state(); assert.equal(after.expedition.x, 2); assert.equal(after.expedition.y, 5);
@@ -341,7 +343,8 @@ const gameURL = 'file://' + path.resolve(__dirname, '../index.html');
     assert.deepEqual(after.expedition.pending, before.expedition.pending);
     assert.deepEqual(after.inventory, before.inventory);
     await snap('cargo-returned-to-base'); await click('expeditionExtract');
-    const extracted = await state(); assert.equal(extracted.expedition, null); assert.equal(extracted.resources.ore, before.resources.ore + before.expedition.pending.ore);
+    const extracted = await state(); assert.equal(extracted.expedition, null);
+    for (const key of cargoKeys) assert.equal(extracted.resources[key], before.resources[key] + before.expedition.pending[key], key + ' banked exactly once');
   });
   await test('Insufficient-energy return is explained and evacuation never occurs without confirmation', async () => {
     await boot('field-empty'); const before = await state();

@@ -1,9 +1,0 @@
-{
-  "interior": true,
-  "modules": 8,
-  "worlds": 10,
-  "galaxies": true,
-  "cargoCards": true,
-  "resourcesPreserved": true,
-  "errors": []
-}

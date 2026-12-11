@@ -1,6 +1,6 @@
 # Órbita — Fronteiras desconhecidas
 
-Protótipo jogável de exploração espacial para navegador, em português, com interface de jogo de celular. No computador, ele aparece dentro de um aparelho emulado; no celular, ocupa a largura da tela. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
+Protótipo jogável de exploração espacial para navegador, em português. No computador, os cenários ocupam a tela ampla com HUD e ações contextuais; no celular, a interface se adapta à largura disponível. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
 
 ## Abrir e jogar
 
@@ -144,13 +144,13 @@ A fabricação segue **materiais → componentes → módulo**. Por exemplo, min
 
 ## Direção visual e escopo
 
-A direção visual atual é cartoon com volume e iluminação suave. A nave usa camadas ilustradas com materiais cerâmicos e metálicos, reflexos e motores luminosos. Dez biomas e três famílias de galáxias possuem artes próprias; nomes, condições ambientais e progresso continuam procedurais. A resolução acompanha a densidade da tela, mantendo curvas, texto e detalhes nítidos. A vista exterior usa uma ilustração original com cabine panorâmica, cerâmica e propulsores de cobre. O casco aberto e os oito módulos usam ilustrações da mesma família visual, com aproximação, retirada e retorno das peças aos encaixes. A inclinação conserva a arte, sem trocar para o modelo geométrico anterior. A pintura continua personalizável. Planetas possuem costas iluminadas e nuvens sutis em movimento, respeitando a preferência por movimento reduzido. A exploração local usa veículos comandados por setores e circuitos interativos. O protótipo ainda não oferece voo livre contínuo, personagem caminhando, combate, multiplayer ou arte final ultrarrealista.
+A direção visual usa dioramas com materiais foscos, sombras verde-carvão, iluminação âmbar e instrumentos em bronze. Os dez biomas têm terrenos e objetos próprios; a expedição usa projeção isométrica, profundidade, névoa e um rover controlado pelos setores reais. O mapa mostra planetas com relevo pintado sobre órbitas elípticas, com áreas de toque alinhadas ao desenho. Painéis, catálogo, oficina, estações e missões compartilham o mesmo tema. A nave preserva cerâmica marfim, cabine turquesa, propulsores de cobre e oito módulos selecionáveis. Pintura, aproximação, retirada e retorno das peças continuam disponíveis. A resolução acompanha a densidade da tela, com cache das camadas estáticas e respeito a movimento reduzido. Nomes, condições, progresso e regras permanecem procedurais. O protótipo ainda não oferece voo livre contínuo, personagem caminhando, combate ou multiplayer.
 
 ## Evolução
 
 O jogo está separado em regras (`engine.js`), cena da nave (`scene.js`, `illustrated-scenes.js`), terreno de expedição (`expedition-scene.js`) e interface (`ui.js`, `styles.css`, `shell.html`), com o laboratório em `workshop-ui.js` e `workshop.css` e o catálogo em `catalog-ui.js` e `catalog.css`; `panel-pager.js` divide os painéis e `navigation.css` controla a tela fixa. Depois de alterar os arquivos, execute `python3 build.py` para atualizar o arquivo independente. Os arquivos sincronizados em `sources/` não são usados nem alterados.
 
-A ilustração está em `assets/andorinha-illustrated.png`; o build incorpora a versão WebP otimizada no próprio jogo, que continua funcionando sem internet. A origem e o prompt estão em `assets/ARTE.md`.
+A ilustração da nave está em `assets/andorinha-illustrated.png`; a nova família de arte e seus prompts ficam em `assets/src/diorama/`. `qa/prepare-diorama-art.py` prepara WebP e os recortes dos ambientes. O build incorpora as imagens no próprio jogo, que continua funcionando sem internet. A direção está documentada em `DIRECAO-VISUAL.md`.
 
 As verificações das regras estão em `engine.test.cjs`, `engine-universe.test.cjs`, `expedition.test.cjs`, `modules.test.cjs`, `energy-return.test.cjs` e `catalog.test.cjs`; as verificações de navegador estão em `qa/illustrated-art-test.cjs`, `qa/catalog-browser-test.cjs`, `qa/navigation-browser-test.cjs`, `qa/modules-browser-test.cjs`, `qa/expedition-browser-test.cjs`, `qa/universe-browser-test.cjs`, `qa/rocket-game-test.cjs`, e `qa/ship-cards-test.cjs`. Os testes de navegador carregam a jornada pelo próprio slot de salvamento do jogo (`qa/save-slot.cjs`).
 
