@@ -233,7 +233,11 @@
     const art = window.OrbitArt;
     if (art?.ready('prismaExplorer')) {
       const im = art.images.prismaExplorer, i = scene.roverDirection ?? 0, w = Math.floor(im.naturalWidth / 2), h = Math.floor(im.naturalHeight / 2), anchor=explorerAnchor(i);
-      c.drawImage(im, i % 2 * w, Math.floor(i / 2) * h, w, h, p.x + offset - size * anchor.x, p.y - size * anchor.y, size, size);
+      // Leaning into the wind sells the storm without touching any rule.
+      const lean = scene.reduced ? 0 : weatherIntensity(view, view.biome || 'forest') * .045 * (view.weather?.active ? 1 : .35);
+      c.save(); c.translate(p.x + offset, p.y); c.rotate(-lean);
+      c.drawImage(im, i % 2 * w, Math.floor(i / 2) * h, w, h, -size * anchor.x, -size * anchor.y, size, size);
+      c.restore();
     } else {
       // An unobtrusive upright suit fallback while the transparent atlas decodes.
       c.save(); c.translate(p.x + offset, p.y); c.fillStyle = '#c4b99b'; c.fillRect(-size * .10, -size * .48, size * .20, size * .30);
@@ -241,16 +245,128 @@
       ellipse(c, 0, -size * .56, size * .13, size * .14, '#e1cc9d'); ellipse(c, size * .025, -size * .57, size * .095, size * .09, '#204b4a'); c.restore();
     }
   }
+  // Hostile worlds: the weather rules already existed (phase, warning, storm, hazard cost);
+  // this layer makes them visible. Intensity follows the same phase the engine reports, and
+  // each biome has its own phenomenon instead of one recoloured particle for all ten worlds.
+  function weatherIntensity(view, biome) {
+    const w = view.weather;
+    if (w?.active) return 1;
+    if (w?.warning) return .6;
+    // Even in calm, hostile biomes stay visibly hostile; gentle worlds only breathe.
+    return ['magma','toxic','volcanic','gas','ice','desert'].includes(biome) ? .38 : .22;
+  }
   function weather(c, scene, view, now, biome) {
-    const storm = !!view.weather?.active;
-    const t = scene.reduced ? 0 : now * .001;
-    c.save(); c.strokeStyle = biome === 'ice' ? '#effbff77' : biome === 'volcanic' ? '#e6be8766' : '#d6e6d744'; c.lineWidth = 1;
-    for (let i = 0; i < (storm ? 70 : 25); i++) {
-      const x = ((i * 97.3 + t * 12) % scene.width), y = ((i * 67.7 + t * (biome === 'volcanic' ? 12 : 28)) % scene.height);
-      if(biome==='ocean'){ellipse(c,x,y,2,3,null,'#b9ede85a');}
-      else if(['toxic','gas'].includes(biome)){c.strokeStyle=biome==='toxic'?'#c5d58f66':'#ede4bf66';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+13,y-5,x+30,y);c.stroke();}
-      else if (['ice','rogue','volcanic','magma','crystal'].includes(biome)) ellipse(c, x, y, biome==='ice'?2:1.5, biome==='ice'?2:1.5, ['volcanic','magma'].includes(biome)?'#ffb04bbb':'#dbeaff99');
-      else { c.beginPath(); c.moveTo(x, y); c.lineTo(x - (biome==='gas'?30:7), y + (biome==='gas'?4:16)); c.stroke(); }
+    const k = weatherIntensity(view, biome), t = scene.reduced ? 0 : now * .001;
+    const W = scene.width, H = scene.height, gust = scene.reduced ? .5 : .5 + .5 * Math.sin(t * .7) * Math.sin(t * .23 + 1.7);
+    c.save();
+    // Atmosphere wash: the whole frame takes the biome's temper, stronger in a storm.
+    const wash = { toxic:'#9fbf4d', magma:'#ff7a2a', volcanic:'#c97a4a', ice:'#cfe9f5', desert:'#e8b96a', gas:'#e6cf9a', ocean:'#3f8f9f', forest:'#5f8f5a', crystal:'#9a7fd0', rogue:'#1c2c44' }[biome];
+    if (wash) { c.globalAlpha = .05 + k * .10; c.fillStyle = wash; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+    const count = scene.reduced ? 14 : Math.round(30 + k * 110);
+    const wrap = (v, m) => ((v % m) + m) % m;
+    if (biome === 'forest' || biome === 'ocean') {
+      // Wind-slanted rain with ground splashes.
+      c.strokeStyle = '#cfe8e2'; c.lineWidth = 1.1;
+      for (let i = 0; i < count; i++) {
+        const x = wrap(i * 97.3 + t * (60 + gust * 90), W + 40) - 20, y = wrap(i * 67.7 + t * 320, H);
+        c.globalAlpha = .18 + k * .5; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4 - gust * 9, y + 13 + k * 8); c.stroke();
+        if (i % 3 === 0) { c.globalAlpha = .12 + k * .3; ellipse(c, x, wrap(y + 40, H), 2.5, .9, null, '#cfe8e2'); }
+      }
+    } else if (biome === 'toxic') {
+      // Banks of corrosive fog drifting through, plus rising spores.
+      for (let i = 0; i < 7; i++) {
+        const x = wrap(i * 173 + t * (14 + gust * 26), W + 260) - 130, y = (i * 89) % H;
+        const fogBank = c.createRadialGradient(x, y, 0, x, y, 120);
+        fogBank.addColorStop(0, 'rgba(178,205,105,' + (.10 + k * .22) + ')'); fogBank.addColorStop(1, 'rgba(178,205,105,0)');
+        c.fillStyle = fogBank; c.fillRect(x - 120, y - 60, 240, 120);
+      }
+      for (let i = 0; i < count; i++) {
+        const x = wrap(i * 83.1 + Math.sin(t + i) * 9, W), y = H - wrap(i * 59.3 + t * 26, H);
+        c.globalAlpha = .25 + k * .55; ellipse(c, x, y, 1.7, 1.7, '#d7e89a');
+      }
+    } else if (biome === 'magma' || biome === 'volcanic') {
+      // Ember rain on magma, ash fall on volcanic; both ride the wind.
+      for (let i = 0; i < count; i++) {
+        const x = wrap(i * 91.7 + t * (26 + gust * 60), W), y = wrap(i * 61.3 + t * (biome === 'magma' ? 74 : 44), H);
+        const flicker = scene.reduced ? .8 : .55 + .45 * Math.sin(t * 6 + i * 2.4);
+        c.globalAlpha = (.3 + k * .65) * flicker;
+        ellipse(c, x, y, biome === 'magma' ? 1.9 : 1.5, biome === 'magma' ? 1.9 : 1.5, biome === 'magma' ? '#ffb04b' : '#d8c9b8');
+      }
+      if (biome === 'magma' && !scene.reduced) {
+        // Heat shimmer bands crawling up the frame.
+        c.globalAlpha = .05 + k * .07; c.strokeStyle = '#ff9a4d'; c.lineWidth = 9;
+        for (let i = 0; i < 3; i++) { const y = H - wrap(t * 34 + i * H / 3, H); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(W * .3, y - 14, W * .7, y + 14, W, y - 6); c.stroke(); }
+      }
+    } else if (biome === 'ice' || biome === 'desert' || biome === 'gas') {
+      // Horizontal sheets: blizzard, sandstorm, cloud bands. Gusts make them surge.
+      const color = biome === 'ice' ? '#effbff' : biome === 'desert' ? '#efc086' : '#f0e2bc';
+      c.strokeStyle = color;
+      for (let i = 0; i < count; i++) {
+        const speed = (biome === 'gas' ? 130 : 190) * (0.5 + gust) * (0.4 + k);
+        const x = wrap(i * 113.9 + t * speed, W + 90) - 45, y = wrap(i * 53.7 + Math.sin(t * 1.3 + i) * 7, H);
+        c.globalAlpha = .14 + k * .55; c.lineWidth = biome === 'gas' ? 2.4 : 1.3;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + 16 + gust * 34 + k * 22, y - 2); c.stroke();
+      }
+    } else if (biome === 'crystal') {
+      // Refracted light motes drifting and twinkling.
+      for (let i = 0; i < count; i++) {
+        const x = wrap(i * 79.3 + Math.sin(t * .6 + i * 1.7) * 14, W), y = wrap(i * 71.9 - t * 12, H);
+        c.globalAlpha = (.2 + k * .5) * (scene.reduced ? .8 : .5 + .5 * Math.sin(t * 2.6 + i * 3.1));
+        ellipse(c, x, y, 1.8, 1.8, i % 3 ? '#dcc6ff' : '#aee6ff');
+      }
+    } else if (biome === 'rogue') {
+      // Sunless dark with a slow aurora and sparse frost dust.
+      const aurora = c.createLinearGradient(0, 0, W, H * .5);
+      aurora.addColorStop(0, 'rgba(90,220,180,' + (.05 + k * .12) + ')'); aurora.addColorStop(.6, 'rgba(120,90,220,' + (.04 + k * .09) + ')'); aurora.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = aurora; c.fillRect(0, 0, W, H * .55);
+      for (let i = 0; i < count; i++) {
+        const x = wrap(i * 89.1 + t * 9, W), y = wrap(i * 63.7 + t * 15, H);
+        c.globalAlpha = .2 + k * .45; ellipse(c, x, y, 1.4, 1.4, '#dbeaff');
+      }
+    }
+    // Storm vignette closes in as the weather turns.
+    if (k > .5) {
+      const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .36, W / 2, H / 2, Math.max(W, H) * .72);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,' + (k - .5) * .55 + ')');
+      c.globalAlpha = 1; c.fillStyle = v; c.fillRect(0, 0, W, H);
+    }
+    c.restore();
+  }
+  // Living ground on visible cells: lava cracks that pulse, toxic pools that bubble,
+  // ice that glints. Deterministic per cell so it never flickers between frames.
+  function groundLife(c, scene, view, g, biome, now) {
+    if (!['magma','volcanic','toxic','ice'].includes(biome)) return;
+    const t = scene.reduced ? 0 : now * .001, k = weatherIntensity(view, biome);
+    c.save();
+    for (const cell of view.cells || []) {
+      if (!cell.visible || cell.kind === 'unknown' || cell.kind === 'base') continue;
+      const seed = (cell.x * 31 + cell.y * 57) % 10; if (seed > 5) continue;
+      const p = project(cell.x, cell.y, g), rx = g.stepX * .30, ry = g.stepY * .15;
+      if (biome === 'magma' || biome === 'volcanic') {
+        const pulse = scene.reduced ? .75 : .6 + .4 * Math.sin(t * 2.2 + seed * 1.9);
+        const lava = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
+        lava.addColorStop(0, 'rgba(255,196,84,' + (.5 * pulse + k * .25) + ')');
+        lava.addColorStop(.55, 'rgba(255,102,32,' + (.38 * pulse + k * .2) + ')');
+        lava.addColorStop(1, 'rgba(160,40,10,0)');
+        c.fillStyle = lava; c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(255,170,70,' + (.35 + .4 * pulse) + ')'; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(p.x - rx * .8, p.y + ry * .3); c.lineTo(p.x - rx * .2, p.y - ry * .2); c.lineTo(p.x + rx * .45, p.y + ry * .35); c.lineTo(p.x + rx * .85, p.y - ry * .15); c.stroke();
+      } else if (biome === 'toxic') {
+        const pool = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
+        pool.addColorStop(0, 'rgba(190,220,110,.5)'); pool.addColorStop(1, 'rgba(120,150,60,0)');
+        c.fillStyle = pool; c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, TAU); c.fill();
+        for (let i = 0; i < 3; i++) {
+          const phase = scene.reduced ? .5 : ((t * .35 + seed * .17 + i * .33) % 1);
+          c.globalAlpha = (1 - phase) * .7; c.strokeStyle = '#e2f0a8'; c.lineWidth = 1;
+          c.beginPath(); c.ellipse(p.x + (i - 1) * rx * .4, p.y, 2 + phase * 6, 1 + phase * 2.6, 0, 0, TAU); c.stroke();
+        }
+        c.globalAlpha = 1;
+      } else if (biome === 'ice') {
+        const glint = scene.reduced ? .5 : .3 + .7 * Math.max(0, Math.sin(t * 1.8 + seed * 2.6));
+        c.globalAlpha = .25 + glint * .5; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(p.x - 5, p.y); c.lineTo(p.x + 5, p.y); c.moveTo(p.x, p.y - 4); c.lineTo(p.x, p.y + 4); c.stroke();
+        c.globalAlpha = 1;
+      }
     }
     c.restore();
   }
@@ -265,6 +381,7 @@
     const drawables = cells.filter(cell => cell.visible && cell.kind !== 'unknown').map(cell => ({ cell, y: cell.y }));
     drawables.sort((a, b) => a.y - b.y);
     for (const item of drawables) if (item.cell.kind !== 'base') groundObject(c, item.cell, g, biome, palette);
+    groundLife(c, scene, view, g, biome, now);
     const base = view.base || { x: 2, y: 5 }, ship = project(base.x, base.y, g);
     ellipse(c, ship.x, ship.y + 1, g.size * .65, g.size * .19, '#07120c77'); landedShip(c, scene, ship, g);
     drawHose(c, scene, view, g, position, g.size * 1.0); explorer(c, scene, view, g, position);
