@@ -182,6 +182,10 @@ O catálogo agora inclui três plantas e três animais, coletáveis e comerciáv
 
 A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Registros e mudas são cargas comerciais e não substituem ingredientes de fabricação.
 
+### Mundos hostis
+
+O clima sempre existiu na regra (fases, aviso, tempestade, custo em terreno perigoso); agora ele aparece. A intensidade visual segue a mesma fase do motor, e cada bioma tem seu fenômeno: chuva inclinada pelo vento na floresta e no oceano, bancos de névoa corrosiva e poças borbulhantes no tóxico, rachaduras de lava pulsando, chuva de brasas e tremulação de calor no magma, cinzas no vulcânico, rajadas de blizzard no gelo, lençóis de areia no deserto, faixas de nuvem no gigante gasoso, motes de luz refratada no cristal e aurora sobre a escuridão do mundo errante. Mesmo na calmaria, biomas hostis continuam visivelmente hostis; na tempestade, a vinheta fecha e o explorador se inclina contra o vento. Efeitos leves e movimento reduzido continuam respeitados.
+
 ### Encomendas com destino e missões em campo
 
 **Encomendas** agora são rotas: cada entreposto oferece duas, cada uma com **destino em outro sistema desta galáxia** e bônus de rota no pagamento (40 Lumes + 30 por sistema de distância). Aceitar é uma decisão de roteamento — até 4 rotas por vez, sem prazo, abandono sem multa, e a dobra encerra as rotas aceitas. A entrega só acontece no entreposto de destino.

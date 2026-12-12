@@ -509,18 +509,39 @@
     }
 
     drawWeather(c,g,view,now){
-      const weather=view.weather;if(!weather?.rigorous)return;
-      const strength=weather.active?1:weather.warning?.35:.08;
-      const t=this.reduced?0:now*.001,biome=view.biome,color=({ice:'#e3f7ff',magma:'#ffbb6f',volcanic:'#efbca3',gas:'#ebc894',toxic:'#b4ec88',ocean:'#98f1ed',desert:'#efc086'})[biome]||'#bedee5';
+      const weather=view.weather,biome=view.biome;
+      // Hostile biomes read as hostile even in calm; the storm phase drives the rest.
+      const hostile=['magma','toxic','volcanic','gas','ice','desert'].includes(biome);
+      if(!weather?.rigorous&&!hostile)return;
+      const strength=weather?.active?1:weather?.warning?.62:hostile?.4:.25;
+      const t=this.reduced?0:now*.001,color=({ice:'#e3f7ff',magma:'#ffbb6f',volcanic:'#efbca3',gas:'#ebc894',toxic:'#b4ec88',ocean:'#98f1ed',desert:'#efc086',forest:'#cfe8d8',crystal:'#dcc6ff',rogue:'#bcd6f5'})[biome]||'#bedee5';
+      const gust=this.reduced?.5:.5+.5*Math.sin(t*.7)*Math.sin(t*.23+1.7);
       c.save();c.beginPath();c.rect(0,0,this.width,this.height);c.clip();
-      const r=random(773);for(let i=0;i<42;i++){
-        const x=(r()*this.width+t*(weather.active?54:16)+this.width)%this.width,y=(r()*this.height+t*11)%this.height;
-        c.globalAlpha=strength*(.14+r()*.4);
-        if(biome==='ice')ellipse(c,x,y,1.2,1.2,color);
-        else line(c,[[x,y],[x-5-r()*14,y+2]],color,biome==='magma'?1.4:.8);
+      const wash={toxic:'#9fbf4d',magma:'#ff7a2a',volcanic:'#c97a4a',ice:'#cfe9f5',desert:'#e8b96a',gas:'#e6cf9a'}[biome];
+      if(wash){c.globalAlpha=.04+strength*.09;c.fillStyle=wash;c.fillRect(0,0,this.width,this.height);}
+      const r=random(773),count=this.reduced?16:Math.round(34+strength*96);
+      for(let i=0;i<count;i++){
+        const fall=['forest','ocean'].includes(biome)?300:biome==='magma'?70:44;
+        const x=((r()*this.width+t*(30+gust*110)*strength)+this.width)%this.width,y=(r()*this.height+t*fall)%this.height;
+        c.globalAlpha=strength*(.25+r()*.55);
+        if(biome==='ice'||biome==='toxic'||biome==='crystal')ellipse(c,x,y,1.6,1.6,color);
+        else if(biome==='magma')ellipse(c,x,y,2,2,'#ffb04b');
+        else line(c,[[x,y],[x-(6+gust*16),y+(['forest','ocean'].includes(biome)?15:3)]],color,biome==='gas'?2.2:1.1);
       }
-      c.globalAlpha=strength*.12;c.strokeStyle=color;c.lineWidth=12;
-      for(let i=0;i<3;i++){const y=((t*20+i*this.height/3)%this.height);c.beginPath();c.moveTo(-10,y);c.bezierCurveTo(this.width*.3,y-20,this.width*.6,y+30,this.width+10,y-10);c.stroke();}
+      // Drifting banks: toxic fog, gas cloud bands, sand and snow sheets.
+      if(['toxic','gas','desert','ice'].includes(biome)){
+        for(let i=0;i<6;i++){
+          const x=((i*197+t*(16+gust*34))%(this.width+280))-140,y=(i*83)%this.height;
+          const bank=c.createRadialGradient(x,y,0,x,y,130);
+          bank.addColorStop(0,color+Math.round(30+strength*70).toString(16).padStart(2,'0'));bank.addColorStop(1,color+'00');
+          c.globalAlpha=1;c.fillStyle=bank;c.fillRect(x-130,y-65,260,130);
+        }
+      }
+      if(strength>.5){
+        const v=c.createRadialGradient(this.width/2,this.height/2,Math.min(this.width,this.height)*.36,this.width/2,this.height/2,Math.max(this.width,this.height)*.72);
+        v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+(strength-.5)*.55+')');
+        c.globalAlpha=1;c.fillStyle=v;c.fillRect(0,0,this.width,this.height);
+      }
       c.restore();
     }
 

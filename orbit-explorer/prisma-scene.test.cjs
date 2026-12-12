@@ -47,3 +47,22 @@ test('automatic return interpolates the visited route instead of cutting through
   for(let time=0;time<600;time+=25){const p=s.currentPosition(time);assert(!(Math.abs(p.x-2)<.5&&Math.abs(p.y-4)<.5),'crossed wall');}
   assert.deepEqual(plain(s.currentPosition(600)),{x:2,y:5});assert.equal(s.motion,null);
 });
+
+test('hostile weather draws for every biome in calm, warning and storm', () => {
+  const gradient = () => ({ addColorStop() {} });
+  const ctx = new Proxy({ createLinearGradient: gradient, createRadialGradient: gradient, measureText: () => ({ width: 0 }) },
+    { get: (o, k) => k in o ? o[k] : () => {}, set: () => true });
+  const layer = () => ({ width: 0, height: 0, getContext: () => ctx });
+  const cells = [];
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++)
+    cells.push({ x, y, visible: true, visited: x === 2 && y === 5, kind: x === 2 && y === 5 ? 'base' : (x + y) % 5 === 0 ? 'wall' : 'empty', moveAllowed: true });
+  for (const biome of ['forest','ice','volcanic','desert','ocean','crystal','gas','toxic','magma','rogue'])
+    for (const weather of [null, { rigorous: true, warning: true }, { rigorous: true, active: true }]) {
+      const s = { width: 360, height: 420, dpr: 1, reduced: false, ctx, roverDirection: 0,
+        canvas: { parentElement: { querySelector: () => null } },
+        currentPosition: () => ({ x: 2, y: 5 }),
+        data: { planet: { biome }, view: { biome, width: 6, height: 6, cells, base: { x: 2, y: 5 }, position: { x: 2, y: 5 }, weather } } };
+      context.document = { createElement: layer };
+      Prisma.draw(s, 1234);
+    }
+});
