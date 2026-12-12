@@ -82,4 +82,9 @@ Para testes de interface, instale as dependências de `orbit-explorer/qa` com `n
 | `orbit-explorer/qa/` | Testes de interface e ferramentas de preparação |
 | `orbit-explorer/android/` | Aplicativo e scripts de build Android |
 
-O código-fonte é público. A licença de distribuição e reutilização do código e das artes ainda não foi definida no repositório.
+## Licenças
+
+- **Código e documentação: [MIT](LICENSE).** Você pode fazer forks, modificar, distribuir e usar comercialmente, preservando o aviso de autoria e a licença.
+- **Artes: [CC BY 4.0](ART-LICENSE.md).** Você pode reutilizar, adaptar e distribuir, inclusive comercialmente, dando crédito, vinculando a licença e indicando alterações.
+
+As duas licenças continuam valendo separadamente no HTML e no APK que combinam código e arte. Componentes de terceiros conservam suas próprias licenças. Veja os [créditos, escopo e origem das artes](ART-LICENSE.md) e o [texto integral da CC BY 4.0](LICENSE-ART).
