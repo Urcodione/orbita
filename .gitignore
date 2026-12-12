@@ -18,5 +18,9 @@ __pycache__/
 *.log
 orbit-explorer/qa/*artifacts/
 orbit-explorer/android/dist/*
-!orbit-explorer/android/dist/orbita-1.2.1.apk
-!orbit-explorer/android/dist/build-report.json
+# APKs live in GitHub Releases, not in git (see scripts/emagrecer-repo.sh)
+*.apk
+
+# Promotional material and generated image dumps stay out of git
+orbit-explorer/promo/
+generated_images/

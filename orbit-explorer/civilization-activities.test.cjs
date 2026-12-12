@@ -62,6 +62,10 @@ for (let f = 0; f < 3; f++) {
   H.rejectUnchanged(s, "civRestore");
   H.rejectUnchanged(s, "civExchange");
   H.checkedAct(s, "stationDock");
+  // Field gates: alliance needs an extraction in this galaxy, finale needs the people's
+  // material collected in the field here (covered end-to-end in field-missions.test.cjs).
+  s.civilizations.people[f].activity.extractionGalaxy = s.galaxyIndex;
+  s.civilizations.people[f].activity.fieldMaterialGalaxy = s.galaxyIndex;
   H.checkedAct(s, "civMission");
   H.rejectUnchanged(s, "civMission");
   Object.assign(s.resources, {

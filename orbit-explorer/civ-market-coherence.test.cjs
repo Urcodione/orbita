@@ -102,9 +102,16 @@ for (let seed = 0; seed < 30; seed++) {
       const order = before[slot];
       state.resources[order.resource] = order.quantity;
       const credits = state.resources.credits;
+      // Contracts are routes now: accept at the origin, deliver at the destination system.
+      assert(E.dispatch(state,'contractAccept',{contractId:order.id}).ok);
+      const offer = E.contracts(state)[slot];
+      const origin = {...state.location};
+      const dest = state.galaxy.systems.find(x=>x.id===offer.destinationSystemId);
+      state.location = {mode:'orbit',planetId:dest.planetIds[0],stationId:dest.id};
       assert(E.dispatch(state,'contractDeliver',{contractId:order.id}).ok);
       assert.equal(state.resources.credits,credits+order.reward);
       assert.equal(state.resources[order.resource],0);
+      state.location = origin;
       assert.deepEqual(identity(state),before);
       assert(E.contracts(state)[slot].paid);
       H.rejectUnchanged(state,'contractDeliver',{contractId:order.id});
