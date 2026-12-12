@@ -1,6 +1,6 @@
 # O Coro do Limiar — ritmo e validação
 
-A campanha conecta oito descobertas únicas a oito sistemas da Andorinha. Sua duração é uma meta de projeto: **cerca de cinco horas numa primeira partida**, sujeita a teste com jogadores. Não há espera obrigatória nem contador que impeça alguém de avançar mais rapidamente.
+A campanha conecta oito descobertas únicas a oito sistemas da nave — qualquer casco da frota, pois o Coro acompanha a expedição. Sua duração é uma meta de projeto: **cerca de cinco horas numa primeira partida**, sujeita a teste com jogadores. Não há espera obrigatória nem contador que impeça alguém de avançar mais rapidamente.
 
 ## Estrutura de progresso
 

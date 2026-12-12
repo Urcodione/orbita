@@ -60,7 +60,7 @@ E.campaignDebrief=function(before,s,reward){
  const v=E.campaignView(s),a=v.active,old=before?.active,lead=E.campaignLead(s);
  const consequence=E.extractionConsequence(s,reward)+(reward?.emergencyDamage?' Sobrecarga: 12 de dano no casco; repare na oficina.':'');
  if(!a||!old||a.id!==old.id)return {title:'Carga preservada',message:'A exploração abastece sua próxima viagem.',advanced:false,consequence};
- if(a.sitesDone<=old.sitesDone)return {title:'Suprimentos para a jornada',message:'A carga ajuda a manter a Andorinha. Para decifrar o Coro, recupere o núcleo do local e extraia: só visitar um mundo não confirma seu sinal.',advanced:false,consequence};
+ if(a.sitesDone<=old.sitesDone)return {title:'Suprimentos para a jornada',message:'A carga ajuda a manter sua nave. Para decifrar o Coro, recupere o núcleo do local e extraia: só visitar um mundo não confirma seu sinal.',advanced:false,consequence};
  let title='Um eco a mais',message='O núcleo trouxe outra parte da transmissão. Cada eco extraído aproxima a receita de '+lead.unlock+'.';
  if(a.sitesDone===1&&v.chapter===1){title='Não estamos sozinhos';message='Aurora: “O sinal chegou. As florestas de Íris ainda podem florescer. Cruzem os ecos de outros mundos; um único registro não revela o caminho.”';}
  else if(a.sitesDone===1){title='A próxima voz do Coro';message=a.story;}

@@ -6,7 +6,7 @@ Direção aprovada em 16/11/2026 a partir das duas imagens de exploração e sis
 
 - Fundo verde-carvão, painéis verde-escuros, bordas finas de bronze, letras marfim e ações em âmbar. Violeta continua identificando os sinais vivos e a tecnologia do Coro; cores de risco, bioma e raridade mantêm seu significado.
 - Planetas com relevo pintado, rocha esculpida, costas, nuvens e florestas; iluminação lateral e órbitas elípticas constroem a profundidade do mapa. Os alvos acessíveis acompanham as posições desenhadas.
-- Terreno de expedição projetado em isometria. Texturas contínuas, objetos separados, névoa e rover são desenhados conforme o estado real dos setores. Cliques e botões acessíveis usam a mesma projeção da imagem.
+- Terreno de expedição projetado em isometria. Texturas contínuas, objetos separados, névoa e explorador são desenhados conforme o estado real dos setores. Cliques e botões acessíveis usam a mesma projeção da imagem.
 - Cerâmica marfim, vidro turquesa e cobre continuam identificando a Andorinha e a frota. Interior, módulos, runas e pintura mantêm seus encaixes e funções.
 - Ambientes internos apresentam máquinas, caixas, instrumentos e terrários com luz âmbar e volume de miniatura. A introdução e o desfecho usam a mesma família de materiais.
 - Computadores aproveitam a tela ampla com HUD superior, ações contextuais e abas na base. Celulares mantêm controles de toque, painéis paginados e tela fixa sem rolagem.

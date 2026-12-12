@@ -239,8 +239,12 @@
       if (rep < 80) return fail("Requer 80 de reputação.");
       if (s.fleet.owned.includes(def.ship))
         return fail("Esta nave já pertence ao hangar.");
+      // Reputation does not duplicate the traveller: he is chance and full price, the faction is a
+      // guaranteed order of its own hull at 20% off for an ally.
       cost = {
-        credits: E.fleetCatalog.SHIPS.find((x) => x.id === def.ship).price,
+        credits: Math.ceil(
+          E.fleetCatalog.SHIPS.find((x) => x.id === def.ship).price * 0.8,
+        ),
       };
     } else if (a === "civPaint") {
       if (s.ship.color === def.color)
@@ -303,7 +307,7 @@
     if (a === "civShip") {
       n.fleet.owned.push(def.ship);
       if (n.fleet.offer?.ship === def.ship) n.fleet.offer = null;
-      message = "Nave recebida no hangar.";
+      message = "Casco encomendado à aliança e entregue no hangar, com o desconto de aliado.";
     }
     if (a === "civPaint") {
       n.ship.color = def.color;
@@ -338,7 +342,7 @@
           {
             at: 80,
             label:
-              "Acesso à compra da " +
+              "Encomenda garantida da " +
               E.fleetCatalog.SHIPS.find((x) => x.id === def.ship).name,
           },
         ].find((x) => x.at > rep) || null,

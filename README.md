@@ -37,7 +37,7 @@ Analise um planeta, escolha onde pousar e entre em campo com um humanoide conect
 
 **Android 8.0 ou superior · tela em pé · offline · português.** Esta é uma versão de testes distribuída diretamente pelo GitHub, fora da Play Store. A 1.2.1 pode atualizar a 1.2.0 com a mesma assinatura. Exporte sua partida antes de desinstalar uma versão existente.
 
-Nesta versão, o **umbilical não tem limite de comprimento** para facilitar a validação. Energia, integridade, obstáculos e capacidade de carga continuam valendo. A progressão de alcance do umbilical e a expansão das revisitas ficam para versões futuras.
+O **umbilical não tem comprimento máximo**: nenhuma coleta fica inalcançável por causa do cabo. Em vez disso ele tem **folga** — setores a partir do pouso que o explorador cobre sem tensão. Além da folga, cada setor custa +1 de energia, e módulos de sobrevivência aumentam a folga. A expansão das revisitas fica para versões futuras.
 
 ## Execute no navegador
 

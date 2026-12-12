@@ -58,7 +58,7 @@
     { id: 'circuit', name: 'Circuito lógico', description: 'Controle de sondas, sensores e suporte de vida.', cost: { ore: 2, data: 6, credits: 6 }, components: {} },
     { id: 'seal', name: 'Selo cerâmico', description: 'Isola calor, frio, pressão e gases corrosivos.', cost: { ore: 2, data: 2, credits: 4 }, components: {} },
     { id: 'field-core', name: 'Núcleo de campo', description: 'Combina prismas e circuitos para campos magnéticos e dobra.', cost: { data: 4, credits: 8 }, components: { prism: 2, circuit: 1 } },
-    { id: 'battery', name: 'Célula energética', description: 'Reserva compacta para veículos, sondas e expedições.', cost: { data: 4, credits: 6 }, components: { alloy: 1, prism: 1 } }
+    { id: 'battery', name: 'Célula energética', description: 'Reserva compacta para trajes, sondas e expedições.', cost: { data: 4, credits: 6 }, components: { alloy: 1, prism: 1 } }
   ];
   const recipeAssembly = {
     'thermal-shield': { components: { alloy: 2, prism: 1, seal: 1 }, cost: { data: 10, credits: 15 }, specialty: 'Cerâmica térmica', effects: { maxHull: 8 } },
@@ -82,9 +82,9 @@
     { id: 'archive-eye', name: 'Scanner Arquivista', type: 'scanner', rarity: 'rare', power: 1.72, specialty: 'Pesquisa de anomalias', description: 'Aumenta os dados obtidos em análises e arquivos e melhora a chance de raridades, mantendo o alcance normal.', cost: { data: 12, credits: 14 }, components: { prism: 1, circuit: 2 }, capabilities: {}, effects: { scanBonus: 0.55 } },
     { id: 'mining-claw', name: 'Braço Garra de Titânio', type: 'arm', rarity: 'rare', power: 1.72, specialty: 'Extração mineral', description: 'Recupera mais minério e cristais com uma unidade de energia por coleta. Não inclui sondas para gigantes gasosos.', cost: { data: 10, credits: 16 }, components: { alloy: 2, circuit: 1 }, capabilities: {}, effects: { collectionBonus: 0.55, collectionEfficiency: 1 } },
     { id: 'caravan-hold', name: 'Armazém Caravana', type: 'cargo', rarity: 'rare', power: 1.72, specialty: 'Coleção de módulos', description: 'Guarda seis módulos extras e amplia a carga de expedição. Não possui vedação de submersão.', cost: { data: 10, credits: 16 }, components: { alloy: 3, circuit: 1 }, capabilities: {}, effects: { cargoCapacity: 6, expeditionCapacity: 3 } },
-    { id: 'trail-camp', name: 'Abrigo Caminhante', type: 'survival', rarity: 'rare', power: 1.72, specialty: 'Expedições prolongadas', description: 'Acrescenta seis unidades de reserva local e reduz o dano de travessias perigosas. Sem operação submersa ou isolamento extremo.', cost: { data: 12, credits: 16 }, components: { battery: 1, seal: 1 }, capabilities: {}, effects: { expeditionReserve: 6, hazardProtection: 1 } }
+    { id: 'trail-camp', name: 'Abrigo Caminhante', type: 'survival', rarity: 'rare', power: 1.72, specialty: 'Expedições prolongadas', description: 'Acrescenta seis unidades de reserva local, um setor de folga ao umbilical e reduz o dano de travessias perigosas. Sem operação submersa ou isolamento extremo.', cost: { data: 12, credits: 16 }, components: { battery: 1, seal: 1 }, capabilities: {}, effects: { expeditionReserve: 6, hazardProtection: 1, umbilicalSlack: 1 } }
   );
-  const EFFECT_BOUNDS = { maxFuel: [-20, 80], maxOxygen: [-20, 60], maxHull: [-20, 60], cargoCapacity: [-4, 8], fuelEfficiency: [-0.4, 1], scanBonus: [-0.1, 1], oxygenEfficiency: [-0.3, 1], collectionBonus: [-0.3, 1], warpEfficiency: [-0.4, 1.5], expeditionReserve: [-4, 10], expeditionIntegrity: [-3, 6], expeditionCapacity: [-2, 4], scanRadius: [-1, 3], collectionEfficiency: [0, 1], hazardProtection: [0, 2] };
+  const EFFECT_BOUNDS = { maxFuel: [-20, 80], maxOxygen: [-20, 60], maxHull: [-20, 60], cargoCapacity: [-4, 8], fuelEfficiency: [-0.4, 1], scanBonus: [-0.1, 1], oxygenEfficiency: [-0.3, 1], collectionBonus: [-0.3, 1], warpEfficiency: [-0.4, 1.5], expeditionReserve: [-4, 10], expeditionIntegrity: [-3, 6], expeditionCapacity: [-2, 4], scanRadius: [-1, 3], collectionEfficiency: [0, 1], hazardProtection: [0, 2], umbilicalSlack: [0, 4] };
   const CAPABILITY_KEYS = ['heat', 'cold', 'radiation', 'pressure', 'toxicity', 'gas', 'liquid'];
   const SYSTEM_KINDS = {
     'yellow': { name: 'Estrela amarela', color: '#ffe0a0', heat: 0, radiation: 0, description: 'Rotas estáveis; um refúgio para preparar a nave.' },
@@ -316,12 +316,15 @@
       oxygenEfficiency: rounded(Math.max(0.5, 1 + 0.18 * (power('life') - 1) + 0.12 * (power('survival') - 1) + effect('oxygenEfficiency'))),
       collectionBonus: rounded(Math.max(0.5, 1 + 0.20 * (power('arm') - 1) + effect('collectionBonus'))),
       warpEfficiency: rounded(Math.max(0.5, 1 + 0.35 * (power('warp') - 1) + effect('warpEfficiency'))),
-      expeditionReserve: Math.max(12, Math.min(48, 24 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
+      expeditionReserve: Math.max(12, Math.min(48, 28 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
       expeditionIntegrity: Math.max(6, Math.min(32, 10 + Math.min(10, Math.round((power('shield') - 1) * 3)) + effect('expeditionIntegrity'))),
       expeditionCapacity: Math.max(3, Math.min(16, 6 + Math.min(4, Math.floor((power('cargo') - 1) * 2)) + effect('expeditionCapacity'))),
       scanRadius: Math.max(1, Math.min(5, 3 + Math.round(power('scanner') - 1) + effect('scanRadius'))),
       collectionCost: Math.max(1, (power('arm') >= 1.7 ? 1 : 2) - effect('collectionEfficiency')),
       hazardDamage: Math.max(1, 3 - Math.floor(power('survival')) - effect('hazardProtection')),
+      // Umbilical slack: sectors from the landing point the explorer covers without cable tension.
+      // Beyond it movement still works (unique finds stay reachable) but each sector costs +1 reserve.
+      umbilicalSlack: Math.max(5, Math.min(9, 5 + Math.floor(power('survival')) + effect('umbilicalSlack'))),
       protection: protection(state)
     };
   }
@@ -333,7 +336,7 @@
     collectionBonus: ['Rendimento de coleta', '×', true], collectionCost: ['Energia por coleta', 'un.', false],
     cargoCapacity: ['Módulos no armazém', 'espaços', true], expeditionCapacity: ['Carga da expedição', 'espaços', true],
     expeditionReserve: ['Reserva da expedição', 'un.', true], expeditionIntegrity: ['Integridade local', 'un.', true],
-    hazardDamage: ['Dano por setor perigoso', 'un.', false],
+    hazardDamage: ['Dano por setor perigoso', 'un.', false], umbilicalSlack: ['Folga do umbilical', 'setores', true],
     heat: ['Proteção térmica', '°C', true], cold: ['Isolamento criogênico', '°C', true],
     radiation: ['Blindagem radiológica', 'rad', true], pressure: ['Resistência à pressão', 'atm', true],
     toxicity: ['Filtragem tóxica', '%', true], gas: ['Sonda atmosférica', '', true], liquid: ['Operação submersa', '', true]
@@ -341,7 +344,7 @@
   const TYPE_METRICS = {
     engine: ['fuelEfficiency', 'maxFuel'], warp: ['warpEfficiency'], life: ['maxOxygen', 'oxygenEfficiency', 'expeditionReserve'],
     shield: ['maxHull', 'expeditionIntegrity', 'hazardDamage'], scanner: ['scanRadius', 'scanBonus'],
-    arm: ['collectionBonus', 'collectionCost'], cargo: ['cargoCapacity', 'expeditionCapacity'], survival: ['expeditionReserve', 'hazardDamage', 'oxygenEfficiency']
+    arm: ['collectionBonus', 'collectionCost'], cargo: ['cargoCapacity', 'expeditionCapacity'], survival: ['expeditionReserve', 'hazardDamage', 'umbilicalSlack', 'oxygenEfficiency']
   };
   function metricValue(computed, key) {
     if (CAPABILITY_KEYS.includes(key)) return ['gas', 'liquid'].includes(key) ? Boolean(computed.protection[key]) : computed.protection[key];
@@ -691,7 +694,11 @@
     const hazardous = tile.kind === 'hazard';
     const weather=fieldWeather(state),extra=hazardous&&weather?.rigorous&&(worstWeather||weather.active)?1:0;
     const op=siteOperation(state),pressure=tile.kind!=='base'&&!op.stabilized&&(op.active||worstWeather&&op.triggered)?1:0;
-    return { reserve: (hazardous ? 2 : 1)+extra+pressure, integrity: hazardous ? stats(state).hazardDamage : 0 };
+    // Cable tension: no hard length cap, so a short umbilical never locks a unique find away.
+    // The Prisma simulation (guide) is exempt; it teaches movement, not cable management.
+    const distance=Math.abs(tile.x-2)+Math.abs(tile.y-5);
+    const tension=!state.guide?.active&&distance>stats(state).umbilicalSlack?1:0;
+    return { reserve: (hazardous ? 2 : 1)+extra+pressure+tension, integrity: hazardous ? stats(state).hazardDamage : 0 };
   }
   function planExpedition(state, action, data) {
     const expedition = state.expedition;
@@ -880,6 +887,7 @@
       reserve: expedition.reserve, maxReserve: expedition.maxReserve, integrity: expedition.integrity, maxIntegrity: expedition.maxIntegrity,
       turns: expedition.turns, returnDistance: back.steps, returnReserve: back.reserve, returnIntegrity: back.integrity, returnMargin: back.afterReserve, returnRoute: back, returnBlocked: !back.canReturn,
       returnRisk: !back.canReturn || !back.atBase && (back.afterReserve <= 2 || back.afterIntegrity <= 2), atBase: back.atBase,
+      umbilical:{slack:stats(state).umbilicalSlack,distance:Math.abs(expedition.x-2)+Math.abs(expedition.y-5),tense:!state.guide?.active&&Math.abs(expedition.x-2)+Math.abs(expedition.y-5)>stats(state).umbilicalSlack},
       weather:fieldWeather(state),beacons:expedition.adventure?{done:expedition.beacons.length,total:2}:null,
       coreSecured: !!expedition.coreSecured, coreRecovered: expedition.coreRecovered, capacity: expedition.capacity, load: expedition.load, pending: clone(expedition.pending),
       puzzle: expedition.puzzle ? { ...clone(expedition.puzzle), matched: expedition.puzzle.dials.every((value, i) => value === expedition.puzzle.target[i]), rule: 'Girar um rotor também gira o seguinte. Cada posição avança um quarto de volta.', cost: 3 } : null,
@@ -1505,7 +1513,7 @@
     if (!state.ship || typeof state.ship.name !== 'string' || state.ship.name.length < 1 || state.ship.name.length > 24 || !/^#[\da-f]{6}$/i.test(state.ship.color)) return false;
     if (!state.resources || !['fuel', 'oxygen', 'hull', 'warpFuel', 'crystals', 'ore', 'credits', 'data'].every(key => Number.isInteger(state.resources[key]) && state.resources[key] >= 0)) return false;
     const validCapabilities = value => value === undefined || (value && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([key, amount]) => CAPABILITY_KEYS.includes(key) && (key === 'gas' || key === 'liquid' ? typeof amount === 'boolean' : Number.isFinite(amount) && amount >= 0 && amount <= 10000)));
-    const validEffects = value => value === undefined || (value && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([key, amount]) => Object.hasOwn(EFFECT_BOUNDS, key) && Number.isFinite(amount) && amount >= EFFECT_BOUNDS[key][0] && amount <= EFFECT_BOUNDS[key][1] && (!['maxFuel', 'maxOxygen', 'maxHull', 'cargoCapacity', 'expeditionReserve', 'expeditionIntegrity', 'expeditionCapacity', 'scanRadius', 'collectionEfficiency', 'hazardProtection'].includes(key) || Number.isInteger(amount))));
+    const validEffects = value => value === undefined || (value && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([key, amount]) => Object.hasOwn(EFFECT_BOUNDS, key) && Number.isFinite(amount) && amount >= EFFECT_BOUNDS[key][0] && amount <= EFFECT_BOUNDS[key][1] && (!['maxFuel', 'maxOxygen', 'maxHull', 'cargoCapacity', 'expeditionReserve', 'expeditionIntegrity', 'expeditionCapacity', 'scanRadius', 'collectionEfficiency', 'hazardProtection', 'umbilicalSlack'].includes(key) || Number.isInteger(amount))));
     if (state.components !== undefined && (!state.components || typeof state.components !== 'object' || Array.isArray(state.components) || !Object.entries(state.components).every(([key, amount]) => componentRecipes.some(item => item.id === key) && Number.isInteger(amount) && amount >= 0 && amount <= 999))) return false;
     const validModule = module => module && typeof module.id === 'string' && TYPES.includes(module.type) && Object.hasOwn(rarities, module.rarity) && Number.isInteger(module.level) && module.level >= 1 && module.level <= 5 && Number.isFinite(module.power) && module.power >= 1 && module.power <= 6 && typeof module.name === 'string' && module.name.length <= 100 && validCapabilities(module.capabilities) && validEffects(module.effects) && (module.favorite === undefined || typeof module.favorite === 'boolean');
     if (!state.equipped || !TYPES.every(type => validModule(state.equipped[type]) && state.equipped[type].type === type)) return false;

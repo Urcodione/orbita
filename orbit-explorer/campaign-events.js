@@ -19,7 +19,7 @@ function view(s){const a=E.campaignView(s).active,e=s.expedition;if(!e||!a?.elig
 E.encounterView=view;
 const fail=reason=>({allowed:false,reason,cost:{}});
 function plan(s,action,p={}){
- const e=s.expedition;if(!e)return fail('Inicie uma expedição para operar o veículo.');
+ const e=s.expedition;if(!e)return fail('Inicie uma expedição para operar em campo.');
  if(action==='expeditionOverdrive'){
   if(e.overdriveUsed)return fail('A bateria de emergência desta saída já foi consumida.');
   if(s.guide?.active)return fail('Conclua ou pule a orientação antes de usar sobrecarga.');
