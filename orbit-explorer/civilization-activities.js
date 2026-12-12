@@ -89,6 +89,8 @@
     beacons: [],
     biomes: [],
     systems: [],
+    extractionGalaxy: -1,
+    fieldMaterialGalaxy: -1,
   });
   const index = (s) => (s.campaign?.atHome ? 0 : s.galaxyIndex) % 3;
   const activity = (p) => p.activity || fresh();
@@ -118,6 +120,8 @@
           new RegExp("^g\\d+-" + suffix + "\\d+$").test(id) &&
           Number(id.slice(1).split("-")[0]) <= s.galaxyIndex;
         return (
+          (a.extractionGalaxy === undefined || (Number.isInteger(a.extractionGalaxy) && a.extractionGalaxy >= -1)) &&
+          (a.fieldMaterialGalaxy === undefined || (Number.isInteger(a.fieldMaterialGalaxy) && a.fieldMaterialGalaxy >= -1)) &&
           unique("flora", 3, (id) => E.materials[id]?.category === "Flora") &&
           unique("biomes", 3, (id) => Object.hasOwn(E.biomes, id)) &&
           unique(
@@ -143,7 +147,7 @@
       f = index(s);
     if (p.step === 0)
       return {
-        text: "Entregue materiais no entreposto para iniciar a aliança. As atividades de campo passam a contar após esta etapa.",
+        text: "Extraia carga de um local desta galáxia e entregue materiais no entreposto para iniciar a aliança. Comprar não conta: eles querem ver o explorador em campo.",
         done: 0,
         total: 1,
       };
@@ -186,6 +190,7 @@
   function quote(s, action, payload = {}) {
     const p = s.civilizations.people[index(s)],
       a = activity(p),
+      f = index(s),
       d = definitions[index(s)];
     const deny = (reason) => ({
       allowed: false,
@@ -204,11 +209,18 @@
       return null;
     }
     if (action === "civMission") {
-      const goal = objective(s);
+      const goal = objective(s), galaxy = s.campaign?.atHome ? 0 : s.galaxyIndex;
+      // Faction missions ask for field action in this galaxy, not only stock payment:
+      // step 0 needs a real extraction here; the final step needs the people's own material
+      // collected in the field here (buying it at the market does not count).
+      if (p.step === 0 && a.extractionGalaxy !== galaxy)
+        return deny("Extraia carga de um local desta galáxia antes de iniciar a aliança. Compras não contam como coleta.");
       if (p.step > 0 && p.step < 3 && goal.done < goal.total)
         return deny(
           goal.text + " Progresso " + goal.done + "/" + goal.total + ".",
         );
+      if (p.step === 2 && a.fieldMaterialGalaxy !== galaxy)
+        return deny("Colete e extraia " + E.materials[E.civilizationCatalog[f].material].name + " no terreno desta galáxia para concluir a aliança. Comprar no mercado não conta.");
       return null;
     }
     if (!["civRestore", "civExchange"].includes(action)) return null;
@@ -310,6 +322,11 @@
     const result = base.dispatch(s, action, payload);
     if (!result.ok) return result;
     ensure(s);
+    if (action === "expeditionExtract" && !s.guide?.active) {
+      const a = s.civilizations.people[f].activity, galaxy = s.campaign?.atHome ? 0 : s.galaxyIndex;
+      a.extractionGalaxy = galaxy;
+      if ((result.reward || {})[E.civilizationCatalog[f].material] > 0) a.fieldMaterialGalaxy = galaxy;
+    }
     if (started) {
       const a = s.civilizations.people[f].activity;
       if (action === "scan" && f === 2) add(a.biomes, planet.biome, 3);
