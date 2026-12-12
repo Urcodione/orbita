@@ -26,6 +26,7 @@ Analise um planeta, escolha onde pousar e entre em campo com um humanoide conect
 - **Uma frota para descobrir:** 10 modelos de nave, equipamentos, oficina e melhorias que abrem novas possibilidades de viagem.
 - **16 espécies únicas:** fauna e flora com ferramentas de captura, pesquisa e runas de xenobiologia.
 - **Civilizações e entrepostos:** comércio, serviços, reputação e atividades próprias.
+- **Viveiro e cartografia:** estude registros vivos e mudas por traços permanentes, ou gaste dados e Lumes para revelar o terreno de um local antes de descer.
 - **O Coro do Limiar:** uma campanha de descobertas, tecnologias antigas e travessias entre galáxias.
 - **Progresso local:** salvamento no aparelho ou navegador, com importação e exportação pelo menu.
 

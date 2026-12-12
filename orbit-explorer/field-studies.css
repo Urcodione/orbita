@@ -1,0 +1,11 @@
+.og-study-howto{margin:0 0 10px}
+.og-study-summary{display:flex;gap:8px;align-items:baseline;margin:0 0 12px}
+.og-study-summary strong{font-size:1.4em}
+.og-study-list{display:grid;gap:10px}
+.og-study-card{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--og-border,#3a4a42);border-radius:14px}
+.og-study-card.is-studied{opacity:.85}
+.og-study-card p{margin:4px 0 8px}
+.og-study-card small{display:block;opacity:.75}
+.og-study-done{font-weight:600}
+.og-study-reason{opacity:.75;font-size:.9em}
+.og-chart-row{margin-top:10px}
