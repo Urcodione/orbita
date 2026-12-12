@@ -61,7 +61,7 @@
       power: 1.72,
       specialty: "Travessias de tempestade",
       description:
-        "Amortecedores e balizas protegem o rover em terreno hostil.",
+        "Amortecedores e balizas protegem o explorador em terreno hostil.",
       components: { alloy: 2, circuit: 2 },
       cost: { credits: 50, data: 30 },
       capabilities: { heat: 350, cold: 120, radiation: 90 },

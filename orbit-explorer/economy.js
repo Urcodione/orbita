@@ -12,11 +12,11 @@ Object.assign(goods,{
 });
 Object.assign(goods,{
  lumenfern:{name:'Samambaia-lume',base:26,biomes:['forest'],category:'Flora',bio:0,rarity:'Comum',description:'Vegetação de clima úmido e ameno. Cultivo fotossintético do suporte de vida: 1 unidade alimenta a produção de até 12 de oxigênio.'},
- cryorchid:{name:'Orquídea de geada',base:95,biomes:['ice'],category:'Flora',bio:1,rarity:'Rara',description:'Floresce em poucos bolsões glaciais. Transportada em cápsulas térmicas.'},
- emberbloom:{name:'Flor de brasa',base:58,biomes:['desert','volcanic'],category:'Flora',bio:2,rarity:'Exótica',description:'Suculenta de regiões áridas e quentes. Armazena calor em pétalas alaranjadas.'},
- mossfox:{name:'Raposa-musgo',base:40,biomes:['forest'],category:'Fauna',bio:3,rarity:'Comum',description:'Pequeno animal de florestas úmidas. Viaja em um habitat selado para viveiros orbitais.'},
- glassjelly:{name:'Medusa de vidro',base:78,biomes:['ocean'],category:'Fauna',bio:4,rarity:'Exótica',description:'Organismo translúcido de mares profundos. Requer o equipamento de exploração oceânica.'},
- skyray:{name:'Arraia celeste',base:125,biomes:['gas'],category:'Fauna',bio:5,rarity:'Rara',description:'Flutua nas correntes de alguns gigantes gasosos. Recuperada por sondas atmosféricas.'}
+ cryorchid:{name:'Muda de orquídea de geada',base:95,biomes:['ice'],category:'Flora',bio:1,rarity:'Rara',description:'Floresce em poucos bolsões glaciais. A muda viaja em cápsula térmica; a planta-mãe fica no gelo.'},
+ emberbloom:{name:'Muda de flor de brasa',base:58,biomes:['desert','volcanic'],category:'Flora',bio:2,rarity:'Exótica',description:'Suculenta de regiões áridas e quentes. Coleta-se a muda, não a planta adulta que guarda o calor do deserto.'},
+ mossfox:{name:'Registro da raposa-musgo',base:40,biomes:['forest'],category:'Fauna',bio:3,rarity:'Comum',description:'Pequeno animal de florestas úmidas. O que viaja é o registro vivo — genoma, som e comportamento; o animal fica na floresta.'},
+ glassjelly:{name:'Registro da medusa de vidro',base:78,biomes:['ocean'],category:'Fauna',bio:4,rarity:'Exótica',description:'Organismo translúcido de mares profundos. Registro não invasivo feito com o equipamento de exploração oceânica.'},
+ skyray:{name:'Registro da arraia celeste',base:125,biomes:['gas'],category:'Fauna',bio:5,rarity:'Rara',description:'Flutua nas correntes de alguns gigantes gasosos. A sonda registra o voo; a arraia continua no vento.'}
 });
 // Values are anchored to the starting 120 Lumes and 15–30 Lume module assembly fees.
 const balancedValues={ore:3,crystals:10,oxygen:1,fuel:1,ferronita:14,prismalita:30,salmoura:12,criogel:22,heliox:16,xenon:26,lumenfern:10,mossfox:14,emberbloom:24,glassjelly:32,cryorchid:55,skyray:70};

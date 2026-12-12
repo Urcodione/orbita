@@ -38,8 +38,8 @@ No cartão do **Depósito**, os botões de minérios, cristais e oxigênio abrem
 - Nomes próprios distintos para galáxias, sistemas e planetas, sem sufixos numéricos. Três destinos de dobra renovados a cada viagem, mantendo seus sistemas e mundos em segredo até a chegada.
 - Catálogo estelar com mundos desconhecidos, descobertos, completos e porcentagens de exploração por planeta, sistema e galáxia. As viagens anteriores mantêm um registro de suas descobertas.
 - Combustível, oxigênio, integridade, minério, cristais, créditos e dados de pesquisa.
-- Expedições táticas em terrenos 6 × 6: névoa, rotas, obstáculos, perigos e recursos opcionais; veículos distintos para superfície, água e atmosfera.
-- Energia, integridade e capacidade de carga do veículo dependem dos módulos instalados. Scanner e coletor melhores alteram as decisões em campo.
+- Expedições táticas em terrenos 6 × 6: névoa, rotas, obstáculos, perigos e recursos opcionais; explorador humanoide de traje na superfície e na água, sonda guiada nos gigantes gasosos — sempre ligado à nave pelo umbilical.
+- Energia, integridade e capacidade de carga do explorador dependem dos módulos instalados. Scanner e coletor melhores alteram as decisões em campo.
 - Circuitos com rotores acoplados, carga temporária, extração parcial e evacuação. É possível voltar só com recursos e retornar ao local para recuperar o núcleo; recursos já extraídos não reaparecem.
 - Farol Horizonte: recuperar os sinais Origem, Brasa e Maré em ambientes distintos libera um Núcleo do Cartógrafo épico, que precisa ser instalado pelo jogador.
 - Oficina, reciclagem e resgate de emergência. A aba Diário foi substituída pela Expedição jogável.
@@ -61,7 +61,7 @@ Cada sistema mostra quantos mundos ainda são desconhecidos. Toque em um planeta
 
 **Galáxias visitadas** guarda o progresso registrado antes de cada dobra. As 48 passagens mais recentes mantêm resumos individuais; passagens anteriores são agregadas. Viagens feitas antes da existência do catálogo são indicadas como sem registro detalhado, pois o salvamento antigo não guardava esses dados. A migração preserva a exploração da galáxia atual e qualquer expedição em andamento.
 
-A expedição é salva a cada ação, inclusive posição, terreno revelado, circuito e carga temporária. Enquanto o veículo está em campo, a nave não pode viajar nem trocar equipamentos. Você pode consultar outras telas e retomar pela aba **Expedição**. Energia não diminui com o tempo: há espaço para planejar. Antes de uma ação gastar a reserva de retorno ou deixar o veículo sem energia para voltar, o jogo mostra o custo, a energia restante e exige confirmação. A rota considera apenas setores conhecidos, obstáculos e dano do terreno. Se ainda assim a energia acabar fora da base, evacuar preserva a nave e seus equipamentos, mas perde a carga daquela saída. Chegar à base com energia zero ainda permite extrair.
+A expedição é salva a cada ação, inclusive posição, terreno revelado, circuito e carga temporária. Enquanto o explorador está em campo, a nave não pode viajar nem trocar equipamentos. Você pode consultar outras telas e retomar pela aba **Expedição**. Energia não diminui com o tempo: há espaço para planejar. Antes de uma ação gastar a reserva de retorno ou deixar o explorador sem energia para voltar, o jogo mostra o custo, a energia restante e exige confirmação. A rota considera apenas setores conhecidos, obstáculos e dano do terreno. Se ainda assim a energia acabar fora da base, evacuar preserva a nave e seus equipamentos, mas perde a carga daquela saída. Chegar à base com energia zero ainda permite extrair.
 
 O primeiro local oferece uma rota de aprendizado. Nos demais, o núcleo e os caminhos variam por semente. O desafio está em decidir quais recursos justificam um desvio e quanto reservar para voltar. Recuperar o núcleo usa 3 de energia; uma tentativa com circuito desalinhado gasta 2. As setas do alvo sempre mostram a solução desejada, e girar os rotores é gratuito.
 
@@ -116,7 +116,7 @@ Medido com o bot de campanha: o jogador vê algum progresso (núcleo, módulo, m
 
 ## Naves e hangar
 
-Além da Andorinha, existem 9 naves prontas. Elas não são vendidas em loja: em cada galáxia, um **viajante** pode esperar no entreposto com uma nave sorteada (75% de chance por galáxia, com preferência pelas naves do povo daquela galáxia). A primeira atracagem depois do tutorial sempre o encontra. Ele fica no entreposto até você comprar ou partir para outra galáxia; atracar de novo não sorteia outra nave.
+Além da Andorinha, existem 9 naves prontas. Há duas vias, com papéis distintos: o **viajante** é acaso e preço cheio — em cada galáxia ele pode esperar no entreposto com uma nave sorteada (75% de chance, com preferência pelas naves do povo daquela galáxia). A **aliança** é certeza: com 80 de reputação, o povo encomenda o casco dele para você com 20% de desconto, sem depender de sorte. A primeira atracagem depois do tutorial sempre o encontra. Ele fica no entreposto até você comprar ou partir para outra galáxia; atracar de novo não sorteia outra nave.
 
 **Hangar.** As naves compradas ficam no Hangar (Nave aberta → Hangar, ou pela Estação). A troca é feita atracado: módulos, runas, pintura e rastro passam para a nave escolhida. Se o armazém da nova nave for menor que o número de módulos guardados, o jogo pede para liberar espaço antes.
 
@@ -144,7 +144,7 @@ A fabricação segue **materiais → componentes → módulo**. Por exemplo, min
 
 ## Direção visual e escopo
 
-A direção visual usa dioramas com materiais foscos, sombras verde-carvão, iluminação âmbar e instrumentos em bronze. Os dez biomas têm terrenos e objetos próprios; a expedição usa projeção isométrica, profundidade, névoa e um rover controlado pelos setores reais. O mapa mostra planetas com relevo pintado sobre órbitas elípticas, com áreas de toque alinhadas ao desenho. Painéis, catálogo, oficina, estações e missões compartilham o mesmo tema. A nave preserva cerâmica marfim, cabine turquesa, propulsores de cobre e oito módulos selecionáveis. Pintura, aproximação, retirada e retorno das peças continuam disponíveis. A resolução acompanha a densidade da tela, com cache das camadas estáticas e respeito a movimento reduzido. Nomes, condições, progresso e regras permanecem procedurais. O protótipo ainda não oferece voo livre contínuo, personagem caminhando, combate ou multiplayer.
+A direção visual usa dioramas com materiais foscos, sombras verde-carvão, iluminação âmbar e instrumentos em bronze. Os dez biomas têm terrenos e objetos próprios; a expedição usa projeção isométrica, profundidade, névoa e um explorador humanoide ligado à nave por um umbilical, controlado pelos setores reais. O mapa mostra planetas com relevo pintado sobre órbitas elípticas, com áreas de toque alinhadas ao desenho. Painéis, catálogo, oficina, estações e missões compartilham o mesmo tema. A nave preserva cerâmica marfim, cabine turquesa, propulsores de cobre e oito módulos selecionáveis. Pintura, aproximação, retirada e retorno das peças continuam disponíveis. A resolução acompanha a densidade da tela, com cache das camadas estáticas e respeito a movimento reduzido. Nomes, condições, progresso e regras permanecem procedurais. O protótipo ainda não oferece voo livre contínuo, combate ou multiplayer.
 
 ## Evolução
 
@@ -178,9 +178,9 @@ Uma extração bem-sucedida concede uma amostra por setor coletado, até três, 
 
 ### Flora e fauna
 
-O catálogo agora inclui três plantas e três animais, coletáveis e comerciáveis. Samambaia-lume e Raposa-musgo são comuns em florestas úmidas. Flor de brasa é exótica em desertos e vulcões; Medusa de vidro é exótica em oceanos. Orquídea de geada é rara em gelo; Arraia celeste é rara em gigantes gasosos. Espécies exóticas aparecem em aproximadamente metade dos mundos adequados, raras em um terço, com distribuição determinística pela semente planetária.
+O catálogo agora inclui três plantas e três animais, coletáveis e comerciáveis. Samambaia-lume e o registro da raposa-musgo são comuns em florestas úmidas. A muda de flor de brasa é exótica em desertos e vulcões; o registro da medusa de vidro é exótico em oceanos. A muda de orquídea de geada é rara em gelo; o registro da arraia celeste é raro em gigantes gasosos. Nenhum animal é retirado do mundo: fauna viaja como registro vivo, flora como muda — o comércio vende conhecimento e cultivo, não espécimes. Espécies exóticas aparecem em aproximadamente metade dos mundos adequados, raras em um terço, com distribuição determinística pela semente planetária.
 
-A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Os exemplares são cargas comerciais e não substituem ingredientes de fabricação.
+A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Registros e mudas são cargas comerciais e não substituem ingredientes de fabricação.
 
 ### Comércio equilibrado
 

@@ -71,7 +71,7 @@ function mount(container,app){
      return ['Leia antes de descer',g.region===1?'Seu abrigo atende ao frio. Confira a energia e a reserva para voltar.':g.region===2?'Escudo térmico conectado. Na Forja, você caminha pelo chão vulcânico com o traje ligado à nave; a nave fica no ponto de extração.':'Umbilical conectado. Nesta simulação, você percorre uma plataforma entre nuvens. A nave sustenta seu traje; em gigantes gasosos reais, a exploração continua por sonda.',`[data-action="explore"][data-site="${id}"]`];}
     if(v.sheet)return close;if(v.tab!=='explore')return ['Próxima região','Abra Explorar para selecionar outro horizonte de Prisma.','.og-tabs [data-tab="explore"]'];return ['Escolha a região','Abra os locais de Prisma.','[data-action="sites"]'];
    }
-   if(v.tab!=='expedition')return ['Retome sua saída','Sua carga ainda está no veículo.','.og-tabs [data-tab="expedition"]'];
+   if(v.tab!=='expedition')return ['Retome sua saída','Sua carga ainda está com o explorador.','.og-tabs [data-tab="expedition"]'];
    if(v.sheet)return close;
    if(ex.harvested.length&&ex.turns<5)return ['O clima tem ritmo','Aguarde um turno: o aviso antecipa a tempestade. Em terreno hostil, a travessia pode consumir energia extra. Abrigo e rota curta fazem diferença.',null,'expeditionWait','Observar clima'];
    const target=ex.harvested.length?32:25,index=ex.y*6+ex.x;
@@ -97,9 +97,9 @@ function mount(container,app){
    return ['Seu armazém','Abra as peças guardadas na nave para encontrar o módulo recuperado.','[data-action="modules"]'];
   }
   if(!E.currentPlanet(s).scanned)return ['1 · Scanner orbital','Você está em órbita, ainda não na superfície. Analisar revela locais e riscos antes de pousar.','[data-action="scan"]'];
-  if(s.location.mode!=='docked'&&v.sheet!=='sites')return ['2 · Escolher destino','Veja os pontos descobertos e o custo de preparar o veículo.','[data-action="sites"]'];
-  if(!ex){if(v.sheet==='sites')return ['3 · Primeira saída','Escolha o primeiro local. O kit de treinamento fornece 48 de energia e espaço para todas as descobertas.','[data-action="explore"][data-site="g0-p0-s0"]'];return ['3 · Preparar expedição','A nave está ancorada. Abra os locais descobertos para pilotar o veículo de superfície.','[data-action="sites"]'];}
-  if(v.tab!=='expedition')return ['Volte ao veículo','Sua carga ainda está no terreno. Retome a expedição.','.og-tabs [data-tab="expedition"]'];
+  if(s.location.mode!=='docked'&&v.sheet!=='sites')return ['2 · Escolher destino','Veja os pontos descobertos e o custo de preparar a saída.','[data-action="sites"]'];
+  if(!ex){if(v.sheet==='sites')return ['3 · Primeira saída','Escolha o primeiro local. O kit de treinamento fornece 48 de energia e espaço para todas as descobertas.','[data-action="explore"][data-site="g0-p0-s0"]'];return ['3 · Preparar expedição','A nave está ancorada. Abra os locais descobertos para descer com o traje ligado à nave pelo umbilical.','[data-action="sites"]'];}
+  if(v.tab!=='expedition')return ['Volte ao explorador','Sua carga ainda está no terreno. Retome a expedição.','.og-tabs [data-tab="expedition"]'];
   if(v.sheet==='expedition-puzzle'){
    const puzzle=E.expeditionView(s).puzzle;
    if(puzzle.matched)return ['6 · Circuito alinhado','O padrão está correto. Recupere o módulo; ele só fica salvo quando você extrair na nave.','[data-action="expeditionRecover"]'];
@@ -110,10 +110,10 @@ function mount(container,app){
   let target,title,text;
   if(!ex.harvested.includes(25)){target=25;title='4 · Coletar minério';text='Siga os setores destacados. Cada movimento usa energia; os números no painel mostram sua reserva.';}
   else if(!ex.harvested.includes(10)){target=10;title='5 · Coletar cristais';text='Agora busque os cristais. Minério mantém a nave; cristais alimentam tecnologias e a dobra.';}
-  else if(!ex.coreRecovered){target=3;title='6 · Encontrar um módulo';text='O sinal ao norte guarda uma peça. Leve o veículo até ele e abra o circuito.';}
-  else {target=32;title='7 · Voltar com a carga';text='O que foi coletado ainda está no veículo. Volte ao ponto azul e extraia para guardar tudo na nave.';}
+  else if(!ex.coreRecovered){target=3;title='6 · Encontrar um módulo';text='O sinal ao norte guarda uma peça. Leve o explorador até ele e abra o circuito.';}
+  else {target=32;title='7 · Voltar com a carga';text='O que foi coletado ainda está com o explorador. Volte ao ponto azul e extraia para guardar tudo na nave.';}
   const index=ex.y*6+ex.x;
-  if(index===target)return [title,target===32?'Você chegou à nave. Extraia a carga para confirmar suas descobertas.':target===3?text:'Você está sobre o recurso. Toque em Recolher para colocá-lo no veículo.',`[data-action="${target===32?'expeditionExtract':target===3?'expeditionInteract':'expeditionCollect'}"]`];
+  if(index===target)return [title,target===32?'Você chegou à nave. Extraia a carga para confirmar suas descobertas.':target===3?text:'Você está sobre o recurso. Toque em Recolher para colocá-lo na carga do traje.',`[data-action="${target===32?'expeditionExtract':target===3?'expeditionInteract':'expeditionCollect'}"]`];
   // Fixed safe training corridor; no hidden terrain is exposed outside this tutorial.
   const safe=new Set([32,26,20,14,8,2,3,25,21,22,7,9,10]);
   const queue=[[index]],seen=new Set([index]);let path;

@@ -14,9 +14,9 @@ A seta superior volta ao local funcional indicado pelo rótulo; a legenda da set
 | Interagir com núcleo | Circuito |
 | Recuperar núcleo | Terreno, módulo ainda na carga |
 | Pedir retorno | Confirmação com custo de energia |
-| Confirmar retorno do veículo | Base no terreno; ainda requer extração |
+| Confirmar retorno do explorador | Base no terreno; ainda requer extração |
 | Extrair recursos ou módulo | Resumo da carga sobre a tela do planeta |
-| Evacuar ou perder o veículo | Planeta; falha mostra resultado quando aplicável |
+| Evacuar ou recolher o explorador | Planeta; falha mostra resultado quando aplicável |
 | Cancelar risco / evacuação / retorno | Terreno, sem executar a ação cancelada |
 | Viajar / dobrar / resgate / retorno da campanha | Planeta atual, seleção e sistema sincronizados |
 | Decolar | Fecha painel; preserva mapa se estava planejando rota |
