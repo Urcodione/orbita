@@ -302,6 +302,8 @@
     const effects = {};
     Object.values(state.equipped).forEach(module => Object.entries(moduleEffects(module)).forEach(([key, amount]) => { effects[key] = (effects[key] || 0) + amount; }));
     Object.entries(shipBonus(state)?.effects || {}).forEach(([key, amount]) => { effects[key] = (effects[key] || 0) + amount; });
+    // Permanent field-study traits (field-studies.js) join module and ship effects.
+    Object.entries(api.studyBonus?.(state) || {}).forEach(([key, amount]) => { effects[key] = (effects[key] || 0) + amount; });
     const effect = key => effects[key] || 0;
     return {
       maxFuel: Math.round(100 + 15 * (power('engine') - 1) + effect('maxFuel')),
@@ -685,6 +687,8 @@
       ...(state.guide&&!state.guide.active?{adventure:true,beacons:[]}: {})
     };
     expedition.revealed.push(expeditionGeometry(expedition).core.x);
+    // Cartography (field-studies.js): a charted site starts with its terrain revealed.
+    if(api.isCharted?.(state,site.id))expedition.revealed=Array.from({length:36},(_,i)=>i);
     if(expedition.adventure&&!expedition.coreSecured)expedition.revealed.push(...expeditionBeacons(expedition));
     revealExpedition(expedition, 1);
     if(!state.guide?.active){const op=state.siteOperations?.[site.id];expedition.weatherOffset=op?(op.elapsed+2):0;if(op){expedition.revealed=[...new Set([...expedition.revealed,...op.revealed])];if(expedition.adventure)expedition.beacons=[...op.beacons];if(!site.explored&&op.puzzle)expedition.puzzle=clone(op.puzzle);if(!site.explored&&op.fieldTask)expedition.fieldTask=clone(op.fieldTask);if(!site.explored&&op.storyStep!==undefined)expedition.storyStep=op.storyStep;}}

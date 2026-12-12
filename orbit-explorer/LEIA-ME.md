@@ -182,6 +182,12 @@ O catálogo agora inclui três plantas e três animais, coletáveis e comerciáv
 
 A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Registros e mudas são cargas comerciais e não substituem ingredientes de fabricação.
 
+### Viveiro de bordo e cartografia
+
+**Estudo de espécies** (Oficina → Viveiro de bordo): cada registro vivo ou muda pode ser estudado uma vez, consumindo 1 unidade, dados de pesquisa e Lumes (comum: 60 dados e 90 Lumes; exótica: 120 e 180; rara: 180 e 270), por um traço permanente da expedição — eficiência do ar, bônus de pesquisa, energia, carga, folga do umbilical ou eficiência de voo, conforme a espécie. Vender paga hoje; estudar paga em toda saída. O estudo é feito a bordo, fora de expedição, e o traço acompanha o explorador ao trocar de casco.
+
+**Cartografia**: antes de descer, com o planeta analisado, gastar dados e Lumes (25 dados e 40 Lumes por nível de dificuldade do local) revela todo o terreno daquele local, para planejar a rota em vez de descobri-la setor a setor. Não revela a solução do circuito nem dispensa energia, perigos ou extração. As cartas ficam na galáxia onde foram feitas: a dobra as deixa para trás.
+
 ### Comércio equilibrado
 
 Referências em Lumes: minério 3, cristais 10, Ferronita 14, Prismalita 30, Salmoura 12, Criogel 22, Héliox 16, Xenônio 26; Samambaia 10, Flor de brasa 24, Orquídea 55; Raposa 14, Medusa 32, Arraia 70. Oxigênio e combustível têm referência 1 e são reservas operacionais compráveis, sem revenda, evitando conversão lucrativa de reabastecimento gratuito ou subsidiado.
