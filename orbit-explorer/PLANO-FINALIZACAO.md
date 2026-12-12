@@ -68,5 +68,5 @@ Congelar conteúdo novo. O jogo termina quando:
    encomenda de aliado, Coro da expedição, migração de saves de missão.
 2. **Estudo de espécies + cartografia** (feito): viveiro de bordo com traço permanente por espécie comum (60–180 dados, 90–270 Lumes e 1 unidade, por raridade) e cartografia de local (25 dados e 40 Lumes por dificuldade) revelando o terreno antes da descida. Seguro de carga, drone de revisita e projetos de facção continuam como gastos opcionais seguintes.
 3. **Viajante ponderado por mundos bloqueados** e projetos de facção com serviço de retorno.
-4. **Missões de facção no terreno** e encomendas com destino/escolha.
+4. **Missões de facção no terreno** e encomendas com destino/escolha (feito): aliança exige extração nesta galáxia e a etapa final exige o material do povo coletado em campo aqui; encomendas têm destino em outro sistema, bônus de rota, aceite/abandono e entrega só no destino.
 5. **Enxugar repositório** e preparar divulgação (descrição, tópicos, capturas, release).

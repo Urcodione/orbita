@@ -182,6 +182,12 @@ O catálogo agora inclui três plantas e três animais, coletáveis e comerciáv
 
 A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Registros e mudas são cargas comerciais e não substituem ingredientes de fabricação.
 
+### Encomendas com destino e missões em campo
+
+**Encomendas** agora são rotas: cada entreposto oferece duas, cada uma com **destino em outro sistema desta galáxia** e bônus de rota no pagamento (40 Lumes + 30 por sistema de distância). Aceitar é uma decisão de roteamento — até 4 rotas por vez, sem prazo, abandono sem multa, e a dobra encerra as rotas aceitas. A entrega só acontece no entreposto de destino.
+
+**Missões de facção** pedem ação no terreno, não só pagamento de estoque: iniciar a aliança exige ter extraído carga de um local **desta galáxia**, e a etapa final exige o material daquele povo coletado e extraído no terreno desta galáxia. Comprar no mercado não conta como coleta.
+
 ### Projetos de facção
 
 Depois de restaurar a instalação de um povo (viveiro, farol ou observatório), o posto oferece **financiar o projeto dela uma vez por galáxia**, com retorno no tema daquele povo: os Aural entregam mudas (3 samambaias-lume e 1 muda de flor de brasa, 120 Lumes e 20 dados), os Veyra cartografam todos os locais do sistema atual (160 Lumes e 30 dados) e os Thar entregam 60 dados de pesquisa (140 Lumes). É gasto opcional e recorrente por galáxia, nunca taxa de manutenção.
@@ -232,4 +238,4 @@ Durante uma saída, abra Retornar → Descarga de emergência para converter 12 
 
 **Menu → Partida segura** permite guardar um ponto de recuperação, exportar e importar. Importar pede confirmação; arquivos inválidos não substituem a jornada. Exporte antes de desinstalar ou limpar os dados. O backup local não sobrevive à limpeza do armazenamento.
 
-**Estação → Encomendas** oferece duas entregas únicas por entreposto, com quantidade e pagamento definidos. A missão informa o benefício da próxima tecnologia; estilos especiais registram conquistas, mas continuam livres nesta fase de teste. Locais comuns também podem oferecer estabilização de reservatórios, observação e preservação de amostras, mantendo o custo de recuperar o núcleo e a necessidade de voltar e extrair.
+**Estação → Encomendas** oferece duas rotas únicas por entreposto, com destino, quantidade e pagamento definidos (ver Encomendas com destino, acima). A missão informa o benefício da próxima tecnologia; estilos especiais registram conquistas, mas continuam livres nesta fase de teste. Locais comuns também podem oferecer estabilização de reservatórios, observação e preservação de amostras, mantendo o custo de recuperar o núcleo e a necessidade de voltar e extrair.
