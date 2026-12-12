@@ -60,7 +60,10 @@ function rollOffer(s){
  const seed=hash(s.seed+':'+key);
  // The first station visit after the tutorial always meets the merchant, so the hangar is introduced early.
  if(!first&&seed%100>=OFFER_CHANCE)return;
- const people=peopleOf(s),pool=SHIPS.filter(x=>x.rarity!=='inicial'&&!f.owned.includes(x.id)).map(x=>({x,w:RARITY[x.rarity].weight*(PEOPLES[x.people]===people?2:1)}));
+ const people=peopleOf(s);
+ // Ships are keys, not just a money sink: the traveller tends to bring a hull that opens worlds
+ // currently blocked in this galaxy, so the offer answers the player's actual obstacle.
+ const pool=SHIPS.filter(x=>x.rarity!=='inicial'&&!f.owned.includes(x.id)).map(x=>({x,w:RARITY[x.rarity].weight*(PEOPLES[x.people]===people?2:1)*(1+2*E.fleetUnlocks(s,x.id).length)}));
  const total=pool.reduce((n,p)=>n+p.w,0);if(!total)return;
  let pick=(hash(seed+'ship')%10000)/10000*total;
  for(const p of pool){pick-=p.w;if(pick<0){f.offer={ship:p.x.id,stay:key};return;}}

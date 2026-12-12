@@ -127,9 +127,25 @@
         (!q.allowed
           ? '<small role="status">' + esc(q.reason) + "</small>"
           : "") +
+        (g.unlocked ? projectHtml(s) : "") +
         "</article>",
     };
   }
+  const projectHtml = (s) => {
+    if (!E.factionProjectView) return "";
+    const pr = E.factionProjectView(s);
+    return (
+      '<div class="og-post-project"><strong>' + esc(pr.title) + "</strong><p>" + esc(pr.text) + "</p>" +
+      (pr.funded
+        ? '<small role="status">Projeto financiado nesta galáxia.</small>'
+        : '<button class="og-button" data-action="civProject" ' + (pr.preview.allowed ? "" : "disabled") + ">" +
+          esc(pr.title) + '<span class="og-cost">' +
+          Object.entries(pr.preview.cost).map(([k, n]) => n + " " + (k === "data" ? "dados" : "Lumes")).join(" · ") +
+          "</span></button>" +
+          (pr.preview.allowed ? "" : '<small role="status">' + esc(pr.preview.reason) + "</small>")) +
+      "</div>"
+    );
+  };
   let servicePlanet = 0;
   function servicePanel(s, v, header) {
     const survey = v.index === 1,
@@ -437,7 +453,8 @@
               esc(v.exchangeRecipe.description) +
               "</small></div>"
             : "") +
-          button(postTab, labels[postTab]),
+          button(postTab, labels[postTab]) +
+          (postTab === "Restore" && v.activity.restored ? projectHtml(s) : ""),
       };
     }
     const tabs =

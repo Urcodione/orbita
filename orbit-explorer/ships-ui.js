@@ -10,7 +10,7 @@ const picture=(id,cls='')=>{const url=src(id);return url?`<img class="og-fleet-a
 const traits=ship=>`<ul class="og-fleet-traits">${ship.plus.map(t=>`<li class="is-plus">${esc(t)}</li>`).join('')}${ship.minus.map(t=>`<li class="is-minus">${esc(t)}</li>`).join('')}</ul>`;
 // The trunfo first (what only this ship does), then the worlds of this galaxy it would open.
 const trait=ship=>ship.trait?`<p class="og-fleet-trait"><b>Trunfo · ${esc(ship.trait.name)}</b><span>${esc(ship.trait.text)}</span></p>`:'';
-const unlocks=ship=>ship.unlocks?.length?`<p class="og-fleet-unlocks">Nesta galáxia, pousaria em: <strong>${esc(ship.unlocks.slice(0,4).map(p=>p.name).join(', '))}${ship.unlocks.length>4?' e mais '+(ship.unlocks.length-4):''}</strong></p>`:'';
+const unlocks=ship=>ship.unlocks?.length?`<p class="og-fleet-unlocks">Abre <strong>${ship.unlocks.length} ${ship.unlocks.length===1?'mundo bloqueado':'mundos bloqueados'}</strong> nesta galáxia: <strong>${esc(ship.unlocks.slice(0,4).map(p=>p.name).join(', '))}${ship.unlocks.length>4?' e mais '+(ship.unlocks.length-4):''}</strong></p>`:'';
 const reason=preview=>preview.allowed?'':`<p class="og-fleet-reason">${esc(preview.reason)}</p>`;
 
 function trader(s){

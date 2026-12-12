@@ -182,6 +182,10 @@ O catálogo agora inclui três plantas e três animais, coletáveis e comerciáv
 
 A análise identifica espécies presentes. Uma extração com coleta traz exemplares adicionais: até três comuns, dois exóticos ou um raro; abortar não entrega exemplares. Os requisitos ambientais existentes continuam obrigatórios. O entreposto só repõe espécies presentes em seu sistema e em volume menor que minerais. Registros e mudas são cargas comerciais e não substituem ingredientes de fabricação.
 
+### Projetos de facção
+
+Depois de restaurar a instalação de um povo (viveiro, farol ou observatório), o posto oferece **financiar o projeto dela uma vez por galáxia**, com retorno no tema daquele povo: os Aural entregam mudas (3 samambaias-lume e 1 muda de flor de brasa, 120 Lumes e 20 dados), os Veyra cartografam todos os locais do sistema atual (160 Lumes e 30 dados) e os Thar entregam 60 dados de pesquisa (140 Lumes). É gasto opcional e recorrente por galáxia, nunca taxa de manutenção.
+
 ### Viveiro de bordo e cartografia
 
 **Estudo de espécies** (Oficina → Viveiro de bordo): cada registro vivo ou muda pode ser estudado uma vez, consumindo 1 unidade, dados de pesquisa e Lumes (comum: 60 dados e 90 Lumes; exótica: 120 e 180; rara: 180 e 270), por um traço permanente da expedição — eficiência do ar, bônus de pesquisa, energia, carga, folga do umbilical ou eficiência de voo, conforme a espécie. Vender paga hoje; estudar paga em toda saída. O estudo é feito a bordo, fora de expedição, e o traço acompanha o explorador ao trocar de casco.
