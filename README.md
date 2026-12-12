@@ -4,7 +4,7 @@
 
 Um jogo de exploração espacial em português, com arte ilustrada, expedições 2D, gestão de recursos e uma campanha entre sistemas e galáxias. Jogável offline no Android e no navegador. Projeto em desenvolvimento: teste, conte o que funcionou e ajude a decidir os próximos passos.
 
-**[Baixar APK 1.2.1](https://github.com/Urcodione/orbita/releases/download/v1.2.1/orbita-1.2.1.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v1.2.1) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
+**[Baixar APK 1.3.0](https://github.com/Urcodione/orbita/releases/download/v1.3.0/orbita-1.3.0.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v1.3.0) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
 
 <p align="center">
   <img src="docs/images/planeta.png" width="190" alt="Tela de exploração orbital do planeta Auralis">
@@ -32,11 +32,11 @@ Analise um planeta, escolha onde pousar e entre em campo com um humanoide conect
 
 ## Jogue no celular
 
-1. Abra a [release 1.2.1](https://github.com/Urcodione/orbita/releases/tag/v1.2.1) no celular e baixe **orbita-1.2.1.apk** em **Assets**.
+1. Abra a [release 1.3.0](https://github.com/Urcodione/orbita/releases/tag/v1.3.0) no celular e baixe **orbita-1.3.0.apk** em **Assets**.
 2. Abra o arquivo e permita a instalação por esse navegador ou gerenciador de arquivos, caso o Android solicite.
 3. Inicie a jornada e siga o tutorial dos quatro ambientes de Prisma.
 
-**Android 8.0 ou superior · tela em pé · offline · português.** Esta é uma versão de testes distribuída diretamente pelo GitHub, fora da Play Store. A 1.2.1 pode atualizar a 1.2.0 com a mesma assinatura. Exporte sua partida antes de desinstalar uma versão existente.
+**Android 8.0 ou superior · tela em pé · offline · português.** Esta é uma versão de testes distribuída diretamente pelo GitHub, fora da Play Store. A 1.3.0 pode atualizar a 1.2.1 com a mesma assinatura. Exporte sua partida antes de desinstalar uma versão existente.
 
 O **umbilical não tem comprimento máximo**: nenhuma coleta fica inalcançável por causa do cabo. Em vez disso ele tem **folga** — setores a partir do pouso que o explorador cobre sem tensão. Além da folga, cada setor custa +1 de energia, e módulos de sobrevivência aumentam a folga. A expansão das revisitas fica para versões futuras.
 
