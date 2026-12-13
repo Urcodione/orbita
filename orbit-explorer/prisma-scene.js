@@ -245,90 +245,175 @@
       ellipse(c, 0, -size * .56, size * .13, size * .14, '#e1cc9d'); ellipse(c, size * .025, -size * .57, size * .095, size * .09, '#204b4a'); c.restore();
     }
   }
-  // Hostile worlds: the weather rules already existed (phase, warning, storm, hazard cost);
-  // this layer makes them visible. Intensity follows the same phase the engine reports, and
-  // each biome has its own phenomenon instead of one recoloured particle for all ten worlds.
+  // Living weather, painted soft: drops, smoke, lava and wind are volumes with gradients,
+  // never lines or dots. Intensity follows the engine's phase; the board animates even when
+  // the explorer stands still, so a hostile world always feels hostile.
   function weatherIntensity(view, biome) {
     const w = view.weather;
     if (w?.active) return 1;
-    if (w?.warning) return .6;
-    // Even in calm, hostile biomes stay visibly hostile; gentle worlds only breathe.
-    return ['magma','toxic','volcanic','gas','ice','desert'].includes(biome) ? .38 : .22;
+    if (w?.warning) return .62;
+    return ['magma','toxic','volcanic','gas','ice','desert'].includes(biome) ? .42 : .26;
+  }
+  // A soft round volume of coloured air: fog, smoke, cloud, glow.
+  function puff(c, x, y, r, rgb, alpha) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + alpha + ')');
+    g.addColorStop(.55, 'rgba(' + rgb + ',' + alpha * .45 + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  }
+  // A wind ribbon: a wide, blurred, translucent band flowing across the frame.
+  function ribbon(c, W, y, amp, t, rgb, alpha, width) {
+    c.save(); c.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')'; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath();
+    for (let x = -30; x <= W + 30; x += 26) {
+      const yy = y + Math.sin(x * .012 + t * 1.6) * amp + Math.sin(x * .03 - t * 2.3) * amp * .35;
+      x === -30 ? c.moveTo(x, yy) : c.lineTo(x, yy);
+    }
+    c.stroke(); c.restore();
   }
   function weather(c, scene, view, now, biome) {
     const k = weatherIntensity(view, biome), t = scene.reduced ? 0 : now * .001;
-    const W = scene.width, H = scene.height, gust = scene.reduced ? .5 : .5 + .5 * Math.sin(t * .7) * Math.sin(t * .23 + 1.7);
-    c.save();
-    // Atmosphere wash: the whole frame takes the biome's temper, stronger in a storm.
-    const wash = { toxic:'#9fbf4d', magma:'#ff7a2a', volcanic:'#c97a4a', ice:'#cfe9f5', desert:'#e8b96a', gas:'#e6cf9a', ocean:'#3f8f9f', forest:'#5f8f5a', crystal:'#9a7fd0', rogue:'#1c2c44' }[biome];
-    if (wash) { c.globalAlpha = .05 + k * .10; c.fillStyle = wash; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
-    const count = scene.reduced ? 14 : Math.round(30 + k * 110);
+    const W = scene.width, H = scene.height;
+    const gust = scene.reduced ? .5 : .5 + .5 * Math.sin(t * .7) * Math.sin(t * .23 + 1.7);
     const wrap = (v, m) => ((v % m) + m) % m;
+    c.save();
+    const wash = { toxic:'159,191,77', magma:'255,110,36', volcanic:'201,116,66', ice:'190,225,245', desert:'232,180,100', gas:'230,205,150', ocean:'70,150,160', forest:'110,160,105', crystal:'165,135,215', rogue:'24,42,70' }[biome];
+    if (wash) { c.globalAlpha = .05 + k * .09; c.fillStyle = 'rgb(' + wash + ')'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+
     if (biome === 'forest' || biome === 'ocean') {
-      // Wind-slanted rain with ground splashes.
-      c.strokeStyle = '#cfe8e2'; c.lineWidth = 1.1;
-      for (let i = 0; i < count; i++) {
-        const x = wrap(i * 97.3 + t * (60 + gust * 90), W + 40) - 20, y = wrap(i * 67.7 + t * 320, H);
-        c.globalAlpha = .18 + k * .5; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4 - gust * 9, y + 13 + k * 8); c.stroke();
-        if (i % 3 === 0) { c.globalAlpha = .12 + k * .3; ellipse(c, x, wrap(y + 40, H), 2.5, .9, null, '#cfe8e2'); }
+      // Rain as drops: a bright head, a soft tail, a splash ring where it lands.
+      // In calm it is a gentle drizzle under a break of light; in storm, a downpour.
+      if (k < .5) puff(c, W * .78, H * .1, W * .42, '255,236,180', .20);
+      const drops = scene.reduced ? 22 : Math.round(46 + k * 130);
+      for (let i = 0; i < drops; i++) {
+        const speed = 340 + (i % 5) * 46, x = wrap(i * 97.3 + t * (26 + gust * 74), W + 30) - 15;
+        const y = wrap(i * 67.7 + t * speed, H + 24) - 12, len = 7 + k * 9 + (i % 3) * 2;
+        const tail = c.createLinearGradient(x, y - len, x - gust * 4, y);
+        tail.addColorStop(0, 'rgba(200,232,238,0)'); tail.addColorStop(1, 'rgba(214,242,246,' + (.35 + k * .5) + ')');
+        c.strokeStyle = tail; c.lineWidth = 1.7; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(x, y - len); c.lineTo(x - gust * 4, y); c.stroke();
+        puff(c, x - gust * 4, y, 2.6, '225,248,250', .5 + k * .4);
+        if (i % 4 === 0) {
+          const phase = scene.reduced ? .5 : wrap(t * 1.4 + i * .37, 1);
+          c.globalAlpha = (1 - phase) * (.25 + k * .45); c.strokeStyle = '#d8f0ee'; c.lineWidth = 1.1;
+          c.beginPath(); c.ellipse(x, wrap(y + 52, H), 2 + phase * 7, .8 + phase * 2.4, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
+        }
+      }
+      // Wet ground: a glossy sheen and standing puddles that ripple.
+      const sheen = c.createLinearGradient(0, H * .35, 0, H);
+      sheen.addColorStop(0, 'rgba(16,34,36,0)'); sheen.addColorStop(1, 'rgba(14,32,38,' + (.16 + k * .2) + ')');
+      c.fillStyle = sheen; c.fillRect(0, H * .35, W, H * .65);
+      for (let i = 0; i < 6; i++) {
+        const px = wrap(i * 149.7, W), py = H * (.3 + ((i * 37) % 60) / 100), pr = 20 + (i % 3) * 13;
+        const puddle = c.createRadialGradient(px, py, 0, px, py, pr);
+        puddle.addColorStop(0, 'rgba(190,228,232,' + (.20 + k * .22) + ')'); puddle.addColorStop(1, 'rgba(120,180,190,0)');
+        c.fillStyle = puddle; c.beginPath(); c.ellipse(px, py, pr, pr * .3, 0, 0, TAU); c.fill();
+        const phase = scene.reduced ? .5 : wrap(t * .9 + i * .29, 1);
+        c.globalAlpha = (1 - phase) * .5; c.strokeStyle = '#e6f6f4'; c.lineWidth = 1;
+        c.beginPath(); c.ellipse(px, py, 3 + phase * pr * .7, 1 + phase * pr * .2, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
     } else if (biome === 'toxic') {
-      // Banks of corrosive fog drifting through, plus rising spores.
-      for (let i = 0; i < 7; i++) {
-        const x = wrap(i * 173 + t * (14 + gust * 26), W + 260) - 130, y = (i * 89) % H;
-        const fogBank = c.createRadialGradient(x, y, 0, x, y, 120);
-        fogBank.addColorStop(0, 'rgba(178,205,105,' + (.10 + k * .22) + ')'); fogBank.addColorStop(1, 'rgba(178,205,105,0)');
-        c.fillStyle = fogBank; c.fillRect(x - 120, y - 60, 240, 120);
+      // Corrosive smoke: plumes rise, swell and dissolve; fog banks crawl at ground level.
+      for (let i = 0; i < 8; i++) {
+        const bx = wrap(i * 173.3, W), cycle = scene.reduced ? .5 : wrap(t * .07 + i * .19, 1);
+        const y = H * .92 - cycle * H * .75, x = bx + Math.sin(t * .5 + i * 2.1) * 16 + cycle * (24 + gust * 40);
+        puff(c, x, y, 26 + cycle * 74, '168,205,96', (.20 + k * .26) * (1 - cycle * .75));
+        puff(c, x + 14, y - 18, 16 + cycle * 44, '205,230,130', (.16 + k * .2) * (1 - cycle));
       }
-      for (let i = 0; i < count; i++) {
-        const x = wrap(i * 83.1 + Math.sin(t + i) * 9, W), y = H - wrap(i * 59.3 + t * 26, H);
-        c.globalAlpha = .25 + k * .55; ellipse(c, x, y, 1.7, 1.7, '#d7e89a');
+      for (let i = 0; i < 5; i++) {
+        const x = wrap(i * 211 + t * (12 + gust * 30), W + 300) - 150, y = H * (.55 + (i % 3) * .16);
+        puff(c, x, y, 130, '150,190,84', .10 + k * .16);
+      }
+      for (let i = 0; i < (scene.reduced ? 12 : 34); i++) {
+        const x = wrap(i * 83.1 + Math.sin(t * .8 + i) * 12, W), y = H - wrap(i * 59.3 + t * 22, H);
+        puff(c, x, y, 3.4, '222,240,160', .35 + k * .45);
       }
     } else if (biome === 'magma' || biome === 'volcanic') {
-      // Ember rain on magma, ash fall on volcanic; both ride the wind.
-      for (let i = 0; i < count; i++) {
-        const x = wrap(i * 91.7 + t * (26 + gust * 60), W), y = wrap(i * 61.3 + t * (biome === 'magma' ? 74 : 44), H);
-        const flicker = scene.reduced ? .8 : .55 + .45 * Math.sin(t * 6 + i * 2.4);
-        c.globalAlpha = (.3 + k * .65) * flicker;
-        ellipse(c, x, y, biome === 'magma' ? 1.9 : 1.5, biome === 'magma' ? 1.9 : 1.5, biome === 'magma' ? '#ffb04b' : '#d8c9b8');
+      // A red wind, heat that blurs the air in slow waves, embers with a real glow.
+      for (let i = 0; i < 4; i++)
+        ribbon(c, W, H * (.16 + i * .22) + Math.sin(t * .4 + i) * 8, 13, t + i * 1.7, biome === 'magma' ? '255,96,40' : '214,130,84', .05 + k * .09, 26 + i * 7);
+      if (!scene.reduced) for (let i = 0; i < 3; i++) {
+        const y = H - wrap(t * 30 + i * H / 3, H);
+        ribbon(c, W, y, 9, t * 2.2 + i, '255,180,110', .05 + k * .06, 15);
       }
-      if (biome === 'magma' && !scene.reduced) {
-        // Heat shimmer bands crawling up the frame.
-        c.globalAlpha = .05 + k * .07; c.strokeStyle = '#ff9a4d'; c.lineWidth = 9;
-        for (let i = 0; i < 3; i++) { const y = H - wrap(t * 34 + i * H / 3, H); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(W * .3, y - 14, W * .7, y + 14, W, y - 6); c.stroke(); }
+      const embers = scene.reduced ? 16 : Math.round(30 + k * 74);
+      for (let i = 0; i < embers; i++) {
+        const x = wrap(i * 91.7 + t * (20 + gust * 64) + Math.sin(t * 2 + i) * 7, W);
+        const y = biome === 'magma' ? H - wrap(i * 61.3 + t * (34 + (i % 4) * 13), H) : wrap(i * 61.3 + t * 40, H);
+        const flicker = scene.reduced ? .85 : .55 + .45 * Math.sin(t * 5.4 + i * 2.4);
+        if (biome === 'magma') { puff(c, x, y, 6.5, '255,140,44', .5 * flicker * (.5 + k)); puff(c, x, y, 2.2, '255,220,150', .95 * flicker); }
+        else puff(c, x, y, 4.6, '216,201,184', .4 * flicker * (.5 + k));
       }
-    } else if (biome === 'ice' || biome === 'desert' || biome === 'gas') {
-      // Horizontal sheets: blizzard, sandstorm, cloud bands. Gusts make them surge.
-      const color = biome === 'ice' ? '#effbff' : biome === 'desert' ? '#efc086' : '#f0e2bc';
-      c.strokeStyle = color;
-      for (let i = 0; i < count; i++) {
-        const speed = (biome === 'gas' ? 130 : 190) * (0.5 + gust) * (0.4 + k);
-        const x = wrap(i * 113.9 + t * speed, W + 90) - 45, y = wrap(i * 53.7 + Math.sin(t * 1.3 + i) * 7, H);
-        c.globalAlpha = .14 + k * .55; c.lineWidth = biome === 'gas' ? 2.4 : 1.3;
-        c.beginPath(); c.moveTo(x, y); c.lineTo(x + 16 + gust * 34 + k * 22, y - 2); c.stroke();
+      // The corner lava pool: crust plates on a glowing, bubbling surface.
+      if (biome === 'magma') {
+        const px = W * .06, py = H * .97, pr = Math.min(W, H) * .34;
+        const pool = c.createRadialGradient(px, py, 0, px, py, pr);
+        pool.addColorStop(0, 'rgba(255,214,110,.95)'); pool.addColorStop(.45, 'rgba(255,122,36,.9)');
+        pool.addColorStop(.8, 'rgba(196,52,14,.55)'); pool.addColorStop(1, 'rgba(140,30,8,0)');
+        c.fillStyle = pool; c.beginPath(); c.ellipse(px, py, pr, pr * .42, 0, 0, TAU); c.fill();
+        for (let i = 0; i < 7; i++) {
+          const bx = px + ((i * 53) % 90 - 20) / 100 * pr, by = py - ((i * 29) % 40) / 100 * pr * .4;
+          const phase = scene.reduced ? .5 : wrap(t * .5 + i * .23, 1), br = 3 + phase * 9;
+          puff(c, bx, by, br, '255,226,150', (1 - phase) * .8);
+          c.globalAlpha = (1 - phase) * .55; c.strokeStyle = '#ffe9b0'; c.lineWidth = 1.2;
+          c.beginPath(); c.ellipse(bx, by, br * 1.5, br * .5, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
+        }
+        puff(c, px + pr * .3, py - pr * .34, pr * .5, '255,120,40', .16 + k * .14);
+      }
+    } else if (biome === 'ice') {
+      // Snow as soft flakes on a surging wind; frost creeps in from the edges.
+      const flakes = scene.reduced ? 26 : Math.round(60 + k * 150);
+      for (let i = 0; i < flakes; i++) {
+        const x = wrap(i * 89.3 + t * (34 + gust * 130) + Math.sin(t * 1.4 + i) * 10, W + 20) - 10;
+        const y = wrap(i * 57.9 + t * (44 + (i % 4) * 17), H);
+        puff(c, x, y, 2.4 + (i % 3), '240,250,255', .4 + k * .5);
+      }
+      for (let i = 0; i < 3; i++)
+        ribbon(c, W, H * (.2 + i * .3), 16, t * 1.3 + i * 2, '225,243,252', .05 + k * .1, 30);
+      const frost = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .34, W / 2, H / 2, Math.max(W, H) * .7);
+      frost.addColorStop(0, 'rgba(235,248,255,0)'); frost.addColorStop(1, 'rgba(235,248,255,' + (.1 + k * .22) + ')');
+      c.fillStyle = frost; c.fillRect(0, 0, W, H);
+    } else if (biome === 'desert' || biome === 'gas') {
+      // Sand sheets / cloud bands: wide translucent ribbons with soft grains inside.
+      const rgb = biome === 'desert' ? '238,196,128' : '240,226,188';
+      for (let i = 0; i < 5; i++)
+        ribbon(c, W, H * (.12 + i * .2) + Math.sin(t * .5 + i * 1.4) * 10, 15, t * (biome === 'gas' ? 1.9 : 1.4) + i * 1.9, rgb, .06 + k * .11, 30 + i * 6);
+      for (let i = 0; i < (scene.reduced ? 18 : Math.round(40 + k * 90)); i++) {
+        const x = wrap(i * 113.9 + t * (90 + gust * 190) * (.5 + k), W + 24) - 12;
+        const y = wrap(i * 53.7 + Math.sin(t * 1.2 + i) * 9, H);
+        puff(c, x, y, 3 + (i % 3) * 1.6, rgb, .3 + k * .5);
       }
     } else if (biome === 'crystal') {
-      // Refracted light motes drifting and twinkling.
-      for (let i = 0; i < count; i++) {
-        const x = wrap(i * 79.3 + Math.sin(t * .6 + i * 1.7) * 14, W), y = wrap(i * 71.9 - t * 12, H);
-        c.globalAlpha = (.2 + k * .5) * (scene.reduced ? .8 : .5 + .5 * Math.sin(t * 2.6 + i * 3.1));
-        ellipse(c, x, y, 1.8, 1.8, i % 3 ? '#dcc6ff' : '#aee6ff');
+      // Light through crystal: slow rays and drifting motes that catch the light.
+      for (let i = 0; i < 4; i++) {
+        const x = W * (.16 + i * .24) + Math.sin(t * .3 + i * 1.8) * 14;
+        const ray = c.createLinearGradient(x, 0, x + W * .12, H);
+        ray.addColorStop(0, 'rgba(205,180,255,' + (.10 + k * .13) + ')'); ray.addColorStop(1, 'rgba(150,220,255,0)');
+        c.fillStyle = ray; c.beginPath();
+        c.moveTo(x, -10); c.lineTo(x + 26, -10); c.lineTo(x + W * .12 + 44, H + 10); c.lineTo(x + W * .12, H + 10); c.closePath(); c.fill();
+      }
+      for (let i = 0; i < (scene.reduced ? 14 : 44); i++) {
+        const x = wrap(i * 79.3 + Math.sin(t * .6 + i * 1.7) * 15, W), y = wrap(i * 71.9 - t * 13, H);
+        const twinkle = scene.reduced ? .8 : .45 + .55 * Math.sin(t * 2.4 + i * 3.1);
+        puff(c, x, y, 4.2, i % 3 ? '220,198,255' : '174,230,255', (.3 + k * .5) * twinkle);
       }
     } else if (biome === 'rogue') {
-      // Sunless dark with a slow aurora and sparse frost dust.
-      const aurora = c.createLinearGradient(0, 0, W, H * .5);
-      aurora.addColorStop(0, 'rgba(90,220,180,' + (.05 + k * .12) + ')'); aurora.addColorStop(.6, 'rgba(120,90,220,' + (.04 + k * .09) + ')'); aurora.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = aurora; c.fillRect(0, 0, W, H * .55);
-      for (let i = 0; i < count; i++) {
-        const x = wrap(i * 89.1 + t * 9, W), y = wrap(i * 63.7 + t * 15, H);
-        c.globalAlpha = .2 + k * .45; ellipse(c, x, y, 1.4, 1.4, '#dbeaff');
+      // Sunless dark: aurora curtains breathing over frost dust.
+      for (let i = 0; i < 3; i++)
+        ribbon(c, W, H * (.1 + i * .13), 22, t * .55 + i * 2.2, i === 1 ? '130,100,230' : '90,225,185', .07 + k * .1, 34 - i * 6);
+      for (let i = 0; i < (scene.reduced ? 14 : 40); i++) {
+        const x = wrap(i * 89.1 + t * 10, W), y = wrap(i * 63.7 + t * 16, H);
+        puff(c, x, y, 2.8, '219,234,255', .3 + k * .45);
       }
+      const dark = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .72);
+      dark.addColorStop(0, 'rgba(2,6,14,0)'); dark.addColorStop(1, 'rgba(2,6,14,' + .3 + k * .25 + ')');
+      c.fillStyle = dark; c.fillRect(0, 0, W, H);
     }
-    // Storm vignette closes in as the weather turns.
-    if (k > .5) {
-      const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .36, W / 2, H / 2, Math.max(W, H) * .72);
-      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,' + (k - .5) * .55 + ')');
-      c.globalAlpha = 1; c.fillStyle = v; c.fillRect(0, 0, W, H);
+    if (k > .55 && biome !== 'rogue') {
+      const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .38, W / 2, H / 2, Math.max(W, H) * .74);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,' + (k - .55) * .5 + ')');
+      c.fillStyle = v; c.fillRect(0, 0, W, H);
     }
     c.restore();
   }
@@ -341,31 +426,26 @@
     for (const cell of view.cells || []) {
       if (!cell.visible || cell.kind === 'unknown' || cell.kind === 'base') continue;
       const seed = (cell.x * 31 + cell.y * 57) % 10; if (seed > 5) continue;
-      const p = project(cell.x, cell.y, g), rx = g.stepX * .30, ry = g.stepY * .15;
+      const p = project(cell.x, cell.y, g), rx = g.stepX * .32, ry = g.stepY * .16;
       if (biome === 'magma' || biome === 'volcanic') {
-        const pulse = scene.reduced ? .75 : .6 + .4 * Math.sin(t * 2.2 + seed * 1.9);
+        const pulse = scene.reduced ? .78 : .62 + .38 * Math.sin(t * 2.1 + seed * 1.9);
         const lava = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
-        lava.addColorStop(0, 'rgba(255,196,84,' + (.5 * pulse + k * .25) + ')');
-        lava.addColorStop(.55, 'rgba(255,102,32,' + (.38 * pulse + k * .2) + ')');
-        lava.addColorStop(1, 'rgba(160,40,10,0)');
+        lava.addColorStop(0, 'rgba(255,214,110,' + (.55 * pulse + k * .3) + ')');
+        lava.addColorStop(.5, 'rgba(255,116,36,' + (.42 * pulse + k * .24) + ')');
+        lava.addColorStop(1, 'rgba(170,44,12,0)');
         c.fillStyle = lava; c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, TAU); c.fill();
-        c.strokeStyle = 'rgba(255,170,70,' + (.35 + .4 * pulse) + ')'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(p.x - rx * .8, p.y + ry * .3); c.lineTo(p.x - rx * .2, p.y - ry * .2); c.lineTo(p.x + rx * .45, p.y + ry * .35); c.lineTo(p.x + rx * .85, p.y - ry * .15); c.stroke();
+        puff(c, p.x, p.y - ry * .5, rx * .8, '255,130,44', .12 * pulse + k * .08);
       } else if (biome === 'toxic') {
         const pool = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
-        pool.addColorStop(0, 'rgba(190,220,110,.5)'); pool.addColorStop(1, 'rgba(120,150,60,0)');
+        pool.addColorStop(0, 'rgba(196,228,116,.55)'); pool.addColorStop(1, 'rgba(120,155,60,0)');
         c.fillStyle = pool; c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, TAU); c.fill();
         for (let i = 0; i < 3; i++) {
-          const phase = scene.reduced ? .5 : ((t * .35 + seed * .17 + i * .33) % 1);
-          c.globalAlpha = (1 - phase) * .7; c.strokeStyle = '#e2f0a8'; c.lineWidth = 1;
-          c.beginPath(); c.ellipse(p.x + (i - 1) * rx * .4, p.y, 2 + phase * 6, 1 + phase * 2.6, 0, 0, TAU); c.stroke();
+          const phase = scene.reduced ? .5 : ((t * .4 + seed * .17 + i * .33) % 1);
+          puff(c, p.x + (i - 1) * rx * .42, p.y - phase * 7, 2.5 + phase * 5, '226,242,168', (1 - phase) * .65);
         }
-        c.globalAlpha = 1;
       } else if (biome === 'ice') {
-        const glint = scene.reduced ? .5 : .3 + .7 * Math.max(0, Math.sin(t * 1.8 + seed * 2.6));
-        c.globalAlpha = .25 + glint * .5; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
-        c.beginPath(); c.moveTo(p.x - 5, p.y); c.lineTo(p.x + 5, p.y); c.moveTo(p.x, p.y - 4); c.lineTo(p.x, p.y + 4); c.stroke();
-        c.globalAlpha = 1;
+        const glint = scene.reduced ? .5 : .3 + .7 * Math.max(0, Math.sin(t * 1.7 + seed * 2.6));
+        puff(c, p.x, p.y, rx * .55, '255,255,255', .10 + glint * .22);
       }
     }
     c.restore();
