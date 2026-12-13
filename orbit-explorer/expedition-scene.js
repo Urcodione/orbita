@@ -196,12 +196,12 @@
     stop() { cancelAnimationFrame(this.frame); this.frame = 0; }
     wake() {
       if (this.paused || this.dead || this.frame || !this.visible || document.hidden || !this.data?.view || this.reduced) return;
-      if(window.OrbitPrismaScene?.enabled(this.data)&&!this.motion&&!this.data.view.weather?.active)return;
+      // The weather is alive even when the explorer stands still: never freeze the board.
       this.frame = requestAnimationFrame(now => {
         this.frame = 0;
-        // Rover moves and scan/collect signals animate at full rate; the idle board (bob, pulse, motes) only needs ~15 fps.
+        // Rover moves and scan/collect signals animate at full rate; the idle board (weather, bob, pulse) runs at ~24 fps.
         const busy = this.motion || (this.signal && now - this.signal.start < 2500);
-        if (busy || now - this.lastFrame > 64) { this.lastFrame = now; this.draw(now); }
+        if (busy || now - this.lastFrame > 40) { this.lastFrame = now; this.draw(now); }
         this.wake();
       });
     }
@@ -526,7 +526,7 @@
         c.globalAlpha=strength*(.25+r()*.55);
         if(biome==='ice'||biome==='toxic'||biome==='crystal')ellipse(c,x,y,1.6,1.6,color);
         else if(biome==='magma')ellipse(c,x,y,2,2,'#ffb04b');
-        else line(c,[[x,y],[x-(6+gust*16),y+(['forest','ocean'].includes(biome)?15:3)]],color,biome==='gas'?2.2:1.1);
+        else ellipse(c,x,y,biome==='gas'?7:2.6,biome==='gas'?2.6:3.4,color);
       }
       // Drifting banks: toxic fog, gas cloud bands, sand and snow sheets.
       if(['toxic','gas','desert','ice'].includes(biome)){
