@@ -192,7 +192,11 @@ Dados sobravam (mediana de 1239 no capítulo 5) e os sistemas novos não eram vi
 
 ### Prêmio de mundo hostil e cabo que aperta (simulação de 2026-12-13)
 
-Floresta + deserto eram 73% das expedições do bot; vulcânico, magma e errante, zero. Agora núcleo extraído em bioma perigoso paga **prêmio de mundo hostil** escalando com o perigo: +15 Lumes e +8 dados por nível (magma 3, vulcânico/errante 2, tóxico/gás/gelo/cristal 1 — números de Muse). E a folga inicial do umbilical cai de 6 para 5 setores: o cabo aparece na decisão, continua sem cap duro e coleta única nunca fica inalcançável — tensão só custa reserva, e a reserva base sobe de 28 para 31 como compensação.
+Floresta + deserto eram 73% das expedições do bot; vulcânico, magma e errante, zero. Agora núcleo extraído em bioma perigoso paga **prêmio de mundo hostil** escalando com o perigo: +15 Lumes e +8 dados por nível (magma 3, vulcânico/errante 2, tóxico/gás/gelo/cristal 1 — números de Muse). E a folga inicial do umbilical cai de 6 para 5 setores: o cabo aparece na decisão, continua sem cap duro e coleta única nunca fica inalcançável — tensão só custa reserva, e a reserva base sobe de 28 para 32 como compensação.
+
+### Espinha variada nos capítulos finais (simulação de 2026-12-13)
+
+Toda expedição tinha a mesma espinha (2 balizas → operação → circuito → núcleo; 532 balizas iguais na simulação). Nos capítulos 6–8, metade dos locais pede **uma baliza só** — a operação de campo substitui a segunda — e a operação é garantida, com tipo próprio por capítulo: estabilizar a instalação no 6, observar sem capturar no 7, preservar a amostra no 8. Saves antigos sem o campo novo restauram igual, e o tutorial não muda.
 
 ### Mundos hostis
 

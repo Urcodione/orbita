@@ -23,7 +23,7 @@ test('exploration starts a tactical mission without instant rewards, progress, o
   assert.equal(view.width, 6); assert.equal(view.height, 6);
   assert.deepEqual(view.position, { x: 2, y: 5 });
   assert.deepEqual(view.core, { x: 3, y: 0 });
-  assert.equal(view.reserve, 28); // 24 + 4 compensating umbilical tension
+  assert.equal(view.reserve, 32); // compensação pela folga menor do umbilical
   assert.ok(view.cells.filter(cell => !cell.visible).length >= 28);
   assert.ok(view.cells.filter(cell => !cell.visible).every(cell => cell.kind === 'unknown' && cell.collected === false && cell.moveAllowed === false));
   assert.equal(E.beaconView(state).count, 0);

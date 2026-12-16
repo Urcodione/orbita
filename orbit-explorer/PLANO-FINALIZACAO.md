@@ -70,3 +70,14 @@ Congelar conteúdo novo. O jogo termina quando:
 3. **Viajante ponderado por mundos bloqueados** e projetos de facção com serviço de retorno.
 4. **Missões de facção no terreno** e encomendas com destino/escolha (feito): aliança exige extração nesta galáxia e a etapa final exige o material do povo coletado em campo aqui; encomendas têm destino em outro sistema, bônus de rota, aceite/abandono e entrega só no destino.
 5. **Enxugar repositório** e preparar divulgação (preparado): `.gitignore` cobre promo, imagens geradas e APK; `scripts/emagrecer-repo.sh` tira do índice sem apagar do disco e imprime os comandos de reescrita de histórico; `orbit-explorer/DIVULGACAO.md` traz descrição, tópicos, social preview, convite de playtest e decisões pendentes (histórico, licença, ícone). Executar a etapa 1 e decidir a etapa 2 é do Felipe.
+
+## Pós-simulação (2026-12-13): as 7 melhorias
+
+A simulação com bot (12 partidas) gerou 7 melhorias, implementadas em PRs empilhados a pedido do Felipe:
+
+6. **Saída garantida + reboque**: top-up de saída no craft do capítulo (células da rota mais barata, oxigênio 60%, combustível 50%) e reboque disponível na espiral de suprimento.
+7. **Ralo de dados e sistemas no caminho**: cartografia paga em dados (60/dificuldade), leitura de sistema por 90 dados, dica do viveiro na primeira espécie, rota prioritária em dobro no capítulo 2.
+8. **Prêmio de mundo hostil + umbilical**: bônus de núcleo por perigo do bioma; folga inicial 5 com reserva base 32 de compensação.
+9. **Espinha variada nos capítulos 6–8**: baliza única em metade dos locais, operação garantida com tipo por capítulo.
+
+Números novos são escolha de Muse, sinalizados para revisão do Felipe. Validação: suíte completa + nova rodada da mesma simulação.
