@@ -21,10 +21,13 @@ function contracts(s){
  const systems=s.galaxy.systems,originIndex=systems.findIndex(x=>x.id===system.id);
  const others=systems.filter(x=>x.id!==system.id),destination=others[(hash(id)+i)%others.length];
  const routeBonus=40+30*Math.abs(systems.findIndex(x=>x.id===destination.id)-originIndex);
- const reward=receipt?.reward||Math.round(m.base*quantity*.9)+24+routeBonus;
+ // Capítulo 2: a primeira encomenda de cada sistema é rota prioritária da Aurora, paga em dobro —
+ // um empurrão garantido e bem pago para o jogador descobrir contratos cedo (número de Muse).
+ const priority=!receipt&&i===0&&s.campaign?.chapter===1&&!s.campaign?.atHome;
+ const reward=receipt?.reward||(Math.round(m.base*quantity*.9)+24+routeBonus)*(priority?2:1);
  const sources=s.galaxy.planets.filter(p=>available(resource,p));
  const accepted=(s.acceptedContracts||[]).some(c=>c.id===id);
- return {id,resource,name:m.name,quantity,reward,paid,accepted,destinationSystemId:destination.id,destinationName:destination.name,routeBonus,owned:s.resources[resource]||0,source:[...new Set(sources.map(p=>p.biome))].join(', ')||m.biomes.join(', '),progress:Math.min(quantity,s.resources[resource]||0),title:i?'Amostras para pesquisa':'Abastecimento regional'};});
+ return {id,resource,name:m.name,quantity,reward,paid,accepted,destinationSystemId:destination.id,destinationName:destination.name,routeBonus,owned:s.resources[resource]||0,source:[...new Set(sources.map(p=>p.biome))].join(', ')||m.biomes.join(', '),progress:Math.min(quantity,s.resources[resource]||0),title:priority?'Rota prioritária da Aurora':i?'Amostras para pesquisa':'Abastecimento regional',priority:!!priority};});
 }
 function taskView(s){const e=s.expedition,t=e?.fieldTask;if(!t)return null;return {...t,done:t.kind==='relay'?t.values.every((v,i)=>v===t.target[i]):t.step===3,title:t.kind==='relay'?'Estabilizar a instalação':t.kind==='observe'?'Observar sem capturar':'Preservar a amostra'};}
 function taskPlan(s,a,p={}){const e=s.expedition,t=taskView(s),atCore=E.expeditionCellKind(s)==='core';if(!t||!e.puzzle||!atCore||e.coreRecovered||t.done)return fail('Alcance o sinal e abra a operação.');if(!Number.isInteger(p.index)||p.index<0||p.index>2)return fail('Escolha uma operação válida.');if(e.turns>=9999)return fail('Extraia ou retorne à nave para encerrar esta saída.');if(t.kind==='relay'&&(t.values[p.index]===0||t.values[(p.index+1)%3]===4))return fail('Não há volume disponível para esta transferência.');return {allowed:true,cost:{},wrong:t.kind!=='relay'&&p.index!==t.target[t.step]};}

@@ -41,7 +41,7 @@ test('charting a site reveals its terrain on descent', () => {
   act(s, 'scan');
   const preview = E.preview(s, 'chartSite', { siteId: 'g0-p0-s0' });
   assert.equal(preview.allowed, true, preview.reason);
-  assert.deepEqual(preview.cost, { data: 25, credits: 40 });
+  assert.deepEqual(preview.cost, { data: 60, credits: 10 });
   act(s, 'chartSite', { siteId: 'g0-p0-s0' });
   assert.equal(E.preview(s, 'chartSite', { siteId: 'g0-p0-s0' }).allowed, false);
   act(s, 'dock'); start(s);
