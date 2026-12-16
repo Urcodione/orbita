@@ -1057,7 +1057,13 @@
         let cheapest = null;
         for (const item of state.galaxy.planets) for (const site of item.sites) { const a = assess(state, item.id, site.id); if (a.allowed && (!cheapest || a.cost.oxygen + a.cost.fuel < cheapest.oxygen + cheapest.fuel)) cheapest = a.cost; }
         const grounded = !!cheapest && (res.oxygen + (res.lumenfern || 0) * 12 + Math.floor(res.credits / 2) < cheapest.oxygen || res.fuel + res.ore * 4 + Math.floor(res.credits / 2) < cheapest.fuel);
-        const critical = !reachable || grounded || res.oxygen < 3 || res.hull < Math.ceil(computed.maxHull * 0.25);
+        // Espiral de suprimento: sem combustível/oxigênio para atracar no entreposto, não há como
+        // comprar o que falta. O reboque (resgate) fica disponível nessa hora, não só no colapso.
+        const dockCost = { fuel: Math.max(3, Math.ceil(8 / computed.fuelEfficiency)), oxygen: 2 };
+        const cannotDock = state.location.mode === 'orbit' && !state.location.stationId &&
+          ((res.fuel < dockCost.fuel && res.fuel + (res.ore || 0) * 4 < dockCost.fuel) ||
+           (res.oxygen < dockCost.oxygen && !(res.lumenfern > 0)));
+        const critical = !reachable || grounded || cannotDock || res.oxygen < 3 || res.hull < Math.ceil(computed.maxHull * 0.25);
         const exhausted = galaxyExhausted(state);
         if (!critical && !exhausted) return reject('Resgate indisponível: a nave tem condições de seguir viagem. Use a manutenção para abastecer ou reparar.');
         break;
@@ -1090,7 +1096,8 @@
     for (const [key, amount] of Object.entries(cost)) {
       if ((res[key] || 0) < amount || (key === 'hull' && amount > 0 && res.hull <= amount)) {
         if(key==='lumenfern')return reject('Precisa de 1 Samambaia-lume. Colete em florestas ou compre no entreposto; atmosferas respiráveis permitem captar ar gratuitamente.',cost);
-        return { ...reject('Você precisa de ' + (key === 'hull' ? amount + 1 : amount) + ' de ' + labels[key] + '. Use os serviços da nave ou solicite resgate.', cost), components: info.componentCosts || {} };
+        const tow = ['stationDock', 'stationLeave'].includes(action) ? ' Sem suprimento para atracar, o reboque de emergência (Resgate, na oficina) está disponível.' : ' Use os serviços da nave ou solicite resgate.';
+        return { ...reject('Você precisa de ' + (key === 'hull' ? amount + 1 : amount) + ' de ' + labels[key] + '.' + tow, cost), components: info.componentCosts || {} };
       }
     }
     if (['travel', 'explore', 'warp'].includes(action) && res.hull <= 0) return reject('Repare o casco ou solicite resgate antes de prosseguir.', cost);
