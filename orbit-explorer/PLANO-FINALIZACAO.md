@@ -81,3 +81,5 @@ A simulação com bot (12 partidas) gerou 7 melhorias, implementadas em PRs empi
 9. **Espinha variada nos capítulos 6–8**: baliza única em metade dos locais, operação garantida com tipo por capítulo.
 
 Números novos são escolha de Muse, sinalizados para revisão do Felipe. Validação: suíte completa + nova rodada da mesma simulação.
+
+10. **Mapa unificado** (MR15): zoom contínuo universo → galáxia → sistema substituindo os três menus, com a arte única de cada planeta (skin do bioma), sistema (estrela) e galáxia (forma por tipo, silhueta derivada da forma real) e descobrimento preservado em toda escala. Protótipo aprovado pelo Felipe em 2026-12-16 antes da integração.

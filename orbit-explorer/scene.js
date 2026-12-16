@@ -84,14 +84,14 @@
       const positions=wide?[[.22,.65,1.12],[.73,.25,.76],[.24,.22,.70],[.58,.75,.93]]:[[.24,.22,.86],[.76,.32,.82],[.24,.72,1.0],[.74,.76,.91]];
       enriched.forEach((n,i)=>{const p=positions[i%4];nodes.push(place(n,p[0],p[1],base*(wide?.65:.72)*p[2]));});
     }else{
-      const positions=wide?[[.22,.28,1.05],[.72,.30,.90],[.32,.76,1.16]]:[[.30,.18,.94],[.72,.48,.85],[.28,.79,1.0]];
-      enriched.forEach((n,i)=>{const p=positions[i%3];nodes.push(place(n,p[0],p[1],base*(wide?1.10:1.02)*p[2],1.50));});
+      const positions=wide?[[.20,.30,1.0],[.52,.20,.82],[.80,.34,.9],[.34,.72,1.05],[.68,.78,.8],[.88,.68,.62],[.10,.62,.6],[.44,.46,.55],[.62,.52,.5],[.16,.86,.5],[.90,.12,.48],[.38,.08,.46]]:[[.28,.16,.9],[.72,.30,.8],[.30,.52,.95],[.74,.66,.78],[.24,.84,.72],[.86,.86,.55],[.10,.36,.52],[.52,.44,.5],[.88,.08,.45],[.08,.70,.45],[.56,.92,.42],[.46,.06,.4]];
+      enriched.forEach((n,i)=>{const p=positions[i%positions.length];nodes.push(place(n,p[0],p[1],base*(wide?1.02:.94)*p[2]*(n.silhouette?.72:1),1.50));});
     }
     if(level==='system'){
       const starBox=footprint(center.x,center.y,starRadius);
       occupied.push(starBox);
     }
-    if(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent))){
+    if(level!=='universe'&&(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent)))){
       const p=place({id:'__station',kind:'station'},wide?.64:.69,wide?.44:.43,Math.max(19,base*(wide?.52:.57)));
       p.x=p.px;p.y=p.py;extras.push(p);
     }
@@ -715,54 +715,68 @@
       c.strokeStyle = rgba(.60); c.lineWidth = .8; c.beginPath(); c.arc(x, y, bodyRadius + 1.2, .2, TAU - .2); c.stroke();
       c.restore();
     }
-    prepareNavigation() {
-      const nav=this.state.navigation||{},level=nav.level||'system';
-      if(this.mapLayout)return this.mapLayout;
-      const map=this.canvas.parentElement.querySelector('.og-map');
-      const rect=map&&map.offsetWidth?{x:map.offsetLeft,y:map.offsetTop,width:map.offsetWidth,height:Math.max(100,map.offsetHeight)}:{x:22,y:145,width:this.width-44,height:Math.max(120,this.height-350)};
-      this.mapRect=rect;
-      const wide=this.state.navigationLayout?.wide??rect.width>620;
-      const controls=map?Array.from(map.querySelectorAll('.og-nav-node')):[];
-      const labelOf=button=>{
-        const cap=button?.querySelector?.('.og-nav-caption');
-        if(!cap||!cap.textContent.trim())return null;
-        // Measure the rendered caption, including padding, uppercase status, letter spacing and wrapping.
-        // Canvas text metrics omitted those styles and left long labels spilling outside their reserved box.
-        cap.hidden=false;cap.style.width='max-content';cap.style.maxWidth=(wide?190:100)+'px';
-        cap.style.height='auto';cap.style.margin='0';
-        const measured=cap.getBoundingClientRect();
-        return {text:cap.textContent.trim(),width:Math.ceil(measured.width),height:Math.ceil(measured.height)};
+    prepareNavigation(navArg, levelArg, syncDom = true) {
+      const nav = navArg || this.state.navigation || {}, level = levelArg || nav.level || 'system';
+      const map = this.canvas.parentElement.querySelector('.og-map');
+      const rect = map && map.offsetWidth ? { x: map.offsetLeft, y: map.offsetTop, width: map.offsetWidth, height: Math.max(100, map.offsetHeight) } : { x: 22, y: 145, width: this.width - 44, height: Math.max(120, this.height - 350) };
+      this.mapRect = rect;
+      const wide = this.state.navigationLayout?.wide ?? rect.width > 620;
+      const controls = syncDom && map ? Array.from(map.querySelectorAll('.og-nav-node')) : [];
+      const labelOf = button => {
+        const cap = button?.querySelector?.('.og-nav-caption');
+        if (!cap || !cap.textContent.trim()) return null;
+        cap.hidden = false; cap.style.width = 'max-content'; cap.style.maxWidth = (wide ? 190 : 100) + 'px';
+        cap.style.height = 'auto'; cap.style.margin = '0';
+        const measured = cap.getBoundingClientRect();
+        return { text: cap.textContent.trim(), width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
       };
-      let station=map?.querySelector('.og-station-node');
-      const local=level==='system'&&(nav.nodes||[]).some(n=>n.current||n.id===nav.currentId);
-      if(local&&map&&!station){
-        station=document.createElement('button');station.className='og-station-node';
-        station.dataset.action='station';station.dataset.sceneStation='true';
-        station.setAttribute('aria-label','Traçar rota ao entreposto do sistema atual');
-        station.innerHTML='<span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption"><strong>Entreposto</strong><small>Sistema atual</small></span>';
+      let station = syncDom ? map?.querySelector('.og-station-node') : null;
+      const local = level === 'system' && (nav.nodes || []).some(n => n.current || n.id === nav.currentId);
+      if (local && map && syncDom && !station) {
+        station = document.createElement('button'); station.className = 'og-station-node';
+        station.dataset.action = 'station'; station.dataset.sceneStation = 'true';
+        station.setAttribute('aria-label', 'Traçar rota ao entreposto do sistema atual');
+        station.innerHTML = '<span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption"><strong>Entreposto</strong><small>Sistema atual</small></span>';
         map.appendChild(station);
       }
-      const hole=map?.querySelector('.og-wormhole-node');
-      const source={...nav,nodes:(nav.nodes||[]).map(n=>{
-        const button=controls.find(b=>(b.dataset.select||b.dataset.system||b.dataset.destination)===n.id);
-        return {...n,label:labelOf(button),signal:!!button?.classList?.contains('is-signal')};
-      })};
-      const labels={__station:labelOf(station),__wormhole:labelOf(hole)};
-      const layout=layoutNavigation(rect,source,{...this.state.navigationLayout,wide,station:!!station,labels});
-      const sync=(button,node)=>{
-        if(!button||!node)return;
-        button.style.left=(node.px-rect.x)+'px';button.style.top=(node.py-rect.y)+'px';
-        button.style.width=node.hitWidth+'px';button.style.height=node.hitHeight+'px';
-        button.style.setProperty('--og-node-radius',node.radius+'px');button.style.zIndex=node.isSelected?'3':'2';
-        const cap=button.querySelector?.('.og-nav-caption'),box=node.captionBox;
-        if(cap){
-          cap.hidden=!box;
-          if(box){cap.style.left=(box.x-node.px+node.hitWidth/2)+'px';cap.style.top=(box.y-node.py+node.hitHeight/2)+'px';cap.style.width=box.width+'px';cap.style.maxWidth=box.width+'px';cap.style.height=box.height+'px';cap.style.transform='none';}
-        }
-      };
-      for(const n of layout.nodes)sync(controls.find(b=>(b.dataset.select||b.dataset.system||b.dataset.destination)===n.id),n);
-      sync(station,layout.station);sync(hole,layout.wormhole);
-      this.mapLayout=layout;return layout;
+      const hole = syncDom ? map?.querySelector('.og-wormhole-node') : null;
+      const source = { ...nav, level, nodes: (nav.nodes || []).map(n => {
+        const button = controls.find(b => (b.dataset.select || b.dataset.system || b.dataset.destination || b.dataset.galaxy) === n.id);
+        return { ...n, label: syncDom ? labelOf(button) : n.label, signal: !!button?.classList?.contains('is-signal') || !!n.signal };
+      }) };
+      const labels = syncDom ? { __station: labelOf(station), __wormhole: labelOf(hole) } : {};
+      // Layouts are cached per layer signature: zooming/panning never re-packs the chart,
+      // it only transforms the painting and the dominant layer's DOM targets.
+      const signature = [level, rect.x, rect.y, rect.width, rect.height, wide, source.nodes.map(n => n.id + (n.selected ? '*' : '') + (n.current ? '@' : '') + (n.label?.text || '')).join(','), nav.wormhole ? 'w' : ''].join('|');
+      this.mapLayouts = this.mapLayouts || new Map();
+      let layout = this.mapLayouts.get(signature);
+      if (!layout) {
+        layout = layoutNavigation(rect, source, { ...this.state.navigationLayout, wide, station: level !== 'universe', labels });
+        if (this.mapLayouts.size >= 12) this.mapLayouts.delete(this.mapLayouts.keys().next().value);
+        this.mapLayouts.set(signature, layout);
+      }
+      if (syncDom) {
+        const camera = this.state.navigation?.camera || { zoom: { universe: 0, galaxy: 1, system: 2 }[level], pan: { x: 0, y: 0 } };
+        const M = window.OrbitUnifiedMap, scale = M ? M.layerScale(camera.zoom, level) : 1;
+        const cx = rect.x + rect.width / 2 + (camera.pan?.x || 0), cy = rect.y + rect.height / 2 + (camera.pan?.y || 0);
+        const project = (x, y) => ({ x: cx + (x - (rect.x + rect.width / 2)) * scale, y: cy + (y - (rect.y + rect.height / 2)) * scale });
+        const sync = (button, node) => {
+          if (!button || !node) return;
+          const at = project(node.px, node.py);
+          button.style.left = (at.x - rect.x) + 'px'; button.style.top = (at.y - rect.y) + 'px';
+          button.style.width = node.hitWidth + 'px'; button.style.height = node.hitHeight + 'px';
+          button.style.setProperty('--og-node-radius', node.radius * scale + 'px'); button.style.zIndex = node.isSelected ? '3' : '2';
+          const cap = button.querySelector?.('.og-nav-caption'), box = node.captionBox;
+          if (cap) {
+            cap.hidden = !box;
+            if (box) { const cb = project(box.x, box.y); cap.style.left = (cb.x - at.x + node.hitWidth / 2) + 'px'; cap.style.top = (cb.y - at.y + node.hitHeight / 2) + 'px'; cap.style.width = box.width + 'px'; cap.style.maxWidth = box.width + 'px'; cap.style.height = box.height + 'px'; cap.style.transform = 'none'; }
+          }
+        };
+        for (const n of layout.nodes) sync(controls.find(b => (b.dataset.select || b.dataset.system || b.dataset.destination || b.dataset.galaxy) === n.id), n);
+        sync(station, layout.station); sync(hole, layout.wormhole);
+        this.mapLayout = layout;
+      }
+      return layout;
     }
     drawTradingPost(x, y, size) {
       const c = this.ctx, art = window.OrbitArt;
@@ -785,11 +799,38 @@
       c.beginPath(); c.arc(0,-size*.48,Math.max(1.1,size*.024),0,TAU); c.fill(); c.restore();
     }
     drawNavigation(t) {
-      const c = this.ctx, nav = this.state.navigation || {}, level = nav.level || 'system';
-      const { rect, center, nodes, tilt, wide, starRadius, station, wormhole } = this.prepareNavigation();
+      const c = this.ctx, nav = this.state.navigation || {};
       c.save();
       // A clean charcoal field lets the painted relief and the local amber lights carry the depth.
       c.fillStyle='rgba(2,9,6,.38)';c.fillRect(0,0,this.width,this.height);
+      c.restore();
+      // One chart, three scales: layers crossfade and scale around the camera focus.
+      // The dominant layer is painted last and owns the accessible DOM targets.
+      const M = window.OrbitUnifiedMap;
+      if (nav.unified && M) {
+        const weights = M.layerWeights(nav.camera?.zoom ?? 2);
+        const order = M.LEVELS.filter(level => weights[level] > .01).sort((a, b) => weights[a] - weights[b]);
+        for (const level of order) {
+          const layerNav = nav.layers?.[level];
+          if (!layerNav) continue;
+          const layout = this.prepareNavigation(layerNav, level, level === nav.level);
+          const { rect } = layout, scale = M.layerScale(nav.camera?.zoom ?? 2, level);
+          const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+          c.save();
+          c.globalAlpha = weights[level];
+          c.translate(cx + (nav.camera?.pan?.x || 0), cy + (nav.camera?.pan?.y || 0));
+          c.scale(scale, scale); c.translate(-cx, -cy);
+          this.drawNavigationLayer(t, layerNav, level, layout);
+          c.restore();
+        }
+        return;
+      }
+      this.drawNavigationLayer(t, nav, nav.level || 'system', this.prepareNavigation());
+    }
+    drawNavigationLayer(t, nav, level, layout) {
+      const c = this.ctx;
+      const { rect, center, nodes, tilt, wide, starRadius, station, wormhole } = layout;
+      c.save();
       if (level === 'system') {
         const warmth = c.createRadialGradient(center.x,center.y,starRadius,center.x,center.y,Math.max(rect.width,rect.height)*.52);
         warmth.addColorStop(0,'#b67b321f'); warmth.addColorStop(.32,'#8a62220b'); warmth.addColorStop(1,'#9c733100');
@@ -803,7 +844,7 @@
       } else {
         if (level === 'galaxy') {
           c.save(); c.globalAlpha=.72;
-          window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.38,rect.height*.54)); c.restore();
+          (window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.38,rect.height*.54))||window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.38,rect.height*.54))); c.restore();
         }
         c.save(); c.translate(center.x,center.y); c.rotate(-.28); c.scale(1,.58);
         const mist=c.createRadialGradient(0,0,8,0,0,rect.width*.58);
@@ -833,6 +874,13 @@
         if(level==='system'){
           const planet=node.planet||{id:node.id,seed:node.id,biome:node.kind||'forest'};
           this.drawPlanetBody(x,y,r,planet,true,center);
+          if(node.discovery==='unscanned'){
+            // The world's own skin, veiled: shape and size are real, identity is not revealed.
+            c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
+            c.fillStyle='rgba(4,10,14,.78)';c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+            c.save();c.strokeStyle='rgba(190,205,200,.35)';c.lineWidth=.8;
+            c.beginPath();c.arc(x,y,r-.5,Math.PI*.7,Math.PI*1.75);c.stroke();c.restore();
+          }
           const moonSeed=seedOf(planet.id),moons=planet.medium==='gas'?2:moonSeed%3===0?1:0;
           for(let m=0;m<moons;m++){
             const a=-.65-m*1.8,dist=r+Math.max(10,r*.34)+m*5,mx=x+Math.cos(a)*dist,my=y+Math.sin(a)*dist,mr=(m?.065:.092)*r+1.3;
@@ -841,14 +889,47 @@
             c.fillStyle='rgba(48,55,36,.40)';c.beginPath();c.arc(mx+mr*.2,my-mr*.1,mr*.24,0,TAU);c.fill();c.restore();
           }
         }else if(level==='galaxy'){
-          c.save();c.strokeStyle='#c29a5730';c.lineWidth=.7;
+          // An unscanned system is only its star: no planet dots, dimmer light.
+          const known=node.discovery!=='unscanned';
+          if(known){c.save();c.strokeStyle='#c29a5730';c.lineWidth=.7;
           c.beginPath();c.ellipse(x,y,r*1.34,r*.45,-.22,0,TAU);c.stroke();
-          for(let k=0;k<2;k++){const a=2.3+k*3.2;c.fillStyle=k?'#ab9678':'#8eaa87';c.beginPath();c.arc(x+Math.cos(a)*r*1.34,y+Math.sin(a)*r*.45,Math.max(2,r*.055),0,TAU);c.fill();}c.restore();
-          this.drawNavStar(x,y,r,node.kind||'yellow',node.color,t);
+          for(let k=0;k<2;k++){const a=2.3+k*3.2;c.fillStyle=k?'#ab9678':'#8eaa87';c.beginPath();c.arc(x+Math.cos(a)*r*1.34,y+Math.sin(a)*r*.45,Math.max(2,r*.055),0,TAU);c.fill();}c.restore();}
+          c.save();if(!known)c.globalAlpha*=.5;
+          this.drawNavStar(x,y,r,node.kind||'yellow',node.color,t);c.restore();
+        }else if(node.galaxy){
+          // The current galaxy in its own painted form, by kind.
+          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92))){
+            const key=`${node.id}:${node.kind}:${node.color}`;
+            if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
+            c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
+          }
+        }else if(node.silhouette){
+          // A future galaxy: its real form, darkened to a nameless silhouette.
+          c.save();c.globalAlpha*=.82;
+          if('filter' in c)c.filter='brightness(.24) saturate(.3)';
+          const painted=window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92);
+          c.filter='none';
+          if(!painted){
+            const key=`${node.id}:${node.kind}:${node.color}`;
+            if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
+            c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
+            c.fillStyle='rgba(3,8,12,.72)';c.beginPath();c.ellipse(x,y,r*1.15,r*.8,-.3,0,TAU);c.fill();
+          }
+          c.restore();
         }else{
           const key=`${node.id}:${node.kind}:${node.color}`;
           if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
           if(!window.OrbitArt?.phenomenon(c,node,x,y,r))c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
+          if(nav.frequency){
+            // The Coro frequency calling from the next galaxy: soft expanding rings.
+            c.save();
+            for(let i=0;i<3;i++){
+              const phase=this.reduced?.5:((t*.22+i/3)%1);
+              c.globalAlpha=(1-phase)*.4;c.strokeStyle='#c9a7e8';c.lineWidth=1.1;
+              c.beginPath();c.ellipse(x,y,r*(1.1+phase*1.5),r*(.72+phase),-.28,0,TAU);c.stroke();
+            }
+            c.restore();
+          }
         }
         if(node.isSelected){
           c.strokeStyle='rgba(239,200,128,.85)';c.lineWidth=1;c.beginPath();c.ellipse(x,y,r*(level==='universe'?1.5:1)+7,r+7,0,0,TAU);c.stroke();

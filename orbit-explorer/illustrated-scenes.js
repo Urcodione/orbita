@@ -42,6 +42,12 @@
  const galaxyTiles=new Map();
  function galaxy(c,node,x,y,r){
   if(ready('galaxyDiorama')){c.drawImage(images.galaxyDiorama,x-r*1.5,y-r,r*3,r*2);return true;}
+  return galaxyForm(c,node,x,y,r);
+ }
+ // Each galaxy keeps its own form from the atlas, by kind: verdant spiral, forge
+ // elliptical, abyss irregular. The unified chart uses this (not the single diorama
+ // painting) so no two kinds of galaxy ever look alike, silhouettes included.
+ function galaxyForm(c,node,x,y,r){
   if(!ready('galaxies'))return false;
   const kind=String(node.kind||''),i=/forge|ellip/.test(kind)?1:/abyss|neb|irreg/.test(kind)?2:0;
   if(!galaxyTiles.has(i)){
@@ -76,7 +82,7 @@
  const hullKeys=id=>id&&id!=='andorinha'&&('hull-'+id)in sources&&('open-'+id)in sources?{ship:'hull-'+id,interior:'open-'+id}:{ship:'ship',interior:'interior'};
  const ANDORINHA_NOZZLES=[[21,84,0],[50,95.5,1],[79,84,0]];
  const nozzlesOf=id=>window.OrbitEngine?.fleetCatalog?.SHIPS.find(s=>s.id===id)?.nozzles||ANDORINHA_NOZZLES;
- window.OrbitArt={images,ready,loading,module,icon,world,galaxy,phenomenon,star,station,wormhole,types,hullKeys};
+ window.OrbitArt={images,ready,loading,module,icon,world,galaxy,galaxyForm,phenomenon,star,station,wormhole,types,hullKeys};
  if('modules' in sources)game.style.setProperty('--og-module-art',`url("${sources.modules}")`);
  const premiumCache=new Map(),tintCache=new Map();
  // Paint colours were a canvas filter re-applied to the full hull on every frame; bake each tint once.
