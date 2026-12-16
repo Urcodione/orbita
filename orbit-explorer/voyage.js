@@ -54,8 +54,10 @@ E.dispatch=(s,a,p={})=>{
  if(a==='expeditionTask'){const t=s.expedition.fieldTask;if(t.kind==='relay'){const other=(p.index+1)%3;if(t.values[p.index]>0&&t.values[other]<4){t.values[p.index]--;t.values[other]++;}}else if(q.wrong)t.step=0;else t.step++;if(taskView(s).done)s.expedition.puzzle.dials=[...s.expedition.puzzle.target];s.expedition.turns++;s.turn++;E.checkpointSite(s);return {ok:true,message:taskView(s).done?'Operação concluída. Recupere o núcleo e extraia a carga.':q.wrong?'O sinal se dispersou. Observe a sequência e tente novamente.':'Resposta registrada.',reward:{}};}
  const honorsBefore=E.cosmeticHonors(s).filter(h=>h.earned).map(h=>h.name);const result=base.dispatch(s,a,p);if(result.ok&&a==='campaignCraft'){result.reward=result.reward||{};result.reward.cosmeticHonors=E.cosmeticHonors(s).filter(h=>h.earned&&!honorsBefore.includes(h.name)).map(h=>h.name);}
  if(result.ok&&a==='explore'&&!s.expedition.fieldTask&&!s.expedition.coreSecured&&!s.guide?.active&&!s.expedition.firstExpedition&&!E.encounterView(s)){
-  const e=s.expedition,biome=E.currentPlanet(s).biome,kind=['forest','ocean'].includes(biome)?'observe':['ice','gas','toxic'].includes(biome)?'sample':'relay';
-  if(e.seed%3!==0){const target=kind==='relay'?[2,2,2]:[e.seed%3,(e.seed>>>3)%3,(e.seed>>>5)%3];e.fieldTask={kind,target,step:0,values:[4,1,1]};}
+  const e=s.expedition,biome=E.currentPlanet(s).biome,chapter=s.campaign?.chapter||0,late=chapter>=5;
+  // Capítulos finais: operação garantida, com tipo próprio por capítulo (6 relay, 7 observar, 8 amostra).
+  const kind=late?['relay','observe','sample'][chapter-5]:['forest','ocean'].includes(biome)?'observe':['ice','gas','toxic'].includes(biome)?'sample':'relay';
+  if(late||e.seed%3!==0){const target=kind==='relay'?[2,2,2]:[e.seed%3,(e.seed>>>3)%3,(e.seed>>>5)%3];e.fieldTask={kind,target,step:0,values:[4,1,1]};}
  }
  if(result.ok&&a==='warp')s.acceptedContracts=[]; // routes belong to the galaxy they were accepted in
  if(result.ok)E.checkpointSite(s);

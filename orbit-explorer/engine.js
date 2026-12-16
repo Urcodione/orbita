@@ -318,7 +318,7 @@
       oxygenEfficiency: rounded(Math.max(0.5, 1 + 0.18 * (power('life') - 1) + 0.12 * (power('survival') - 1) + effect('oxygenEfficiency'))),
       collectionBonus: rounded(Math.max(0.5, 1 + 0.20 * (power('arm') - 1) + effect('collectionBonus'))),
       warpEfficiency: rounded(Math.max(0.5, 1 + 0.35 * (power('warp') - 1) + effect('warpEfficiency'))),
-      expeditionReserve: Math.max(12, Math.min(48, 31 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
+      expeditionReserve: Math.max(12, Math.min(48, 32 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
       expeditionIntegrity: Math.max(6, Math.min(32, 10 + Math.min(10, Math.round((power('shield') - 1) * 3)) + effect('expeditionIntegrity'))),
       expeditionCapacity: Math.max(3, Math.min(16, 6 + Math.min(4, Math.floor((power('cargo') - 1) * 2)) + effect('expeditionCapacity'))),
       scanRadius: Math.max(1, Math.min(5, 3 + Math.round(power('scanner') - 1) + effect('scanRadius'))),
@@ -685,7 +685,10 @@
       revealed: [32], visited: [32], collected: [...(state.siteCaches[site.id] || [])], harvested: [],
       coreSecured: !!site.explored, coreRecovered: false, tutorial: planet.id === 'g0-p0' && (site.id === 'g0-p0-s0'||state.guide?.v===2&&state.guide.active), firstExpedition: state.progress.explorations === 0, rewardMultiplier: assessment.rewardMultiplier,
       pending: { ore: 0, crystals: 0, credits: 0, data: 0 }, puzzle: null,
-      ...(state.guide&&!state.guide.active?{adventure:true,beacons:[]}: {})
+      ...(state.guide&&!state.guide.active?{adventure:true,beacons:[],
+        // Capítulos finais (6–8) variam a espinha: metade dos locais pede uma baliza só e a
+        // operação de campo substitui a segunda (voyage.js garante a operação nesses capítulos).
+        beaconGoal:(state.campaign?.chapter>=5&&hashSeed(planet.seed+':'+site.id+':expedition')%2===0)?1:2}: {})
     };
     expedition.revealed.push(expeditionGeometry(expedition).core.x);
     // Cartography (field-studies.js): a charted site starts with its terrain revealed.
@@ -751,17 +754,17 @@
         break;
       case 'expeditionInteract':
         if (!atCore) return reject('Alcance o núcleo para abrir o circuito.');
-        if(expedition.adventure&&expedition.beacons.length<2)return reject('Ative as duas balizas do terreno para triangular este sinal.');
+        if(expedition.adventure&&expedition.beacons.length<(expedition.beaconGoal||2))return reject((expedition.beaconGoal||2)===1?'Ative a baliza do terreno para triangular este sinal.':'Ative as duas balizas do terreno para triangular este sinal.');
         if (expedition.coreRecovered) return reject('O núcleo deste local já está na carga.');
         break;
       case 'expeditionTune':
-        if(expedition.adventure&&expedition.beacons.length<2)return reject('Falta triangular o sinal nas duas balizas.');
+        if(expedition.adventure&&expedition.beacons.length<(expedition.beaconGoal||2))return reject((expedition.beaconGoal||2)===1?'Falta triangular o sinal na baliza.':'Falta triangular o sinal nas duas balizas.');
         if (!atCore || !expedition.puzzle || expedition.coreRecovered) return reject('Abra o circuito no setor do núcleo.');
         if (!Number.isInteger(data.index) || data.index < 0 || data.index > 2) return reject('Escolha um dos três rotores.');
         info.index = data.index;
         break;
       case 'expeditionRecover':
-        if(expedition.adventure&&expedition.beacons.length<2)return reject('Falta triangular o sinal nas duas balizas.');
+        if(expedition.adventure&&expedition.beacons.length<(expedition.beaconGoal||2))return reject((expedition.beaconGoal||2)===1?'Falta triangular o sinal na baliza.':'Falta triangular o sinal nas duas balizas.');
         if (!atCore || !expedition.puzzle || expedition.coreRecovered) return reject('Abra o circuito no setor do núcleo.');
         if (expedition.load + 3 > expedition.capacity) return reject('O núcleo ocupa 3 espaços. Extraia a carga de recursos e volte para recuperá-lo.');
         info.matched = expedition.puzzle.dials.every((value, index) => value === expedition.puzzle.target[index]);
@@ -893,7 +896,7 @@
       turns: expedition.turns, returnDistance: back.steps, returnReserve: back.reserve, returnIntegrity: back.integrity, returnMargin: back.afterReserve, returnRoute: back, returnBlocked: !back.canReturn,
       returnRisk: !back.canReturn || !back.atBase && (back.afterReserve <= 2 || back.afterIntegrity <= 2), atBase: back.atBase,
       umbilical:{slack:stats(state).umbilicalSlack,distance:Math.abs(expedition.x-2)+Math.abs(expedition.y-5),tense:!state.guide?.active&&Math.abs(expedition.x-2)+Math.abs(expedition.y-5)>stats(state).umbilicalSlack},
-      weather:fieldWeather(state),beacons:expedition.adventure?{done:expedition.beacons.length,total:2}:null,
+      weather:fieldWeather(state),beacons:expedition.adventure?{done:expedition.beacons.length,total:expedition.beaconGoal||2}:null,
       coreSecured: !!expedition.coreSecured, coreRecovered: expedition.coreRecovered, capacity: expedition.capacity, load: expedition.load, pending: clone(expedition.pending),
       puzzle: expedition.puzzle ? { ...clone(expedition.puzzle), matched: expedition.puzzle.dials.every((value, i) => value === expedition.puzzle.target[i]), rule: 'Girar um rotor também gira o seguinte. Cada posição avança um quarto de volta.', cost: 3 } : null,
       trail:expedition.visited.map(i=>({x:i%6,y:Math.floor(i/6)})),cells, actions, discovery: beaconView(state)
@@ -1202,7 +1205,7 @@
         break;
       case 'expeditionBeacon': {
         const e=next.expedition;e.beacons.push(e.y*6+e.x);revealExpedition(e,2);
-        message=e.beacons.length===2?'Sinal triangulado. A tecnologia pode ser acessada.':'Primeira baliza conectada. A área ao redor foi revelada.';break;
+        message=e.beacons.length>=(e.beaconGoal||2)?'Sinal triangulado. A tecnologia pode ser acessada.':'Primeira baliza conectada. A área ao redor foi revelada.';break;
       }
       case 'expeditionWait':message='O abrigo aguarda a próxima fase do clima. Fora da base, esperar consome 1 energia.';break;
       case 'expeditionMove': {
@@ -1492,7 +1495,8 @@
     const expedition = state.expedition, planet = currentPlanet(state);
     const site = planet.sites.find(item => item.id === expedition.siteId);
     if (state.location.mode !== 'docked' || !planet.scanned || !site || Boolean(expedition.coreSecured) !== site.explored || expedition.planetId !== planet.id) return false;
-    if(expedition.adventure!==undefined&&(expedition.adventure!==true||!Array.isArray(expedition.beacons)||expedition.beacons.length>2||new Set(expedition.beacons).size!==expedition.beacons.length||expedition.beacons.some(i=>!expeditionBeacons(expedition).includes(i))||expedition.coreRecovered&&expedition.beacons.length<2))return false;
+    if(expedition.adventure!==undefined&&(expedition.adventure!==true||!Array.isArray(expedition.beacons)||expedition.beacons.length>2||new Set(expedition.beacons).size!==expedition.beacons.length||expedition.beacons.some(i=>!expeditionBeacons(expedition).includes(i))||expedition.coreRecovered&&expedition.beacons.length<(expedition.beaconGoal||2)))return false;
+    if(expedition.beaconGoal!==undefined&&![1,2].includes(expedition.beaconGoal))return false;
     if (expedition.coreSecured !== undefined && typeof expedition.coreSecured !== 'boolean' || expedition.coreSecured && (expedition.coreRecovered || expedition.puzzle)) return false;
     if (expedition.seed !== hashSeed(planet.seed + ':' + site.id + ':expedition') || expedition.tutorial !== (planet.id === 'g0-p0' && (site.id === 'g0-p0-s0'||state.guide?.v===2&&state.guide.active))) return false;
     if (!['x', 'y'].every(key => Number.isInteger(expedition[key]) && expedition[key] >= 0 && expedition[key] < 6)) return false;
