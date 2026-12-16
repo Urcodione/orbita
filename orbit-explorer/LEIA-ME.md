@@ -186,6 +186,10 @@ A análise identifica espécies presentes. Uma extração com coleta traz exempl
 
 A simulação com bot mostrou 7 de 12 partidas presas na dobra depois de vencer um capítulo: faltava oxigênio ou célula de dobra, com Lumes sobrando. Agora, ao construir o módulo do capítulo, a frequência do Coro completa só o mínimo para sair da galáxia — células até o custo da rota mais barata, oxigênio até 60% e combustível até 50% (pisos de Muse, para revisar). É top-up uma vez por capítulo: quem se preparou não ganha nada, e o capítulo final não completa dobra. E se a nave ficar sem suprimento para atracar no entreposto, o reboque de emergência (Resgate) fica disponível na hora, com a recusa de atracação apontando para ele — a espiral "sem combustível não atraca, sem atracar não compra" tem saída.
 
+### Dados que trabalham (simulação de 2026-12-13)
+
+Dados sobravam (mediana de 1239 no capítulo 5) e os sistemas novos não eram visitados. Agora: cartografia paga principalmente em dados; **Ler o sistema inteiro** cartografa todos os locais do sistema atual por 90 dados (número de Muse), um ralo recorrente a cada sistema novo; ao extrair a primeira espécie, o jogo sugere o viveiro; e no capítulo 2 a primeira encomenda de cada sistema é **Rota prioritária da Aurora**, paga em dobro, para contratos aparecerem cedo no caminho.
+
 ### Mundos hostis
 
 O clima sempre existiu na regra (fases, aviso, tempestade, custo em terreno perigoso); agora ele aparece. A intensidade visual segue a mesma fase do motor, e cada bioma tem seu fenômeno: chuva inclinada pelo vento na floresta e no oceano, bancos de névoa corrosiva e poças borbulhantes no tóxico, rachaduras de lava pulsando, chuva de brasas e tremulação de calor no magma, cinzas no vulcânico, rajadas de blizzard no gelo, lençóis de areia no deserto, faixas de nuvem no gigante gasoso, motes de luz refratada no cristal e aurora sobre a escuridão do mundo errante. Mesmo na calmaria, biomas hostis continuam visivelmente hostis; na tempestade, a vinheta fecha e o explorador se inclina contra o vento. O clima é pintado como volumes suaves — gotas com respingo e chão molhado com poças, fumaça tóxica subindo das poças, vento avermelhado e borrão de calor sobre uma poça de lava borbulhando no canto — e anima continuamente, mesmo com o explorador parado. Efeitos leves e movimento reduzido continuam respeitados.
@@ -204,7 +208,7 @@ Depois de restaurar a instalação de um povo (viveiro, farol ou observatório),
 
 **Estudo de espécies** (Oficina → Viveiro de bordo): cada registro vivo ou muda pode ser estudado uma vez, consumindo 1 unidade, dados de pesquisa e Lumes (comum: 60 dados e 90 Lumes; exótica: 120 e 180; rara: 180 e 270), por um traço permanente da expedição — eficiência do ar, bônus de pesquisa, energia, carga, folga do umbilical ou eficiência de voo, conforme a espécie. Vender paga hoje; estudar paga em toda saída. O estudo é feito a bordo, fora de expedição, e o traço acompanha o explorador ao trocar de casco.
 
-**Cartografia**: antes de descer, com o planeta analisado, gastar dados e Lumes (25 dados e 40 Lumes por nível de dificuldade do local) revela todo o terreno daquele local, para planejar a rota em vez de descobri-la setor a setor. Não revela a solução do circuito nem dispensa energia, perigos ou extração. As cartas ficam na galáxia onde foram feitas: a dobra as deixa para trás.
+**Cartografia**: antes de descer, com o planeta analisado, gastar dados e Lumes (60 dados e 10 Lumes por nível de dificuldade do local — cartografia paga principalmente em dados, o recurso que sobra) revela todo o terreno daquele local, para planejar a rota em vez de descobri-la setor a setor. Não revela a solução do circuito nem dispensa energia, perigos ou extração. As cartas ficam na galáxia onde foram feitas: a dobra as deixa para trás.
 
 ### Comércio equilibrado
 
