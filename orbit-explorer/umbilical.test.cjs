@@ -16,11 +16,11 @@ test('umbilical has slack, not a length cap: far sectors cost tension, never a l
     if (target) state = candidate;
   }
   assert.ok(target, 'a tense sector should be reachable');
-  assert.equal(E.stats(state).umbilicalSlack, 6);
-  assert.deepEqual(E.expeditionView(state).umbilical, { slack: 6, distance: 0, tense: false });
+  assert.equal(E.stats(state).umbilicalSlack, 5);
+  assert.deepEqual(E.expeditionView(state).umbilical, { slack: 5, distance: 0, tense: false });
   walk(state, target, act, true);
   const far = E.expeditionView(state);
-  assert.ok(far.umbilical.distance > 6);
+  assert.ok(far.umbilical.distance > 5);
   assert.equal(far.umbilical.tense, true);
   assert.equal(E.preview(state, 'expeditionReturn').allowed, true);
 });
@@ -29,7 +29,7 @@ test('survival modules widen the slack and old campaign saves sync to the recipe
   const state = E.create('umbilical-slack');
   const trail = E.recipes.find(r => r.id === 'trail-camp');
   state.equipped.survival = { ...state.equipped.survival, power: trail.power, effects: trail.effects };
-  assert.equal(E.stats(state).umbilicalSlack, 7);
+  assert.equal(E.stats(state).umbilicalSlack, 6);
   const memory = E.campaignRecipes.find(r => r.id === 'chorus-survival');
   assert.equal(memory.effects.umbilicalSlack, 2);
 });

@@ -318,7 +318,7 @@
       oxygenEfficiency: rounded(Math.max(0.5, 1 + 0.18 * (power('life') - 1) + 0.12 * (power('survival') - 1) + effect('oxygenEfficiency'))),
       collectionBonus: rounded(Math.max(0.5, 1 + 0.20 * (power('arm') - 1) + effect('collectionBonus'))),
       warpEfficiency: rounded(Math.max(0.5, 1 + 0.35 * (power('warp') - 1) + effect('warpEfficiency'))),
-      expeditionReserve: Math.max(12, Math.min(48, 28 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
+      expeditionReserve: Math.max(12, Math.min(48, 31 + Math.min(10, Math.round((power('survival') - 1) * 4 + (power('life') - 1) * 2)) + effect('expeditionReserve'))),
       expeditionIntegrity: Math.max(6, Math.min(32, 10 + Math.min(10, Math.round((power('shield') - 1) * 3)) + effect('expeditionIntegrity'))),
       expeditionCapacity: Math.max(3, Math.min(16, 6 + Math.min(4, Math.floor((power('cargo') - 1) * 2)) + effect('expeditionCapacity'))),
       scanRadius: Math.max(1, Math.min(5, 3 + Math.round(power('scanner') - 1) + effect('scanRadius'))),
@@ -326,7 +326,8 @@
       hazardDamage: Math.max(1, 3 - Math.floor(power('survival')) - effect('hazardProtection')),
       // Umbilical slack: sectors from the landing point the explorer covers without cable tension.
       // Beyond it movement still works (unique finds stay reachable) but each sector costs +1 reserve.
-      umbilicalSlack: Math.max(5, Math.min(9, 5 + Math.floor(power('survival')) + effect('umbilicalSlack'))),
+      // Folga inicial 5 (era 6): o cabo aparece na decisão sem virar cap duro — tensão só custa reserva.
+      umbilicalSlack: Math.max(4, Math.min(8, 4 + Math.floor(power('survival')) + effect('umbilicalSlack'))),
       protection: protection(state)
     };
   }
@@ -1311,10 +1312,17 @@
           reward.fuel = Math.min(4, stats(next).maxFuel - res.fuel);
           res.fuel += reward.fuel;
         }
+        // Prêmio de mundo hostil: núcleo extraído em bioma perigoso paga bônus escalando com o
+        // perigo, para o caminho ótimo deixar de ser repetir floresta/deserto (números de Muse).
+        const danger = ({ magma: 3, volcanic: 2, rogue: 2, toxic: 1, gas: 1, ice: 1, crystal: 1 })[planet.biome] || 0;
+        if (expedition.coreRecovered && danger && !next.guide?.active) {
+          reward.hostileBonus = { credits: 15 * danger, data: 8 * danger };
+          res.credits += reward.hostileBonus.credits; res.data += reward.hostileBonus.data;
+        }
 
         checkpointSite(next);
         next.expedition = null;
-        message = 'Extração concluída. A carga foi guardada na nave.' + (reward.module ? ' ' + reward.module.name + ' disponível no armazém.' : '') + (reward.fragment ? ' Fragmento do sinal confirmado.' : '') + (reward.fuel ? ' Gases condensados: +' + reward.fuel + ' combustível.' : '');
+        message = 'Extração concluída. A carga foi guardada na nave.' + (reward.module ? ' ' + reward.module.name + ' disponível no armazém.' : '') + (reward.fragment ? ' Fragmento do sinal confirmado.' : '') + (reward.fuel ? ' Gases condensados: +' + reward.fuel + ' combustível.' : '') + (reward.hostileBonus ? ' Prêmio de mundo hostil: +' + reward.hostileBonus.credits + ' Lumes e +' + reward.hostileBonus.data + ' dados.' : '');
         kind = 'discovery';
         break;
       }
