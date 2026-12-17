@@ -30,26 +30,64 @@
   // mapLevel is derived from the zoom and kept only for save compatibility.
   const UM=window.OrbitUnifiedMap;
   let mapZoom=2,mapPan={x:0,y:0},mapZoomAnim=null;
+  // Where the camera is focused, which is not necessarily where the ship is:
+  // a warp destination id while zoomed into that galaxy's frontier, else null
+  // (current galaxy; the focused system is selectedSystem).
+  let mapFocusDestination=null,mapNavCache=null,mapChromeButtons=null,mapCrumb=null;
   function syncMapLevel(){mapLevel=UM?UM.levelForZoom(mapZoom):mapLevel;}
-  function setMapCamera(zoom,pan){mapZoom=UM?UM.clampZoom(zoom):zoom;if(pan)mapPan=UM?UM.clampPan(pan):pan;syncMapLevel();}
-  function animateMapZoom(target){
-    const from=mapZoom,to=UM?UM.clampZoom(target):target;
+  function setMapCamera(zoom,pan){mapZoom=UM?UM.clampZoom(zoom):zoom;if(mapFocusDestination)mapZoom=Math.min(mapZoom,1);if(pan)mapPan=UM?UM.clampPan(pan):pan;syncMapLevel();}
+  // Apply a zoomFocus() result: selection/focus follow the player's point, and
+  // the cached chart layers are rebuilt only when the focus actually changes.
+  function applyMapFocus(focus){
+    if(!focus)return false;
+    const changed=focus.destinationId!==mapFocusDestination||(focus.systemId&&focus.systemId!==selectedSystem);
+    mapFocusDestination=focus.destinationId;
+    if(focus.systemId&&focus.systemId!==selectedSystem){selectedSystem=focus.systemId;const arrival=systemArrival(mapSystem());if(arrival)selected=arrival.id;}
+    if(mapFocusDestination)selectedDestination=mapFocusDestination;
+    if(changed)mapNavCache=null;
+    return changed;
+  }
+  function resolveMapFocus(toZoom,pointed){
+    if(!UM)return null;
+    return UM.zoomFocus({fromZoom:mapZoom,toZoom,pointed,selectedSystemId:selectedSystem,selectedDestinationId:selectedDestination,currentSystemId:currentSystem().id,focusDestinationId:mapFocusDestination});
+  }
+  // Light camera refresh for gestures/animation: cached chart data, only the
+  // camera moves. Rebuilding navigationData() per pointermove was the lag.
+  let mapRefreshLevel=null,mapRefreshQueued=false;
+  function refreshMapCamera(){
+    if(mapRefreshQueued)return;mapRefreshQueued=true;
+    requestAnimationFrame(()=>{mapRefreshQueued=false;
+      if(tab!=='galaxy')return;
+      scene.update({navigation:navigationData()});
+      if(mapRefreshLevel!==mapLevel){mapRefreshLevel=mapLevel;scene.prepareNavigation();}
+      updateMapChrome();
+    });
+  }
+  function animateMapZoom(target,pointed){
+    const focus=resolveMapFocus(target,pointed);
+    const focusChanged=applyMapFocus(focus);
+    const from=mapZoom,to=focus?focus.zoom:(UM?UM.clampZoom(target):target);
     if(mapZoomAnim)cancelAnimationFrame(mapZoomAnim);
+    if(focusChanged)render();
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-from)<.01){setMapCamera(to);render();saveSoon();return;}
-    const start=performance.now(),duration=620;
+    const start=performance.now(),duration=380,fromPan={...mapPan};
+    scene.mapGesture=true;
     const step=now=>{const k=Math.min(1,(now-start)/duration),eased=k*k*(3-2*k);
-      setMapCamera(from+(to-from)*eased);
-      if(tab==='galaxy'){scene.update({navigation:navigationData()});scene.prepareNavigation();updateMapChrome();}
+      setMapCamera(from+(to-from)*eased,{x:fromPan.x*(1-eased),y:fromPan.y*(1-eased)});
+      if(tab==='galaxy')refreshMapCamera();
       if(k<1)mapZoomAnim=requestAnimationFrame(step);
-      else{mapZoomAnim=null;render();saveSoon();}
+      else{mapZoomAnim=null;scene.mapGesture=false;render();saveSoon();}
     };
     mapZoomAnim=requestAnimationFrame(step);
   }
   function updateMapChrome(){
     root.dataset.mapLevel=mapLevel;
-    $('og-map-levels').querySelectorAll('[data-map-level]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mapLevel===mapLevel));b.classList.toggle('is-active',b.dataset.mapLevel===mapLevel);});
-    const crumb=$('og-map-breadcrumb');
-    if(crumb){crumb.hidden=tab!=='galaxy';const sy=mapSystem();crumb.textContent=mapLevel==='universe'?'Universo':mapLevel==='galaxy'?'Universo › '+state.galaxy.name:'Universo › '+state.galaxy.name+' › '+sy.name;}
+    if(!mapChromeButtons)mapChromeButtons=[...$('og-map-levels').querySelectorAll('[data-map-level]')];
+    for(const b of mapChromeButtons){const active=b.dataset.mapLevel===mapLevel;b.setAttribute('aria-pressed',String(active));b.classList.toggle('is-active',active);}
+    if(!mapCrumb)mapCrumb=$('og-map-breadcrumb');
+    if(mapCrumb){mapCrumb.hidden=tab!=='galaxy';
+      const dest=mapFocusDestination?destinations().find(d=>d.id===mapFocusDestination):null;
+      mapCrumb.textContent=mapLevel==='universe'?'Universo':dest?'Universo › '+dest.name:mapLevel==='galaxy'?'Universo › '+state.galaxy.name:'Universo › '+state.galaxy.name+' › '+mapSystem().name;}
   }
   let pendingImport=null;
   let reward=null,sheetNotice='',sound=window.OrbitAudio.prefs.sound,saveNote='O progresso será salvo automaticamente.',focusBeforeSheet=null,toastTimer,effectTimer;
@@ -199,6 +237,7 @@
 
   function missionDots(){return `<div class="og-mission-dots" aria-label="${Math.min(5,state.mission.stage+1)} de 5 etapas da primeira expedição">${[0,1,2,3,4].map(i=>`<i class="${i<state.mission.stage?'complete':i===state.mission.stage?'current':''}"></i>`).join('')}</div>`;}
   function render(){
+    mapNavCache=null;
     if(!state.galaxy.planets.some(p=>p.id===selected))selected=state.location.planetId;
     if(!systems().some(s=>s.id===selectedSystem))selectedSystem=currentSystem().id;
     if(catalogView.page==='system'&&!systems().some(s=>s.id===catalogView.systemId))catalogView={page:'systems',systemId:null};
@@ -370,6 +409,9 @@
     else{tab='explore';render();save();root.querySelector('[data-tab="explore"]').focus({preventScroll:true});}
   }
   function navigationData(){
+    // Cached layers: gestures only move the camera over this data. render()
+    // invalidates the cache whenever state or selection changes.
+    if(mapNavCache)return {...mapNavCache.layers[mapLevel],unified:true,camera:{zoom:mapZoom,pan:{...mapPan}},layers:mapNavCache.layers};
     const sy=mapSystem(),level=mapLevel;
     const campaign=state.campaign||{chapter:0,crafted:0,finished:false};
     const frequency=UM?UM.frequencyActive(campaign.chapter,campaign.crafted,campaign.finished):false;
@@ -383,8 +425,8 @@
     // Universe layer: the current galaxy in its own form, the warp routes to the next
     // galaxy as their phenomena, and the galaxies still ahead as nameless silhouettes
     // whose shape is already theirs. Zooming out never names what was not reached.
-    const d=destination();
-    const universeNodes=[{id:'current-galaxy',galaxy:true,x:26,y:30,size:26,name:state.galaxy.name,color:'#c9d8b8',kind:state.galaxy.kind,selected:false,current:true,blocked:false,discovery:'current'}];
+    const d=destinations().find(item=>item.id===selectedDestination)||null;
+    const universeNodes=[{id:'current-galaxy',galaxy:true,x:26,y:30,size:26,name:state.galaxy.name,color:'#c9d8b8',kind:state.galaxy.kind,selected:!d,current:true,blocked:false,discovery:'current'}];
     destinations().forEach((item,i)=>{const pos=[[72,22],[82,58],[58,84]][i%3];
       universeNodes.push({id:item.id,x:pos[0],y:pos[1],size:24,name:item.name,color:['#97cae5','#e5b9a1','#ada4e1'][i%3],kind:item.kind,selected:item.id===d?.id,current:false,blocked:state.resources.warpFuel<item.warpCost,discovery:'next'});});
     const futureCount=Math.max(0,8-(campaign.chapter+1));
@@ -393,11 +435,18 @@
       universeNodes.push({id:'future-galaxy-'+index,silhouette:true,x:50+Math.cos(angle)*40,y:50+Math.sin(angle)*38,size:20,name:'Galáxia não alcançada',color:'#8fa5b8',kind:UM?UM.silhouetteKind(state.seed,index):'verdant',selected:false,current:false,blocked:true,discovery:'future'});
     }
     const wormhole=E.campaignView?.(state)?.wormhole;
+    // Zoomed into a warp destination: that galaxy's frontier fills the galaxy
+    // scale — its own form and phenomenon, no systems (unknown until the warp).
+    const focusDest=mapFocusDestination?destinations().find(item=>item.id===mapFocusDestination):null;
+    const galaxyLayer=focusDest
+      ?{level:'galaxy',nodes:[{id:focusDest.id,destination:true,x:50,y:44,size:30,name:focusDest.name,color:'#c9d8b8',kind:focusDest.kind,selected:true,current:false,blocked:state.resources.warpFuel<focusDest.warpCost,discovery:'next'}],galaxy:{kind:focusDest.kind},star:null,frequency,selectedId:focusDest.id,currentId:null}
+      :{level:'galaxy',nodes:galaxyNodes,galaxy:{kind:state.galaxy.kind},star:{name:sy.name,kind:sy.kind,color:sy.starColor},selectedId:selectedSystem,currentId:currentSystem().id};
     const layers={
       system:{level:'system',nodes:systemNodes,galaxy:{kind:state.galaxy.kind},star:{name:sy.name,kind:sy.kind,color:sy.starColor},wormhole:wormhole?.visible&&wormhole.systemId===sy.id?wormhole:null,selectedId:selected,currentId:state.location.planetId},
-      galaxy:{level:'galaxy',nodes:galaxyNodes,galaxy:{kind:state.galaxy.kind},star:{name:sy.name,kind:sy.kind,color:sy.starColor},selectedId:selectedSystem,currentId:currentSystem().id},
+      galaxy:galaxyLayer,
       universe:{level:'universe',nodes:universeNodes,galaxy:{kind:state.galaxy.kind},frequency,selectedId:d?.id,currentId:'current-galaxy'}
     };
+    mapNavCache={layers};
     return {...layers[level],unified:true,camera:{zoom:mapZoom,pan:{...mapPan}},layers};
   }
   function systemArrival(sy){
@@ -415,6 +464,10 @@
       const known=UM?UM.planetDiscovery(p,state.location.planetId)!=='unscanned':true;
       content=known?`<div class="og-map-identity"><h2>${esc(p.name)}</h2><p>${esc(biomes[p.biome]||p.biomeName)} · ${local?'Local atual':costText(trip.cost)||E.travelCost(state,p.id)+' comb.'}</p></div>${riskBadge(route.allowed?a:route)}<div class="og-map-actions">${local?'<button class="og-button primary" data-tab="explore">Explorar este mundo <span aria-hidden="true">›</span></button>':'<button class="og-button primary" data-action="route-info">Revisar viagem <span aria-hidden="true">›</span></button>'}<button class="og-link og-map-secondary" data-action="environment" aria-label="Ver ambiente e equipamentos">Condições e equipamentos</button></div>`
         :`<div class="og-map-identity"><h2>Mundo não escaneado</h2><p>Silhueta sem leitura · ${costText(trip.cost)||E.travelCost(state,p.id)+' comb.'} para chegar e escanear</p></div><div class="og-map-actions"><button class="og-button primary" data-action="route-info">Revisar viagem <span aria-hidden="true">›</span></button></div>`;
+    }else if(mapLevel==='galaxy'&&mapFocusDestination){
+      const d=destinations().find(item=>item.id===mapFocusDestination),jump=d?preview('warp',{destinationId:d.id}):null;
+      $('og-heading').innerHTML=`<div class="og-eyebrow">Universo · próxima galáxia</div><h1>${esc(d?.name||'Fronteira de dobra')}</h1><p>Os sistemas só se revelam depois da dobra</p>`;
+      content=d?`<div class="og-map-identity"><span class="og-route-label">${({verdant:'Nebulosa',forge:'Buraco negro',abyss:'Fenda luminosa'})[d.kind]||'Fenda luminosa'}</span><h2>${esc(d.name)}</h2><p class="og-travel-budget">Dobra ${d.warpCost} / ${state.resources.warpFuel} células · O₂ 5 / ${num(state.resources.oxygen)}</p></div>${!jump.allowed?`<p class="og-route-blocked">${esc(jump.reason)}</p>`:'<p class="og-map-arrival-note">Mundos revelados na chegada.</p>'}<div class="og-map-actions"><button class="og-button primary" data-action="warp-menu">Revisar salto de dobra <span aria-hidden="true">›</span></button></div>`:'';
     }else if(mapLevel==='galaxy'){
       const isHere=sy.id===currentSystem().id;
       $('og-heading').innerHTML=`<div class="og-eyebrow">Galáxia atual · ${state.galaxy.planets.length} mundos</div><h1>${esc(state.galaxy.name)}</h1><p>${systems().length} sistemas · ${E.discoveryCatalog(state).current.percent}% explorado</p>`;
@@ -422,9 +475,10 @@
       content=sysKnown?`<div class="og-map-identity"><h2>${esc(sy.name)}</h2><p>${isHere?'Sistema atual':'Sistema selecionado'} · ${esc(starNames[sy.kind]||sy.kind)} · ${sy.planetIds.length} mundos</p></div><div class="og-map-actions"><button class="og-button primary" data-map-level="system">Ver mundos do sistema <span aria-hidden="true">›</span></button></div>`
         :`<div class="og-map-identity"><h2>Sistema não escaneado</h2><p>${esc(starNames[sy.kind]||sy.kind)} · os mundos só aparecem depois do escaneamento</p></div><div class="og-map-actions"><button class="og-button primary" data-map-level="system">Aproximar do sistema <span aria-hidden="true">›</span></button></div>`;
     }else{
-      const d=destination(),jump=d?preview('warp',{destinationId:d.id}):null;
+      const d=destinations().find(item=>item.id===selectedDestination)||null,jump=d?preview('warp',{destinationId:d.id}):null;
       $('og-heading').innerHTML=`<div class="og-eyebrow">Universo · fronteira de dobra</div><h1>Rotas de dobra.</h1><p>${state.resources.warpFuel} células a bordo · ${esc(state.galaxy.name)} é a galáxia atual</p>`;
-      content=d?`<div class="og-map-identity"><span class="og-route-label">${({verdant:'Nebulosa',forge:'Buraco negro',abyss:'Fenda luminosa'})[d.kind]||'Fenda luminosa'}</span><h2>${esc(d.name)}</h2><p class="og-travel-budget">Dobra ${d.warpCost} / ${state.resources.warpFuel} células · O₂ 5 / ${num(state.resources.oxygen)}</p></div>${!jump.allowed?`<p class="og-route-blocked">${esc(jump.reason)}</p>`:'<p class="og-map-arrival-note">Mundos revelados na chegada.</p>'}<div class="og-map-actions"><button class="og-button primary" data-action="warp-menu">Revisar salto de dobra <span aria-hidden="true">›</span></button></div>`:'';
+      content=!d?`<div class="og-map-identity"><h2>${esc(state.galaxy.name)}</h2><p>Galáxia atual · ${systems().length} sistemas · ${state.galaxy.planets.length} mundos</p></div><div class="og-map-actions"><button class="og-button primary" data-map-level="galaxy">Ver sistemas da galáxia <span aria-hidden="true">›</span></button></div>`
+        :d?`<div class="og-map-identity"><span class="og-route-label">${({verdant:'Nebulosa',forge:'Buraco negro',abyss:'Fenda luminosa'})[d.kind]||'Fenda luminosa'}</span><h2>${esc(d.name)}</h2><p class="og-travel-budget">Dobra ${d.warpCost} / ${state.resources.warpFuel} células · O₂ 5 / ${num(state.resources.oxygen)}</p></div>${!jump.allowed?`<p class="og-route-blocked">${esc(jump.reason)}</p>`:'<p class="og-map-arrival-note">Mundos revelados na chegada.</p>'}<div class="og-map-actions"><button class="og-button primary" data-action="warp-menu">Revisar salto de dobra <span aria-hidden="true">›</span></button></div>`:'';
     }
     // Direction on the map: the next signal of the campaign (and its system in the galaxy view), worlds hiding a unique
     // exemplar, and the station when the merchant waits there.
@@ -441,10 +495,10 @@
     $('og-map').innerHTML=nav.nodes.map(n=>{
       const known=n.discovery!=='unscanned'&&n.discovery!=='future';
       const label=known?n.name:mapLevel==='galaxy'?'Sistema não escaneado':mapLevel==='system'?'Mundo não escaneado':'Galáxia não alcançada';
-      const attr=n.silhouette?'disabled':mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:n.galaxy?'data-galaxy="current"':`data-destination="${esc(n.id)}"`;
+      const attr=n.silhouette?'disabled':n.destination?`data-destination="${esc(n.id)}"`:mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:n.galaxy?'data-galaxy="current"':`data-destination="${esc(n.id)}"`;
       return `<button class="og-nav-node ${n.selected?'is-selected':''} ${n.current?'is-current':''} ${n.blocked?'is-blocked':''} ${signalOf(n)?'is-signal':''} ${livingOf(n)?'is-living':''}" ${attr} style="left:${n.x}%;top:${n.y}%" aria-label="${esc(label)}${n.current?', localização atual':''}${signalOf(n)?', próximo sinal da missão':''}${livingOf(n)?', sinal de exemplar único':''}${n.blocked&&!n.silhouette?', exige preparo':''}" aria-pressed="${n.selected}"><span class="og-nav-hit" aria-hidden="true">${n.blocked&&!n.silhouette?'<i>!</i>':''}</span><span class="og-nav-caption">${caption(n)}</span></button>`;
     }).join('');
-    if(mapLevel==='galaxy')$('og-map').insertAdjacentHTML('beforeend',`<button class="og-station-node" data-action="station" aria-label="Traçar rota ao entreposto do sistema atual"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption">${state.fleet?.offer&&state.fleet.offer.stay===state.fleet.rolled?'Entreposto · viajante':'Entreposto local'}</span></button>`);
+    if(mapLevel==='galaxy'&&!mapFocusDestination)$('og-map').insertAdjacentHTML('beforeend',`<button class="og-station-node" data-action="station" aria-label="Traçar rota ao entreposto do sistema atual"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption">${state.fleet?.offer&&state.fleet.offer.stay===state.fleet.rolled?'Entreposto · viajante':'Entreposto local'}</span></button>`);
     // Painting and DOM markers use the same renderer layout, including the corner card exclusion.
     if(nav.wormhole)$('og-map').insertAdjacentHTML('beforeend','<button class="og-wormhole-node" data-action="campaign-gate" aria-label="Examinar o buraco de minhoca Olho de Íris"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption"><strong>Olho de Íris</strong></span></button>');
     $('og-context').innerHTML=content;
@@ -785,11 +839,15 @@
     if(control.dataset.moduleFocus){focusModule(control.dataset.moduleFocus);return;}
     if(control.dataset.pickSite){environmentSite=control.dataset.pickSite;sheetPage=0;renderSheet();return;}
     if(control.dataset.tab){if(sheet)closeSheet();tab=control.dataset.tab;environmentSite=null;render();save();return;}
-    if(control.dataset.mapLevel){if(sheet)closeSheet();tab='galaxy';environmentSite=null;render();animateMapZoom(UM?UM.zoomForLevel(control.dataset.mapLevel):2);$('og-map-levels').querySelector(`[data-map-level="${control.dataset.mapLevel}"]`)?.focus({preventScroll:true});return;}
-    if(control.dataset.mapZoom){if(sheet)closeSheet();tab='galaxy';render();animateMapZoom(mapZoom+Number(control.dataset.mapZoom));return;}
-    if(control.dataset.mapHome!==undefined){if(sheet)closeSheet();tab='galaxy';selectedSystem=currentSystem().id;selected=state.location.planetId;mapPan={x:0,y:0};render();animateMapZoom(2);return;}
-    if(control.dataset.galaxy){tab='galaxy';render();animateMapZoom(1);return;}
-    if(control.dataset.system){selectedSystem=control.dataset.system;selected=systemArrival(mapSystem()).id;render();save();animateMapZoom(2);return;}
+    if(control.dataset.mapLevel){if(sheet)closeSheet();tab='galaxy';environmentSite=null;
+      if(control.dataset.mapLevel==='system'&&mapFocusDestination){toast('Os sistemas dessa galáxia só se revelam depois da dobra.');return;}
+      render();animateMapZoom(UM?UM.zoomForLevel(control.dataset.mapLevel):2);$('og-map-levels').querySelector(`[data-map-level="${control.dataset.mapLevel}"]`)?.focus({preventScroll:true});return;}
+    if(control.dataset.mapZoom){if(sheet)closeSheet();tab='galaxy';render();animateMapZoom(Math.round(mapZoom)+Number(control.dataset.mapZoom));return;}
+    if(control.dataset.mapHome!==undefined){if(sheet)closeSheet();tab='galaxy';mapFocusDestination=null;selectedDestination=null;selectedSystem=currentSystem().id;selected=state.location.planetId;mapPan={x:0,y:0};render();animateMapZoom(2);return;}
+    // Tapping a node only selects it; zoom (pinch, double-tap, +, scale buttons)
+    // is what dives — and it dives into the selection, not into the ship.
+    if(control.dataset.galaxy){tab='galaxy';selectedDestination=null;mapFocusDestination=null;render();save();return;}
+    if(control.dataset.system){selectedSystem=control.dataset.system;selected=systemArrival(mapSystem()).id;render();save();$('og-map').querySelector(`[data-system="${selectedSystem}"]`)?.focus({preventScroll:true});return;}
     if(control.dataset.destination){selectedDestination=control.dataset.destination;render();save();$('og-map').querySelector(`[data-destination="${selectedDestination}"]`)?.focus({preventScroll:true});return;}
     if(control.dataset.select){selected=control.dataset.select;environmentSite=null;render();save();$('og-map').querySelector(`[data-select="${selected}"]`)?.focus({preventScroll:true});return;}
     if(control.dataset.inventory){inventoryTab=control.dataset.inventory;sheetNotice='';renderSheet();return;}
@@ -848,7 +906,7 @@
   window.orbitReceiveSave=receiveSave;
   const onChangeBatched=e=>batchSheet(()=>onChange(e)),onClickBatched=e=>batchSheet(()=>onClick(e)),onSubmitBatched=e=>batchSheet(()=>onSubmit(e)),onKeyBatched=e=>batchSheet(()=>onKey(e));
   function onChange(event){if(event.target.hasAttribute('data-campaign-select')){campaignPage=event.target.value;sheetPage=0;renderSheet();return;}if(event.target.hasAttribute('data-help-topic')){window.OrbitHelp.topic=Number(event.target.value);renderSheet();return;}if(event.target.dataset.atlasSelect){catalogView[event.target.dataset.atlasSelect]=Number(event.target.value);renderSheet();return;}if(event.target.hasAttribute('data-atlas-source')){catalogView.sourceId=event.target.value;renderSheet();return;}if(event.target.dataset.preference){const k=event.target.dataset.preference;window.OrbitAudio.set(k,k==='light'?event.target.checked:Number(event.target.value)/100);syncExperience();return;}if(event.target.id==='og-save-file'){const file=event.target.files?.[0];if(file){if(file.size>2000000){sheetNotice='Arquivo grande demais.';renderSheet();return;}file.text().then(receiveSave).catch(()=>{sheetNotice='Não foi possível ler o arquivo.';renderSheet();});}return;}if(event.target.id==='og-module-choice')navigate(()=>{selectedCandidateId=event.target.value;sheetPage=0;sheetNotice='';renderSheet();afterSheet(()=>$('og-module-choice')?.focus({preventScroll:true}));});}
-  function onClick(event){const control=event.target.closest('button');if(['nav-back','nav-forward'].includes(control?.dataset.action)||control?.dataset.sheetPage)handleClick(event);else navigate(()=>handleClick(event));}
+  function onClick(event){if(window.__orbitMapSuppressClick&&performance.now()<window.__orbitMapSuppressClick)return;const control=event.target.closest('button');if(['nav-back','nav-forward'].includes(control?.dataset.action)||control?.dataset.sheetPage)handleClick(event);else navigate(()=>handleClick(event));}
   function onSubmit(event){if(event.target.id==='og-name-form'){event.preventDefault();act('rename',{name:$('og-name').value.trim()});}}
   function navigateBack(){
     // By design, Back is consumed during the introduction and the guided training (use the scene controls or Skip).
@@ -879,13 +937,27 @@
   // as the scale buttons. Node buttons keep their own taps; gestures start on empty chart.
   (function mapGestures(){
     const stage=$('og-stage');if(!stage)return;
-    const pointers=new Map();let pinchStart=null,panStart=null,lastTap=0;
+    const pointers=new Map();let pinchStart=null,panStart=null,lastTap=0,gestureMoved=false;
     const active=()=>tab==='galaxy'&&!sheet;
-    const refresh=()=>{scene.update({navigation:navigationData()});scene.prepareNavigation();updateMapChrome();};
+    const exempt=e=>e.target.closest('.og-map-levels,.og-context,.og-heading,.og-tabs');
+    // Which chart node is under a gesture point, from the DOM targets the player
+    // sees. The zoom dives into that node, not into the ship's position.
+    function pointedNode(point){
+      if(!UM)return null;
+      const nodes=[...$('og-map').querySelectorAll('.og-nav-node:not(:disabled)')].map(button=>{
+        const r=button.getBoundingClientRect();
+        const kind=button.dataset.system?'system':button.dataset.destination?'destination':button.dataset.galaxy?'current-galaxy':button.dataset.select?'planet':null;
+        return {kind,id:button.dataset.system||button.dataset.destination||button.dataset.galaxy||button.dataset.select,x:r.left+r.width/2,y:r.top+r.height/2};
+      }).filter(n=>n.kind);
+      return UM.nearestNode(nodes,point,130);
+    }
     stage.addEventListener('pointerdown',e=>{
-      if(!active()||e.target.closest('button'))return;
+      if(!active()||exempt(e))return;
+      if(mapZoomAnim){cancelAnimationFrame(mapZoomAnim);mapZoomAnim=null;scene.mapGesture=false;}
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(pointers.size===2){const [a,b]=[...pointers.values()];pinchStart={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom:mapZoom};panStart=null;}
+      if(pointers.size===2){const [a,b]=[...pointers.values()];
+        pinchStart={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom:mapZoom,pointed:pointedNode({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};
+        panStart=null;gestureMoved=true;scene.mapGesture=true;}
       else panStart={x:e.clientX,y:e.clientY,pan:{...mapPan},moved:false};
     });
     stage.addEventListener('pointermove',e=>{
@@ -893,37 +965,50 @@
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(pinchStart&&pointers.size===2){
         const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
-        if(pinchStart.dist>0)setMapCamera(pinchStart.zoom+Math.log2(dist/pinchStart.dist));
-        refresh();return;
+        const target=UM?UM.pinchZoom(pinchStart.zoom,pinchStart.dist,dist):mapZoom;
+        // Crossing into a deeper scale adopts the pointed node as the focus.
+        const focus=resolveMapFocus(target,pinchStart.pointed);
+        if(applyMapFocus(focus))render();
+        setMapCamera(focus?focus.zoom:target);
+        refreshMapCamera();return;
       }
       if(panStart){
         const dx=e.clientX-panStart.x,dy=e.clientY-panStart.y;
-        if(Math.hypot(dx,dy)>6)panStart.moved=true;
-        if(panStart.moved){mapPan=UM?UM.clampPan({x:panStart.pan.x+dx,y:panStart.pan.y+dy}):mapPan;refresh();}
+        if(Math.hypot(dx,dy)>6){panStart.moved=true;gestureMoved=true;scene.mapGesture=true;}
+        if(panStart.moved){mapPan=UM?UM.clampPan({x:panStart.pan.x+dx,y:panStart.pan.y+dy}):mapPan;refreshMapCamera();}
       }
     });
     const end=e=>{
-      const wasPinch=!!pinchStart,moved=panStart?.moved;
+      const wasPinch=!!pinchStart,moved=panStart?.moved,pointed=pinchStart?.pointed;
       pointers.delete(e.pointerId);
       if(pointers.size<2)pinchStart=null;
       if(!pointers.size){
-        panStart=null;
-        if(active()&&!wasPinch&&!moved&&e.type==='pointerup'&&!e.target.closest('button')){
-          const now=performance.now();
-          if(now-lastTap<320){animateMapZoom(Math.min(2,Math.round(mapZoom)+1));lastTap=0;}
-          else lastTap=now;
-        }
-        if(active()){render();saveSoon();}
+        panStart=null;scene.mapGesture=false;
+        if(active()&&e.type==='pointerup'&&!exempt(e)){
+          if(wasPinch){window.__orbitMapSuppressClick=performance.now()+350;animateMapZoom(UM?UM.snapZoom(mapZoom):mapZoom,pointed);}
+          else if(moved){window.__orbitMapSuppressClick=performance.now()+350;render();saveSoon();}
+          else{
+            const now=performance.now();
+            if(now-lastTap<340){window.__orbitMapSuppressClick=now+350;
+              const node=pointedNode({x:e.clientX,y:e.clientY});
+              if(node?.kind==='planet'){selected=node.id;}
+              animateMapZoom(UM?UM.doubleTapZoom(mapZoom):2,node);lastTap=0;}
+            else{lastTap=now;if(gestureMoved)render();}
+          }
+        }else if(active()&&gestureMoved){render();saveSoon();}
+        gestureMoved=false;
       }
     };
     stage.addEventListener('pointerup',end);
     stage.addEventListener('pointercancel',end);
     stage.addEventListener('wheel',e=>{
-      if(!active()||e.ctrlKey||e.metaKey)return;
+      if(!active()||e.ctrlKey||e.metaKey||exempt(e))return;
       e.preventDefault();
-      setMapCamera(mapZoom-e.deltaY*.0016);refresh();
+      const target=mapZoom-e.deltaY*.0022,focus=resolveMapFocus(target,pointedNode({x:e.clientX,y:e.clientY}));
+      if(applyMapFocus(focus))render();
+      setMapCamera(focus?focus.zoom:target);refreshMapCamera();
       clearTimeout(stage._mapWheelTimer);
-      stage._mapWheelTimer=setTimeout(()=>{if(active()){render();saveSoon();}},180);
+      stage._mapWheelTimer=setTimeout(()=>{if(active())animateMapZoom(UM?UM.snapZoom(mapZoom):mapZoom);},160);
     },{passive:false});
   })();
   window.orbitApp={back:navigateBack,getState:()=>state,getView:()=>({tab,selected,sheet,sheetPage,campaignPage,history:{back:history.past.length,forward:history.future.length},systemType,selectedCandidateId,lab:{...lab},catalogView:{...catalogView},cargoResource,mapLevel,mapZoom,mapPan:{...mapPan},selectedSystem,selectedDestination,environmentSite,shipDetail:{...shipDetail}}),act,destroy(){tutorialCleanup?.();window.OrbitCampaignUI?.closeClip();resizeObserver.disconnect();scene.destroy();fieldScene?.destroy();clearTimeout(toastTimer);clearTimeout(effectTimer);clearTimeout(deltaTimer);root.removeEventListener('orbit-clip',syncExperience);flushSave();document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',flushSave);root.removeEventListener('change',onChangeBatched);root.removeEventListener('click',onClickBatched);root.removeEventListener('submit',onSubmitBatched);root.removeEventListener('keydown',onKeyBatched);audioModule?.destroy();delete window.orbitReceiveSave;}};

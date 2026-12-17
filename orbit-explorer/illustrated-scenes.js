@@ -51,12 +51,13 @@
   if(!ready('galaxies'))return false;
   const kind=String(node.kind||''),i=/forge|ellip/.test(kind)?1:/abyss|neb|irreg/.test(kind)?2:0;
   if(!galaxyTiles.has(i)){
-   const im=images.galaxies,tile=document.createElement('canvas');tile.width=384;tile.height=512;
-   const g=tile.getContext('2d');g.drawImage(im,i*im.width/3,im.height*.12,im.width/3,im.height*.76,0,0,384,512);
-   g.globalCompositeOperation='destination-in';g.translate(192,256);g.scale(192,256);
+   const im=images.galaxies,tw=Math.floor(im.naturalWidth/3),th=Math.floor(im.naturalHeight*.76);
+   const tile=document.createElement('canvas');tile.width=tw;tile.height=th;
+   const g=tile.getContext('2d');g.drawImage(im,i*tw,im.naturalHeight*.12,tw,th,0,0,tw,th);
+   g.globalCompositeOperation='destination-in';g.translate(tw/2,th/2);g.scale(tw/2,th/2);
    const fade=g.createRadialGradient(0,0,.55,0,0,1);fade.addColorStop(0,'#fff');fade.addColorStop(1,'transparent');g.fillStyle=fade;g.fillRect(-1,-1,2,2);galaxyTiles.set(i,tile);
   }
-  c.drawImage(galaxyTiles.get(i),x-r*1.25,y-r*1.6,r*2.5,r*3.2);return true;
+  const w=Math.min(r*2.5,300),h=w*1.28;c.drawImage(galaxyTiles.get(i),x-w/2,y-h/2,w,h);return true;
  }
  function phenomenon(c,node,x,y,r){
   const key=node.kind==='forge'?'warpForge':node.kind==='verdant'?'warpVerdant':'warpAbyss';

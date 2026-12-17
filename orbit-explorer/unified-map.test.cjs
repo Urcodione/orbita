@@ -66,3 +66,74 @@ test('the Coro frequency pulses only when the next warp is actually open', () =>
   assert.equal(M.frequencyActive(8, 0xff, false), false);
   assert.equal(M.frequencyActive(7, 0xff, true), false);
 });
+
+test('pinch traverses all three scales in both directions', () => {
+  // Closing fingers from the system scale pulls out to galaxy, then universe.
+  assert.equal(M.levelForZoom(M.pinchZoom(2, 200, 120)), 'galaxy');
+  assert.equal(M.snapZoom(M.pinchZoom(2, 200, 130)), 1);
+  assert.equal(M.snapZoom(M.pinchZoom(1, 200, 130)), 0);
+  assert.equal(M.pinchZoom(2, 200, 40), 0);
+  // Opening fingers dives back in, universe to galaxy to system.
+  assert.equal(M.snapZoom(M.pinchZoom(0, 130, 200)), 1);
+  assert.equal(M.snapZoom(M.pinchZoom(1, 130, 200)), 2);
+  assert.equal(M.pinchZoom(0, 40, 400), 2);
+  // A small pinch is a nudge, not a jump; degenerate distances are safe.
+  assert.ok(Math.abs(M.pinchZoom(2, 200, 190) - 2) < .15);
+  assert.equal(M.pinchZoom(2, 0, 100), 2);
+});
+
+test('double-tap dives one scale and never traps the player at system', () => {
+  assert.equal(M.doubleTapZoom(0), 1);
+  assert.equal(M.doubleTapZoom(1), 2);
+  assert.equal(M.doubleTapZoom(2), 1);
+  assert.equal(M.snapZoom(1.6), 2);
+  assert.equal(M.snapZoom(1.4), 1);
+  assert.equal(M.snapZoom(.2), 0);
+});
+
+test('scale controls are present, large and above the chart', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const shell = fs.readFileSync(path.join(__dirname, 'shell.html'), 'utf8');
+  for (const level of ['universe', 'galaxy', 'system'])
+    assert.ok(shell.includes(`data-map-level="${level}"`), level + ' button');
+  assert.ok(shell.includes('data-map-zoom="-1"') && shell.includes('data-map-zoom="1"'), 'zoom +/- step a full scale');
+  assert.ok(shell.includes('data-map-home'), 'home button');
+  assert.ok(shell.includes('og-map-breadcrumb'), 'breadcrumb');
+  const css = fs.readFileSync(path.join(__dirname, 'navigation.css'), 'utf8');
+  assert.ok(/\.og-map-levels\{[^}]*z-index:40/.test(css), 'controls above the chart');
+  assert.ok(/\.og-map-levels button\{min-height:40px/.test(css), 'touch-sized buttons');
+  assert.ok(/\.og-map-levels button\.is-active\{background:#35515f/.test(css), 'segmented control in the game language, not orange squares');
+  assert.ok(/data-view=galaxy\] #og-canvas[^{]*\{touch-action:none\}/.test(css), 'browser does not steal pinch');
+});
+
+
+test('zoom dives where the player points, not where the ship is', () => {
+  const base = { selectedSystemId: 'ship-system', currentSystemId: 'ship-system', selectedDestinationId: null, focusDestinationId: null };
+  // Pinch over another system in the galaxy layer enters that system.
+  assert.equal(M.zoomFocus({ ...base, fromZoom: 1, toZoom: 2, pointed: { kind: 'system', id: 'far-system' } }).systemId, 'far-system');
+  // A previously selected system wins over the ship's when nothing is pointed at.
+  assert.equal(M.zoomFocus({ ...base, selectedSystemId: 'far-system', fromZoom: 1, toZoom: 2 }).systemId, 'far-system');
+  // No selection and no point: the ship's system, as before.
+  assert.equal(M.zoomFocus({ ...base, selectedSystemId: null, fromZoom: 1, toZoom: 2 }).systemId, 'ship-system');
+  // Pinch over a warp destination focuses that galaxy and stops at galaxy scale:
+  // its systems are not known before the warp.
+  const dest = M.zoomFocus({ ...base, fromZoom: 0, toZoom: 2, pointed: { kind: 'destination', id: 'route-abyss' } });
+  assert.equal(dest.destinationId, 'route-abyss');
+  assert.equal(dest.zoom, 1);
+  // Selected destination is respected by the + button; pointing at home clears it.
+  assert.equal(M.zoomFocus({ ...base, selectedDestinationId: 'route-forge', fromZoom: 0, toZoom: 1 }).destinationId, 'route-forge');
+  assert.equal(M.zoomFocus({ ...base, selectedDestinationId: 'route-forge', fromZoom: 0, toZoom: 1, pointed: { kind: 'current-galaxy', id: 'current-galaxy' } }).destinationId, null);
+  // Zooming out of a foreign system keeps it focused: back to its galaxy, not home.
+  const out = M.zoomFocus({ ...base, selectedSystemId: 'far-system', fromZoom: 2, toZoom: 1 });
+  assert.equal(out.systemId, 'far-system');
+  assert.equal(out.destinationId, null);
+  // Leaving a focused destination back to the universe clears the focus.
+  assert.equal(M.zoomFocus({ ...base, focusDestinationId: 'route-abyss', fromZoom: 1, toZoom: 0 }).destinationId, null);
+});
+
+test('nearestNode finds the chart node under the fingers', () => {
+  const nodes = [{ id: 'a', x: 40, y: 40 }, { id: 'b', x: 300, y: 300 }];
+  assert.equal(M.nearestNode(nodes, { x: 280, y: 290 }).id, 'b');
+  assert.equal(M.nearestNode(nodes, { x: 170, y: 170 }, 60), null);
+  assert.equal(M.nearestNode([], { x: 0, y: 0 }), null);
+});

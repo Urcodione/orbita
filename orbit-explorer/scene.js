@@ -30,7 +30,7 @@
     const reserved=(options.reserved||[]).filter(b=>b.width>0&&b.height>0);
     const bounds={x:rect.x+3,y:rect.y+3,width:width-6,height:height-6};
     const center={x:rect.x+width*(wide?.45:.47),y:rect.y+height*(wide?.43:.43)};
-    const base=wide?Math.min(width*.106,height*.245):Math.min(width*.15,height*.16);
+    const base=wide?Math.min(width*.106,height*.245):Math.min(width*.128,height*.145);
     const starRadius=clamp(base*(wide?.56:.57),12,86),tilt=clamp(height/width*.74,.32,.70);
     const intersects=(a,b,pad=0)=>a.x<b.x+b.width+pad&&a.x+a.width>b.x-pad&&a.y<b.y+b.height+pad&&a.y+a.height>b.y-pad;
     const inside=b=>b.x>=bounds.x&&b.y>=bounds.y&&b.x+b.width<=bounds.x+bounds.width&&b.y+b.height<=bounds.y+bounds.height;
@@ -76,13 +76,18 @@
       const rest=enriched.filter(n=>n!==hero);
       const foreground=rest.find(n=>n.planet?.biome==='gas'||n.kind==='gas')||rest[rest.length-1];
       const rear=rest.filter(n=>n!==foreground);
-      if(hero)nodes.push(place(hero,wide?.22:.23,wide?.73:.72,base*(wide?1:.98),hero.planet?.biome==='gas'?1.36:1));
-      if(foreground)nodes.push(place(foreground,wide?.60:.76,wide?.76:.71,base*(foreground.planet?.biome==='gas'||foreground.kind==='gas'?1.02:.85),foreground.planet?.biome==='gas'||foreground.kind==='gas'?1.40:1));
-      const positions=rear.length<=1?[[.51,.16,.60]]:rear.length===2?[[.18,.26,.55],[.81,.23,.67]]:rear.length===3?[[.19,.24,.53],[.52,.13,.60],[.83,.27,.68]]:[[.12,.25,.47],[.34,.12,.52],[.60,.14,.55],[.85,.29,.59],[.85,.53,.44],[.10,.48,.43]];
+      if(hero)nodes.push(place(hero,wide?.22:.24,wide?.73:.78,base*(wide?1:.92),hero.planet?.biome==='gas'?1.36:1));
+      if(foreground)nodes.push(place(foreground,wide?.60:.78,wide?.76:.74,base*(foreground.planet?.biome==='gas'||foreground.kind==='gas'?1.02:.82),foreground.planet?.biome==='gas'||foreground.kind==='gas'?1.40:1));
+      const positions=rear.length<=1?[[.52,.14,.58]]:rear.length===2?[[.16,.22,.55],[.84,.20,.65]]:rear.length===3?[[.16,.20,.53],[.52,.10,.58],[.85,.24,.66]]:[[.11,.20,.47],[.36,.09,.52],[.64,.10,.55],[.88,.26,.59],[.88,.52,.44],[.10,.46,.43]];
       rear.forEach((n,i)=>{const p=positions[i%positions.length];nodes.push(place(n,p[0],p[1],base*p[2],n.planet?.biome==='gas'?1.40:1));});
     }else if(level==='galaxy'){
-      const positions=wide?[[.22,.65,1.12],[.73,.25,.76],[.24,.22,.70],[.58,.75,.93]]:[[.24,.22,.86],[.76,.32,.82],[.24,.72,1.0],[.74,.76,.91]];
-      enriched.forEach((n,i)=>{const p=positions[i%4];nodes.push(place(n,p[0],p[1],base*(wide?.65:.72)*p[2]));});
+      if(enriched.length===1&&enriched[0].destination){
+        // Focused warp destination: its frontier fills the galaxy scale, centred.
+        nodes.push(place(enriched[0],.5,.46,base*1.5,1.35));
+      }else{
+        const positions=wide?[[.22,.65,1.12],[.73,.25,.76],[.24,.22,.70],[.58,.75,.93]]:[[.24,.22,.86],[.76,.32,.82],[.24,.72,1.0],[.74,.76,.91]];
+        enriched.forEach((n,i)=>{const p=positions[i%4];nodes.push(place(n,p[0],p[1],base*(wide?.65:.72)*p[2]));});
+      }
     }else{
       const positions=wide?[[.20,.30,1.0],[.52,.20,.82],[.80,.34,.9],[.34,.72,1.05],[.68,.78,.8],[.88,.68,.62],[.10,.62,.6],[.44,.46,.55],[.62,.52,.5],[.16,.86,.5],[.90,.12,.48],[.38,.08,.46]]:[[.28,.16,.9],[.72,.30,.8],[.30,.52,.95],[.74,.66,.78],[.24,.84,.72],[.86,.86,.55],[.10,.36,.52],[.52,.44,.5],[.88,.08,.45],[.08,.70,.45],[.56,.92,.42],[.46,.06,.4]];
       enriched.forEach((n,i)=>{const p=positions[i%positions.length];nodes.push(place(n,p[0],p[1],base*(wide?1.02:.94)*p[2]*(n.silhouette?.72:1),1.50));});
@@ -104,7 +109,7 @@
     for(const n of all){
       const spec=n.label||options.labels?.[n.id];
       if(!spec||!spec.text)continue;
-      const labelWidth=Math.min(wide?190:100,Math.max(40,spec.width||80)),labelHeight=Math.min(wide?96:70,Math.max(14,spec.height||30));
+      const labelWidth=Math.min(wide?190:84,Math.max(40,spec.width||80)),labelHeight=Math.min(wide?96:56,Math.max(14,spec.height||30));
       let chosen=null;
       const attempts=[[0,1],[0,-1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
       for(const shrink of [1]){
@@ -559,7 +564,7 @@
       if (this.dead || this.paused || document.hidden) return;
       // Idle scenes (slow drift, twinkling) run at ~30 fps; drags and short effects get every display frame.
       // On 90/120 Hz phones an uncapped loop redrew the whole canvas up to 120 times a second.
-      const busy = !this.light && (this.dragging || Object.values(this.effects).some(start => now - start < 2400));
+      const busy = !this.light && (this.dragging || this.mapGesture || Object.values(this.effects).some(start => now - start < 2400));
       if (this.ctx&&(busy||!this.lastLightFrame||now-this.lastLightFrame>=29)){this.draw(now);this.lastLightFrame=now;}
       if(!this.reduced)this.raf = requestAnimationFrame(this.tick);
     }
@@ -842,9 +847,11 @@
           c.ellipse(center.x,center.y,node.orbit,node.orbit*tilt,0,0,TAU); c.stroke();
         });
       } else {
-        if (level === 'galaxy') {
-          c.save(); c.globalAlpha=.72;
-          (window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.38,rect.height*.54))||window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.38,rect.height*.54))); c.restore();
+        if (level === 'galaxy' && !nodes.some(n => n.destination)) {
+          // Backdrop galaxy: modest size and dimmed, never stretched past the atlas
+          // tile's own resolution (a huge soft painting read as blur on the phone).
+          c.save(); c.globalAlpha=.40;
+          (window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.27,rect.height*.38,104))||window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.27,rect.height*.38,104))); c.restore();
         }
         c.save(); c.translate(center.x,center.y); c.rotate(-.28); c.scale(1,.58);
         const mist=c.createRadialGradient(0,0,8,0,0,rect.width*.58);
@@ -887,6 +894,22 @@
             c.save();const moon=c.createRadialGradient(mx-mr*.4,my-mr*.4,0,mx,my,mr);
             moon.addColorStop(0,'#d2c6a6');moon.addColorStop(.5,'#8a8871');moon.addColorStop(1,'#28382a');c.fillStyle=moon;c.beginPath();c.arc(mx,my,mr,0,TAU);c.fill();
             c.fillStyle='rgba(48,55,36,.40)';c.beginPath();c.arc(mx+mr*.2,my-mr*.1,mr*.24,0,TAU);c.fill();c.restore();
+          }
+        }else if(level==='galaxy'&&node.destination){
+          // The focused destination galaxy in its own form; systems stay unknown.
+          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92)||window.OrbitArt?.phenomenon(c,node,x,y,r))){
+            const key=`${node.id}:${node.kind}:${node.color}`;
+            if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
+            c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
+          }
+          if(nav.frequency){
+            c.save();
+            for(let i=0;i<3;i++){
+              const phase=this.reduced?.5:((t*.22+i/3)%1);
+              c.globalAlpha=(1-phase)*.4;c.strokeStyle='#c9a7e8';c.lineWidth=1.1;
+              c.beginPath();c.ellipse(x,y,r*(1.1+phase*1.5),r*(.72+phase),-.28,0,TAU);c.stroke();
+            }
+            c.restore();
           }
         }else if(level==='galaxy'){
           // An unscanned system is only its star: no planet dots, dimmer light.
