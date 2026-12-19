@@ -42,15 +42,22 @@
  const galaxyTiles=new Map();
  function galaxy(c,node,x,y,r){
   if(ready('galaxyDiorama')){c.drawImage(images.galaxyDiorama,x-r*1.5,y-r,r*3,r*2);return true;}
+  return galaxyForm(c,node,x,y,r);
+ }
+ // Each galaxy keeps its own form from the atlas, by kind: verdant spiral, forge
+ // elliptical, abyss irregular. The unified chart uses this (not the single diorama
+ // painting) so no two kinds of galaxy ever look alike, silhouettes included.
+ function galaxyForm(c,node,x,y,r){
   if(!ready('galaxies'))return false;
   const kind=String(node.kind||''),i=/forge|ellip/.test(kind)?1:/abyss|neb|irreg/.test(kind)?2:0;
   if(!galaxyTiles.has(i)){
-   const im=images.galaxies,tile=document.createElement('canvas');tile.width=384;tile.height=512;
-   const g=tile.getContext('2d');g.drawImage(im,i*im.width/3,im.height*.12,im.width/3,im.height*.76,0,0,384,512);
-   g.globalCompositeOperation='destination-in';g.translate(192,256);g.scale(192,256);
+   const im=images.galaxies,tw=Math.floor(im.naturalWidth/3),th=Math.floor(im.naturalHeight*.76);
+   const tile=document.createElement('canvas');tile.width=tw;tile.height=th;
+   const g=tile.getContext('2d');g.drawImage(im,i*tw,im.naturalHeight*.12,tw,th,0,0,tw,th);
+   g.globalCompositeOperation='destination-in';g.translate(tw/2,th/2);g.scale(tw/2,th/2);
    const fade=g.createRadialGradient(0,0,.55,0,0,1);fade.addColorStop(0,'#fff');fade.addColorStop(1,'transparent');g.fillStyle=fade;g.fillRect(-1,-1,2,2);galaxyTiles.set(i,tile);
   }
-  c.drawImage(galaxyTiles.get(i),x-r*1.25,y-r*1.6,r*2.5,r*3.2);return true;
+  const w=Math.min(r*2.5,300),h=w*1.28;c.drawImage(galaxyTiles.get(i),x-w/2,y-h/2,w,h);return true;
  }
  function phenomenon(c,node,x,y,r){
   const key=node.kind==='forge'?'warpForge':node.kind==='verdant'?'warpVerdant':'warpAbyss';
@@ -76,7 +83,7 @@
  const hullKeys=id=>id&&id!=='andorinha'&&('hull-'+id)in sources&&('open-'+id)in sources?{ship:'hull-'+id,interior:'open-'+id}:{ship:'ship',interior:'interior'};
  const ANDORINHA_NOZZLES=[[21,84,0],[50,95.5,1],[79,84,0]];
  const nozzlesOf=id=>window.OrbitEngine?.fleetCatalog?.SHIPS.find(s=>s.id===id)?.nozzles||ANDORINHA_NOZZLES;
- window.OrbitArt={images,ready,loading,module,icon,world,galaxy,phenomenon,star,station,wormhole,types,hullKeys};
+ window.OrbitArt={images,ready,loading,module,icon,world,galaxy,galaxyForm,phenomenon,star,station,wormhole,types,hullKeys};
  if('modules' in sources)game.style.setProperty('--og-module-art',`url("${sources.modules}")`);
  const premiumCache=new Map(),tintCache=new Map();
  // Paint colours were a canvas filter re-applied to the full hull on every frame; bake each tint once.
