@@ -585,3 +585,30 @@ html:has(#orbit-game),body:has(#orbit-game){background:#07120f}
 #orbit-game #og-guide-ring{position:absolute;z-index:80;border:3px solid #ffe4a2;border-radius:10px;box-shadow:0 0 0 2px #33210e,0 0 0 5px #efb94b,0 0 22px #efb94b99;pointer-events:none;background:#ffc75c18;animation:og-guide-beacon 1.2s ease-in-out infinite}
 @keyframes og-guide-beacon{50%{box-shadow:0 0 0 2px #33210e,0 0 0 7px #efb94b99,0 0 28px #efb94baa}}
 @media(prefers-reduced-motion:reduce){#orbit-game #og-guide-ring{animation:none}}
+
+/* The unified chart has seven controls. Keep every row inside its measured box. */
+#orbit-game[data-view=galaxy] #og-map-levels{
+  grid-template-columns:1.14fr 1fr 1fr repeat(3,38px) auto;
+  height:auto;gap:2px;
+}
+#orbit-game[data-view=galaxy] #og-map-levels button{min-width:0;padding:0 2px}
+#orbit-game[data-view=galaxy] #og-map-breadcrumb{top:74px;right:25px;left:auto}
+@media(max-width:899px){
+  #orbit-game[data-view=galaxy] #og-map-breadcrumb{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #orbit-game[data-view=galaxy] #og-map-levels{grid-template-columns:1.16fr 1fr 1fr repeat(3,36px) 54px}
+  #orbit-game[data-view=galaxy] #og-map-levels [data-map-zoom],
+  #orbit-game[data-view=galaxy] #og-map-levels [data-map-home]{font-size:17px}
+}
+@media(max-width:365px){
+  #orbit-game[data-view=galaxy] #og-map-levels{left:4px;right:4px;grid-template-columns:1.16fr 1fr 1fr repeat(3,32px) 47px;gap:1px}
+  #orbit-game[data-view=galaxy] #og-map-levels button{font-size:10px;min-height:36px;padding:0}
+}
+@media(min-width:568px) and (max-width:899px) and (max-height:500px) and (orientation:landscape){
+  #orbit-game[data-view=galaxy] #og-map-levels{grid-template-columns:repeat(12,1fr)}
+  #orbit-game[data-view=galaxy] #og-map-levels button{grid-column:span 3;min-height:32px}
+  #orbit-game[data-view=galaxy] #og-map-levels [data-map-level]{grid-column:span 4}
+  #orbit-game[data-view=galaxy] #og-context{top:82px;max-height:calc(100% - 90px)}
+}
+@media(min-width:900px){
+  #orbit-game[data-view=galaxy] #og-map-levels{width:450px}
+}

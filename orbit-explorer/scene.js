@@ -721,8 +721,28 @@
       c.restore();
     }
     prepareNavigation(navArg, levelArg, syncDom = true) {
-      const nav = navArg || this.state.navigation || {}, level = levelArg || nav.level || 'system';
+      const current = this.state.navigation;
+      const nav = navArg || current?.layers?.[current.level] || current || {}, level = levelArg || nav.level || 'system';
       const map = this.canvas.parentElement.querySelector('.og-map');
+      const slot = level + (syncDom ? ':active' : ':background');
+      this.chartFrames ??= new Map();
+      let frame = this.chartFrames.get(slot);
+      if (!frame || frame.nav !== nav || frame.map !== map || frame.first !== map?.firstElementChild ||
+          frame.settings !== this.state.navigationLayout || frame.width !== this.width || frame.height !== this.height) {
+        frame = this.measureChart(map, nav, level, syncDom);
+        this.chartFrames.set(slot, frame);
+      }
+      const {layout,controls,station,hole} = frame, rect = layout.rect;
+      this.mapRect = rect;
+      if (syncDom) this.mapLayout = layout;
+      const camera = current?.camera;
+      if (syncDom && (!frame.synced || frame.zoom !== camera?.zoom || frame.x !== camera?.pan?.x || frame.y !== camera?.pan?.y)) {
+        this.syncChart(layout, controls, station, hole, rect, level);
+        Object.assign(frame,{synced:true,zoom:camera?.zoom,x:camera?.pan?.x,y:camera?.pan?.y});
+      }
+      return layout;
+    }
+    measureChart(map, nav, level, syncDom) {
       const rect = map && map.offsetWidth ? { x: map.offsetLeft, y: map.offsetTop, width: map.offsetWidth, height: Math.max(100, map.offsetHeight) } : { x: 22, y: 145, width: this.width - 44, height: Math.max(120, this.height - 350) };
       this.mapRect = rect;
       const wide = this.state.navigationLayout?.wide ?? rect.width > 620;
@@ -760,7 +780,9 @@
         if (this.mapLayouts.size >= 12) this.mapLayouts.delete(this.mapLayouts.keys().next().value);
         this.mapLayouts.set(signature, layout);
       }
-      if (syncDom) {
+      return {layout,controls,station,hole,map,first:map?.firstElementChild,nav,settings:this.state.navigationLayout,width:this.width,height:this.height};
+    }
+    syncChart(layout, controls, station, hole, rect, level) {
         const camera = this.state.navigation?.camera || { zoom: { universe: 0, galaxy: 1, system: 2 }[level], pan: { x: 0, y: 0 } };
         const M = window.OrbitUnifiedMap, scale = M ? M.layerScale(camera.zoom, level) : 1;
         const cx = rect.x + rect.width / 2 + (camera.pan?.x || 0), cy = rect.y + rect.height / 2 + (camera.pan?.y || 0);
@@ -779,9 +801,6 @@
         };
         for (const n of layout.nodes) sync(controls.find(b => (b.dataset.select || b.dataset.system || b.dataset.destination || b.dataset.galaxy) === n.id), n);
         sync(station, layout.station); sync(hole, layout.wormhole);
-        this.mapLayout = layout;
-      }
-      return layout;
     }
     drawTradingPost(x, y, size) {
       const c = this.ctx, art = window.OrbitArt;
@@ -814,6 +833,16 @@
       const M = window.OrbitUnifiedMap;
       if (nav.unified && M) {
         const weights = M.layerWeights(nav.camera?.zoom ?? 2);
+        const side = Math.max(this.width,this.height);
+        const kind = nav.layers?.system?.star?.kind;
+        const nebula = ['blue-giant','pulsar'].includes(kind) ? 'mapIon' :
+          ['red-dwarf','binary'].includes(kind) ? 'mapEmber' : 'mapDust';
+        for (const [key,alpha] of [['mapFrontier',weights.universe*.94+weights.galaxy*.42],[nebula,weights.system*.95]]) {
+          if (alpha < .01 || !window.OrbitArt?.ready?.(key)) continue;
+          c.save(); c.globalAlpha=alpha;
+          c.drawImage(window.OrbitArt.images[key],(this.width-side)/2,(this.height-side)/2,side,side);
+          c.restore();
+        }
         const order = M.LEVELS.filter(level => weights[level] > .01).sort((a, b) => weights[a] - weights[b]);
         for (const level of order) {
           const layerNav = nav.layers?.[level];
@@ -848,10 +877,10 @@
         });
       } else {
         if (level === 'galaxy' && !nodes.some(n => n.destination)) {
-          // Backdrop galaxy: modest size and dimmed, never stretched past the atlas
-          // tile's own resolution (a huge soft painting read as blur on the phone).
-          c.save(); c.globalAlpha=.40;
-          (window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.27,rect.height*.38,104))||window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,Math.min(rect.width*.27,rect.height*.38,104))); c.restore();
+          const radius=Math.min(rect.width*.49,rect.height*.62);
+          c.save(); c.globalAlpha*=.76;
+          window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,radius) || window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,radius);
+          c.restore();
         }
         c.save(); c.translate(center.x,center.y); c.rotate(-.28); c.scale(1,.58);
         const mist=c.createRadialGradient(0,0,8,0,0,rect.width*.58);
@@ -904,9 +933,10 @@
           }
           if(nav.frequency){
             c.save();
+            const opacity=c.globalAlpha;
             for(let i=0;i<3;i++){
               const phase=this.reduced?.5:((t*.22+i/3)%1);
-              c.globalAlpha=(1-phase)*.4;c.strokeStyle='#c9a7e8';c.lineWidth=1.1;
+              c.globalAlpha=opacity*(1-phase)*.4;c.strokeStyle='#c9a7e8';c.lineWidth=1.1;
               c.beginPath();c.ellipse(x,y,r*(1.1+phase*1.5),r*(.72+phase),-.28,0,TAU);c.stroke();
             }
             c.restore();
@@ -929,7 +959,7 @@
         }else if(node.silhouette){
           // A future galaxy: its real form, darkened to a nameless silhouette.
           c.save();c.globalAlpha*=.82;
-          if('filter' in c)c.filter='brightness(.24) saturate(.3)';
+          if('filter' in c && !window.OrbitArt?.ready?.(window.OrbitArt?.chartKey?.(node)))c.filter='brightness(.24) saturate(.3)';
           const painted=window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92);
           c.filter='none';
           if(!painted){

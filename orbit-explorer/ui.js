@@ -58,9 +58,9 @@
     if(mapRefreshQueued)return;mapRefreshQueued=true;
     requestAnimationFrame(()=>{mapRefreshQueued=false;
       if(tab!=='galaxy')return;
-      scene.update({navigation:navigationData()});
-      if(mapRefreshLevel!==mapLevel){mapRefreshLevel=mapLevel;scene.prepareNavigation();}
-      updateMapChrome();
+      scene.state.navigation=navigationData();
+      if(scene.reduced)scene.draw(performance.now());
+      if(mapRefreshLevel!==mapLevel){mapRefreshLevel=mapLevel;scene.prepareNavigation();updateMapChrome();}
     });
   }
   function animateMapZoom(target,pointed){
@@ -495,7 +495,7 @@
     $('og-map').innerHTML=nav.nodes.map(n=>{
       const known=n.discovery!=='unscanned'&&n.discovery!=='future';
       const label=known?n.name:mapLevel==='galaxy'?'Sistema não escaneado':mapLevel==='system'?'Mundo não escaneado':'Galáxia não alcançada';
-      const attr=n.silhouette?'disabled':n.destination?`data-destination="${esc(n.id)}"`:mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:n.galaxy?'data-galaxy="current"':`data-destination="${esc(n.id)}"`;
+      const attr=n.silhouette?`disabled data-galaxy="${esc(n.id)}"`:n.destination?`data-destination="${esc(n.id)}"`:mapLevel==='system'?`data-select="${esc(n.id)}"`:mapLevel==='galaxy'?`data-system="${esc(n.id)}"`:n.galaxy?`data-galaxy="${esc(n.id)}"`:`data-destination="${esc(n.id)}"`;
       return `<button class="og-nav-node ${n.selected?'is-selected':''} ${n.current?'is-current':''} ${n.blocked?'is-blocked':''} ${signalOf(n)?'is-signal':''} ${livingOf(n)?'is-living':''}" ${attr} style="left:${n.x}%;top:${n.y}%" aria-label="${esc(label)}${n.current?', localização atual':''}${signalOf(n)?', próximo sinal da missão':''}${livingOf(n)?', sinal de exemplar único':''}${n.blocked&&!n.silhouette?', exige preparo':''}" aria-pressed="${n.selected}"><span class="og-nav-hit" aria-hidden="true">${n.blocked&&!n.silhouette?'<i>!</i>':''}</span><span class="og-nav-caption">${caption(n)}</span></button>`;
     }).join('');
     if(mapLevel==='galaxy'&&!mapFocusDestination)$('og-map').insertAdjacentHTML('beforeend',`<button class="og-station-node" data-action="station" aria-label="Traçar rota ao entreposto do sistema atual"><span class="og-nav-hit" aria-hidden="true"></span><span class="og-nav-caption">${state.fleet?.offer&&state.fleet.offer.stay===state.fleet.rolled?'Entreposto · viajante':'Entreposto local'}</span></button>`);
