@@ -23,6 +23,8 @@ art_files.update({'worldsDiorama': 'diorama-worlds', 'cruiseDiorama': 'diorama-c
 art_files.update({'room%d' % i: 'diorama-room-%d' % source
                   for i, source in enumerate((5, 0, 2, 1, 4, 3))})
 art_files.update({'starsDiorama': 'diorama-stars'})
+for chart in ('spiral', 'forge', 'abyss', 'dust', 'frontier', 'ion', 'ember'):
+    art_files['map' + chart.capitalize()] = chart + '-hf'
 art_files.update({'roverDirections': 'rover-directions'})
 art_files.update({'prismaForest': 'prisma-forest', 'prismaIce': 'prisma-ice', 'prismaVolcanic': 'prisma-volcanic', 'prismaGas': 'prisma-gas', 'prismaExplorer': 'prisma-explorer', 'worlds2d': 'worlds-2d-atlas'})
 art_files.update({'stationDiorama': 'cartography-station-v2', 'irisDiorama': 'cartography-iris-v2',

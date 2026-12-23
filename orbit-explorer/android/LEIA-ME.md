@@ -1,3 +1,7 @@
+# Android 1.3.0 — mapa integrado
+
+APK `dist/orbita-1.3.0.apk`, código 28, Android 8 ou posterior, orientação vertical. A carta permite navegar entre universo, galáxia e sistema com pinça ou botões de zoom. As três famílias de galáxias e os fundos de sistema são incluídos no jogo offline.
+
 # Android 1.2.1 — entrada na exploração
 
 APK `dist/orbita-1.2.1.apk`, código 27. Retira os atalhos de Xenobiologia e Coro do Limiar do cabeçalho, preservando o acesso pelo menu. Antecipa a decodificação do cenário atual e usa contornos pré-calculados em `assets/field-crops.json`, evitando leitura de pixels durante o desenho. Se necessário, apresenta preparação antes de liberar o terreno. Umbilical continua sem limite de comprimento.
