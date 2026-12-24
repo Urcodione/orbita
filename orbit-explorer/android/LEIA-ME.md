@@ -1,3 +1,13 @@
+# Android 2.0.0 — Fronteiras desconhecidas
+
+APK `dist/orbita-2.0.0.apk`, código 30, Android 8 ou superior. O mapa abre galáxias e sistemas por toque. A missão indica a próxima ação e o botão Voltar respeita a tela de origem. O jogo continua offline e em retrato.
+
+Para testar uma atualização, exporte o progresso no menu, instale o APK sobre a versão anterior e confira a partida e o mapa. Uma compilação de um fork com outra assinatura não substitui a edição oficial.
+
+# Android 1.3.1 — navegação por toque
+
+APK `dist/orbita-1.3.1.apk`, código 29, em retrato. Toque em uma galáxia para abrir a carta e em uma estrela para ver os mundos. Voltar sobe um nível. Uma rota de dobra mostra a mesma arte da miniatura e só revela os sistemas após o salto. A preferência por movimento reduzido desativa a expansão.
+
 # Android 1.3.0 — mapa integrado
 
 APK `dist/orbita-1.3.0.apk`, código 28, Android 8 ou posterior, orientação vertical. A carta permite navegar entre universo, galáxia e sistema com pinça ou botões de zoom. As três famílias de galáxias e os fundos de sistema são incluídos no jogo offline.

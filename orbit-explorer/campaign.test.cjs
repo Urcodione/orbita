@@ -40,7 +40,8 @@ for(let chapter=0;chapter<8;chapter++){
 assert.equal(extractions,70);assert.equal(E.campaignView(s).resistance,100);
 if(s.location.mode==='docked')act(s,'launch');act(s,'campaignReturnHome');assert.equal(s.galaxy.id,'galaxy-0');assert.equal(s.galaxyIndex,7);assert(E.campaignView(s).canCross);assert(E.restore(E.snapshot(s)),'home snapshot restores initial coordinates and frontier ledger');
 const fullSize=Buffer.byteLength(JSON.stringify(E.snapshot(s)));assert(fullSize<16384,'Full campaign should fit inline persistence budget: '+fullSize);
-fs.writeFileSync(__dirname+'/qa/campaign-complete-fixture.json',JSON.stringify(E.snapshot(s)));
+// Parallel test suites read this save. Regenerate only when intentionally updating the fixture.
+if(process.env.ORBITA_UPDATE_FIXTURES==='1')fs.writeFileSync(__dirname+'/qa/campaign-complete-fixture.json',JSON.stringify(E.snapshot(s)));
 // Removing even one correct mission module prevents the crossing.
 const spare=s.inventory.find(m=>m.type==='scanner');assert(spare);act(s,'equip',{moduleId:spare.id});assert.equal(E.campaignView(s).resistance,87.5);H.rejectUnchanged(s,'campaignCross');act(s,'equip',{moduleId:'chorus-scanner'});
 act(s,'campaignCross');H.rejectUnchanged(s,'campaignCross');assert(E.campaignView(s).finished);provision();if(!E.currentPlanet(s).scanned)act(s,'scan');act(s,'dock');H.rejectUnchanged(s,'warp');act(s,'launch');act(s,'warp');assert.equal(s.galaxyIndex,8);assert(!s.campaign.atHome);assert(E.restore(E.snapshot(s)),'post-finale free exploration persists');

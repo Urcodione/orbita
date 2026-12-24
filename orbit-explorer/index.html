@@ -2516,32 +2516,33 @@ html:has(#orbit-game),body:has(#orbit-game){background:#07120f}
 @keyframes og-guide-beacon{50%{box-shadow:0 0 0 2px #33210e,0 0 0 7px #efb94b99,0 0 28px #efb94baa}}
 @media(prefers-reduced-motion:reduce){#orbit-game #og-guide-ring{animation:none}}
 
-/* The unified chart has seven controls. Keep every row inside its measured box. */
+/* The unified chart has five controls. Keep every row inside its measured box. */
 #orbit-game[data-view=galaxy] #og-map-levels{
-  grid-template-columns:1.14fr 1fr 1fr repeat(3,38px) auto;
+  grid-template-columns:1.14fr 1fr 1fr 44px auto;
   height:auto;gap:2px;
 }
 #orbit-game[data-view=galaxy] #og-map-levels button{min-width:0;padding:0 2px}
 #orbit-game[data-view=galaxy] #og-map-breadcrumb{top:74px;right:25px;left:auto}
 @media(max-width:899px){
   #orbit-game[data-view=galaxy] #og-map-breadcrumb{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  #orbit-game[data-view=galaxy] #og-map-levels{grid-template-columns:1.16fr 1fr 1fr repeat(3,36px) 54px}
-  #orbit-game[data-view=galaxy] #og-map-levels [data-map-zoom],
+  #orbit-game[data-view=galaxy] #og-map-levels{grid-template-columns:1.16fr 1fr 1fr 42px 60px}
   #orbit-game[data-view=galaxy] #og-map-levels [data-map-home]{font-size:17px}
 }
 @media(max-width:365px){
-  #orbit-game[data-view=galaxy] #og-map-levels{left:4px;right:4px;grid-template-columns:1.16fr 1fr 1fr repeat(3,32px) 47px;gap:1px}
+  #orbit-game[data-view=galaxy] #og-map-levels{left:4px;right:4px;grid-template-columns:1.16fr 1fr 1fr 38px 54px;gap:1px}
   #orbit-game[data-view=galaxy] #og-map-levels button{font-size:10px;min-height:36px;padding:0}
 }
 @media(min-width:568px) and (max-width:899px) and (max-height:500px) and (orientation:landscape){
   #orbit-game[data-view=galaxy] #og-map-levels{grid-template-columns:repeat(12,1fr)}
-  #orbit-game[data-view=galaxy] #og-map-levels button{grid-column:span 3;min-height:32px}
+  #orbit-game[data-view=galaxy] #og-map-levels button{grid-column:span 6;min-height:32px}
   #orbit-game[data-view=galaxy] #og-map-levels [data-map-level]{grid-column:span 4}
   #orbit-game[data-view=galaxy] #og-context{top:82px;max-height:calc(100% - 90px)}
 }
 @media(min-width:900px){
   #orbit-game[data-view=galaxy] #og-map-levels{width:450px}
 }
+
+#orbit-game[data-view=galaxy] #og-map-levels button:disabled{opacity:.42}
 
 </style>
 <div class="og-emulator">
@@ -2562,7 +2563,7 @@ html:has(#orbit-game),body:has(#orbit-game){background:#07120f}
       <div id="og-module-hotspots" class="og-module-hotspots" aria-label="Compartimentos da nave" hidden></div>
       <div class="og-map" id="og-map" hidden></div>
       <nav id="og-map-levels" class="og-map-levels" aria-label="Escala da carta celeste" hidden>
-        <button data-map-level="universe">Universo</button><button data-map-level="galaxy">Galáxia</button><button data-map-level="system">Sistema</button><button data-map-zoom="-1" aria-label="Afastar o mapa">−</button><button data-map-zoom="1" aria-label="Aproximar o mapa">+</button><button data-map-home aria-label="Voltar à nave">⌂</button><button data-action="catalog">Catálogo</button>
+        <button data-map-level="universe">Universo</button><button data-map-level="galaxy">Galáxia</button><button data-map-level="system">Sistema</button><button data-map-home aria-label="Voltar à nave">⌂</button><button data-action="catalog">Catálogo</button>
       </nav>
       <div id="og-map-breadcrumb" class="og-map-breadcrumb" aria-live="polite"></div>
       <section class="og-field" id="og-field" aria-label="Expedição em andamento" hidden>
@@ -4428,16 +4429,16 @@ const clone=v=>JSON.parse(JSON.stringify(v)),all=255,bit=i=>1<<i;
 E.rarities.cosmic={key:'cosmic',name:'Cósmico · missão',color:'#c080ff',multiplier:2.3};
 const chapters=[
  {id:'echo',title:'O eco que chegou antes',biome:'desert',item:{id:'iris-lens',name:'Lente de Íris',type:'Relíquia',description:'O primeiro fragmento da Aurora. A lente lê ecos que ainda não aconteceram.'},story:'A biosfera de casa está perdendo o ritmo: flores fecham sob o sol e aves seguem estrelas apagadas. Na Andorinha, você recebe um pedido da arca Aurora, desaparecida há décadas. A mensagem chegou antes de ser enviada.',objective:'Compare o sinal em dois mundos e encontre o farol enterrado nas dunas.',targetHint:'Um farol soterrado num mundo de dunas.',type:'scanner',name:'Olho do Antes',dimension:'Leitura de fase',effects:{scanRadius:1,scanBonus:.4},capabilities:{},components:{prism:1,circuit:1},cost:{data:16,credits:25}},
- {id:'root',title:'A última flor acordada',biome:'forest',item:{id:'vesper-seed',name:'Semente da Véspera',type:'Flora única',description:'A única Flor da Véspera conhecida. Uma semente é cedida; a planta continua viva no seu santuário.'},story:'A Lente revela uma rede viva entre mundos. A Aurora não procurava um combustível: levava um jardim capaz de manter a rede em equilíbrio. A Flor da Véspera ainda responde ao seu chamado.',objective:'Compare ecossistemas e proteja a única flor que guarda o ritmo original.',targetHint:'Uma floresta de clima ameno responde em violeta.',type:'life',name:'Jardim da Véspera',dimension:'Estabilidade biológica',effects:{maxOxygen:25,oxygenEfficiency:.4,expeditionReserve:2},capabilities:{toxicity:100,pressure:100},components:{seal:3,circuit:2},cost:{ore:12,data:35,credits:55}},
- {id:'wing',title:'O animal que sonha caminhos',biome:'ocean',item:{id:'naia-imprint',name:'Vínculo de Náia',type:'Fauna única',description:'Náia é o último indivíduo de sua espécie. Sua impressão simbiótica guia o coletor; ela permanece livre no recife-santuário.'},story:'Náia não é uma peça. É uma criatura que reconhece a assinatura do seu traje, como se já tivesse visto a chegada. Ao reconstruir os ecos do oceano, você conquista sua confiança e recebe um vínculo simbiótico, sem retirá-la do recife.',objective:'Recupere os arquivos oceânicos e estabeleça um vínculo não invasivo com Náia.',targetHint:'Um recife num mundo oceânico. Prepare submersão.',type:'arm',name:'Mãos de Náia',dimension:'Ancoragem de matéria',effects:{collectionBonus:.65,collectionEfficiency:1},capabilities:{gas:true,pressure:100,heat:450,cold:200},components:{alloy:3,circuit:2,seal:2},cost:{crystals:3,data:40,credits:65}},
- {id:'tide',title:'A maré imóvel',biome:'ice',item:{id:'stillwater',name:'Gota de Maré Imóvel',type:'Líquido único',description:'Uma gota que conserva o espaço ao seu redor. Não pode ser reproduzida nem negociada.'},story:'Os tanques da Aurora guardavam oceanos em miniatura. Uma gota sobreviveu num lago sob o gelo. Ela ensina que a viagem pelo Olho não exige apenas resistir: é preciso manter cada coisa no lugar.',objective:'Mapeie a memória dos oceanos e extraia a gota preservada sob o gelo.',targetHint:'Um lago glacial numa região de frio intenso.',type:'cargo',name:'Câmara da Maré Imóvel',dimension:'Conservação espacial',effects:{cargoCapacity:5,expeditionCapacity:3},capabilities:{liquid:true,pressure:180,cold:260},components:{alloy:3,seal:3,circuit:2},cost:{ore:20,data:45,credits:75}},
- {id:'breath',title:'A respiração de uma estrela',biome:'gas',item:{id:'violet-breath',name:'Sopro Violeta',type:'Gás único',description:'Uma nuvem singular de gás coerente. Sua amostra mantém vibração própria mesmo no vácuo.'},story:'Uma tempestade gasosa transmite o nome de sua terra natal. A Aurora deixou oito notas, não oito chaves. O Sopro Violeta sustenta uma delas e poderá envolver sua nave num campo que respira com o espaço.',objective:'Compare correntes atmosféricas e recolha o gás no olho da tempestade.',targetHint:'Um gigante gasoso. Exige sonda atmosférica e vedação.',type:'shield',name:'Manto do Sopro Violeta',dimension:'Pele de continuidade',effects:{maxHull:25,expeditionIntegrity:4,hazardProtection:1},capabilities:{heat:1800,cold:260,radiation:500,pressure:180},components:{'field-core':2,seal:3},cost:{crystals:4,data:50,credits:85}},
- {id:'debt',title:'A dívida dos navegantes',biome:'toxic',item:{id:'aural-escapement',name:'Escapamento Aural',type:'Tecnologia única',description:'Peça original da Aurora sob guarda de um único entreposto. Preço fixo: 480 Lumes. Não possui revenda.'},story:'O povo Aural salvou uma peça da arca e a conservou por gerações. Seu arquivo prova que o desaparecimento foi uma travessia voluntária. Para liberarem a peça, exigem mapas seguros e o valor necessário para reparar o observatório.',objective:'Levante rotas seguras; compre o Escapamento Aural por 480 Lumes no entreposto indicado.',targetHint:'Entreposto do sistema de um mundo corrosivo, identificado na chegada.',type:'engine',name:'Motor Acorde Aural',dimension:'Impulso em contrafase',effects:{fuelEfficiency:.65,maxFuel:30},capabilities:{},components:{alloy:4,circuit:2,battery:1},cost:{ore:20,data:55,credits:90}},
+ {id:'root',title:'A última flor acordada',biome:'forest',item:{id:'vesper-seed',name:'Semente da Véspera',type:'Flora única',description:'A única Flor da Véspera conhecida. Uma semente é cedida; a planta continua viva no seu santuário.'},story:'Quando você aponta a Lente para a floresta, uma flor se abre. No registro da Aurora, a mesma flor cresce junto à escotilha do jardim.',objective:'Compare ecossistemas e proteja a única flor que guarda o ritmo original.',targetHint:'Uma floresta de clima ameno responde em violeta.',type:'life',name:'Jardim da Véspera',dimension:'Estabilidade biológica',effects:{maxOxygen:25,oxygenEfficiency:.4,expeditionReserve:2},capabilities:{toxicity:100,pressure:100},components:{seal:3,circuit:2},cost:{ore:12,data:35,credits:55}},
+ {id:'wing',title:'O animal que sonha caminhos',biome:'ocean',item:{id:'naia-imprint',name:'Vínculo de Náia',type:'Fauna única',description:'Náia é o último indivíduo de sua espécie. Sua impressão simbiótica guia o coletor; ela permanece livre no recife-santuário.'},story:'Náia dá uma volta no seu traje e toca o visor. A cada gravação do oceano que você recupera, ela chega um pouco mais perto. O vínculo que vocês formam permite que ela continue livre no recife.',objective:'Recupere os arquivos do oceano e conquiste a confiança de Náia no recife.',targetHint:'Um recife num mundo oceânico. Prepare submersão.',type:'arm',name:'Mãos de Náia',dimension:'Ancoragem de matéria',effects:{collectionBonus:.65,collectionEfficiency:1},capabilities:{gas:true,pressure:100,heat:450,cold:200},components:{alloy:3,circuit:2,seal:2},cost:{crystals:3,data:40,credits:65}},
+ {id:'tide',title:'A maré imóvel',biome:'ice',item:{id:'stillwater',name:'Gota de Maré Imóvel',type:'Líquido único',description:'Uma gota que conserva o espaço ao seu redor. Não pode ser reproduzida nem negociada.'},story:'Sob o gelo do lago, uma gota dos antigos tanques da Aurora ainda flutua. A corrente muda de direção, mas a gota permanece no mesmo lugar. O que a mantém ali também pode proteger a nave na travessia.',objective:'Mapeie a memória dos oceanos e extraia a gota preservada sob o gelo.',targetHint:'Um lago glacial numa região de frio intenso.',type:'cargo',name:'Câmara da Maré Imóvel',dimension:'Conservação espacial',effects:{cargoCapacity:5,expeditionCapacity:3},capabilities:{liquid:true,pressure:180,cold:260},components:{alloy:3,seal:3,circuit:2},cost:{ore:20,data:45,credits:75}},
+ {id:'breath',title:'A respiração de uma estrela',biome:'gas',item:{id:'violet-breath',name:'Sopro Violeta',type:'Gás único',description:'Uma nuvem singular de gás coerente. Sua amostra mantém vibração própria mesmo no vácuo.'},story:'Uma tempestade gasosa transmite o nome de sua terra natal. Entre dois trovões, o rádio capta uma nota contínua. O Sopro Violeta sustenta uma delas e poderá envolver sua nave num campo que respira com o espaço.',objective:'Compare correntes atmosféricas e recolha o gás no olho da tempestade.',targetHint:'Um gigante gasoso. Exige sonda atmosférica e vedação.',type:'shield',name:'Manto do Sopro Violeta',dimension:'Pele de continuidade',effects:{maxHull:25,expeditionIntegrity:4,hazardProtection:1},capabilities:{heat:1800,cold:260,radiation:500,pressure:180},components:{'field-core':2,seal:3},cost:{crystals:4,data:50,credits:85}},
+ {id:'debt',title:'A dívida dos navegantes',biome:'toxic',item:{id:'aural-escapement',name:'Escapamento Aural',type:'Tecnologia única',description:'Peça original da Aurora sob guarda de um único entreposto. Preço fixo: 480 Lumes. Não possui revenda.'},story:'O povo Aural guardou uma peça da arca por gerações. Seu arquivo prova que o desaparecimento foi uma travessia voluntária. Para liberarem a peça, exigem mapas seguros e o valor necessário para reparar o observatório.',objective:'Mapeie as rotas e compre o Escapamento Aural por 480 Lumes no entreposto indicado.',targetHint:'Entreposto do sistema de um mundo corrosivo, identificado na chegada.',type:'engine',name:'Motor Acorde Aural',dimension:'Impulso em contrafase',effects:{fuelEfficiency:.65,maxFuel:30},capabilities:{},components:{alloy:4,circuit:2,battery:1},cost:{ore:20,data:55,credits:90}},
  {id:'memory',title:'O que o vazio guardou',biome:'rogue',item:{id:'memory-fossil',name:'Fóssil de Memória',type:'Memória única',description:'O registro vivo de uma civilização que atravessou o Olho e deixou um abrigo para quem viesse depois.'},story:'Uma cidade sem sol ainda mantém acesas as luzes de suas portas. O fóssil revela por que sua biosfera adoece: a rede perdeu sua oitava voz. A Aurora espera do outro lado, sustentando sozinha o que resta do coro.',objective:'Reconstrua os registros da cidade escura e recupere a memória do abrigo.',targetHint:'Um mundo errante, sem sol; isolamento criogênico obrigatório.',type:'survival',name:'Abrigo da Memória',dimension:'Continuidade temporal',effects:{expeditionReserve:8,expeditionIntegrity:4,hazardProtection:1,umbilicalSlack:2},capabilities:{heat:1800,cold:270,radiation:500,pressure:180,toxicity:100},components:{battery:2,seal:3,circuit:2},cost:{crystals:4,data:60,credits:95}},
- {id:'chord',title:'A oitava voz',biome:'crystal',item:{id:'resonance-heart',name:'Coração de Ressonância',type:'Núcleo único',description:'Última nota da rede viva. Os oito módulos juntos fecham o campo dimensional em 100%.'},story:'A última mensagem não contém um pedido de resgate. Contém a sua própria voz, vinda do outro lado. A Aurora sempre soube que você chegaria. Falta unir as oito notas, voltar ao Véu de Íris e atravessar.',objective:'Reúna o coro nos arquivos de cristal e construa a dobra que fecha o circuito.',targetHint:'Uma catedral de cristais sob radiação estelar.',type:'warp',name:'Coração do Limiar',dimension:'Fechamento do coro',effects:{warpEfficiency:1.1},capabilities:{radiation:500},components:{'field-core':3,alloy:3,seal:2},cost:{crystals:6,data:80,credits:120}}
+ {id:'chord',title:'A oitava voz',biome:'crystal',item:{id:'resonance-heart',name:'Coração de Ressonância',type:'Núcleo único',description:'Última nota da rede viva. Os oito módulos juntos fecham o campo dimensional em 100%.'},story:'Na última mensagem da Aurora, você reconhece a própria voz. A gravação veio do outro lado do Olho. A Aurora sempre soube que você chegaria. Falta unir as oito notas, voltar ao Véu de Íris e atravessar.',objective:'Reúna o coro nos arquivos de cristal e construa a dobra que fecha o circuito.',targetHint:'Uma catedral de cristais sob radiação estelar.',type:'warp',name:'Coração do Limiar',dimension:'Fechamento do coro',effects:{warpEfficiency:1.1},capabilities:{radiation:500},components:{'field-core':3,alloy:3,seal:2},cost:{crystals:6,data:80,credits:120}}
 ];
 const quotas=[4,6,8,8,10,10,12,12],worldQuotas=[2,3,3,4,4,4,5,5],systemQuotas=[1,2,2,2,2,3,3,3],sampleQuotas=[0,0,0,0,0,0,0,0];
-const transmissions=['A resposta da Aurora antecede a pergunta. Este sinal não atravessa apenas distância.','A semente pulsa no mesmo ritmo dos antigos registros: os mundos estão ligados por vida.','Náia seguiu a sua sonda e devolveu a frequência. O vínculo depende de confiança, não de captura.','Dentro da gota, uma estrela continua acesa. A matéria pode lembrar o espaço que ocupou.','A tempestade não esconde a mensagem: a tempestade é a mensagem.','O arquivo Aural confirma: a Aurora atravessou por vontade própria, para salvar a rede.','A cidade preservou um abrigo esperando por você. Alguém deixou seu nome nas portas.','O último eco é a sua voz. A história só fecha quando você decide atravessar.'];
+const transmissions=['Conferimos os relógios três vezes. A Aurora respondeu ontem à pergunta que fizemos hoje.','A semente pulsa no mesmo ritmo dos antigos registros: os mundos estão ligados por vida.','Náia seguiu a sua sonda e devolveu a frequência. O vínculo depende de confiança, não de captura.','Dentro da gota, uma estrela continua acesa. A matéria pode lembrar o espaço que ocupou.','A tempestade não esconde a mensagem: a tempestade é a mensagem.','O arquivo Aural confirma: a Aurora atravessou por vontade própria, para salvar a rede.','A cidade preservou um abrigo esperando por você. Alguém deixou seu nome nas portas.','O último eco é a sua voz. A história só fecha quando você decide atravessar.'];
 const recipes=chapters.map((c,i)=>({id:'chorus-'+c.type,type:c.type,name:c.name,rarity:'cosmic',power:2.3,level:1,mission:true,dimensionResistance:12.5,questItem:c.item.id,specialty:c.dimension,description:c.dimension+': 12,5% de resistência dimensional. '+c.item.description,components:c.components,cost:c.cost,effects:c.effects,capabilities:c.capabilities,chapter:i+1}));
 E.recipes.push(...recipes);E.campaignRecipes=recipes;E.campaignItems=chapters.map(c=>c.item);
 const availablePlanets=s=>s.galaxy.planets.filter(p=>p.sites.some(t=>!t.explored));
@@ -4479,7 +4480,7 @@ function runCampaign(s,a,p){const q=campaignPlan(s,a,p);if(!q.allowed)return {ok
  if(a==='campaignIntro'){c.introSeen=true;message='Sinal da Aurora registrado. O primeiro eco está nas dunas do Véu.';}
  if(a==='campaignClaim'){c.claimed|=bit(c.chapter);const r=recipes[c.chapter];reward.credits=60+c.chapter*10;reward.data=20+c.chapter*5;n.resources.credits+=reward.credits;n.resources.data+=reward.data;message='Arquivo reconstruído: receita '+r.name+' entregue à oficina. +'+reward.credits+' Lumes.';if(c.chapter===0){reward.warpFuel=Math.min(2,12-n.resources.warpFuel);n.resources.warpFuel+=reward.warpFuel;message+=' A Aurora deixou duas células de dobra para abrir a próxima rota.';}}
  if(a==='campaignBuyRelic'){c.found|=bit(5);message='O Escapamento Aural foi entregue. Item único protegido, sem revenda.';}
- if(a==='campaignCraft'){const r=recipeOf(p),i=recipes.indexOf(r);const m={...clone(r),id:'chorus-'+r.type,recipeId:r.id,origin:'campaign',favorite:true};delete m.components;delete m.cost;delete m.chapter;delete m.questItem;delete m.specialty;n.inventory.push(m);c.crafted|=bit(i);c.chapter++;c.sites=[];c.samples=0;c.target=null;reward.module=m;message=r.name+' construído. Instale para acrescentar 12,5% de resistência dimensional.'+(c.chapter<8?' A próxima frequência chama de outra galáxia.':' O Coro está completo. Retorne ao Olho de Íris.');
+ if(a==='campaignCraft'){const r=recipeOf(p),i=recipes.indexOf(r);const m={...clone(r),id:'chorus-'+r.type,recipeId:r.id,origin:'campaign',favorite:true};delete m.components;delete m.cost;delete m.chapter;delete m.questItem;delete m.specialty;n.inventory.push(m);c.crafted|=bit(i);c.chapter++;c.sites=[];c.samples=0;c.target=null;reward.module=m;message=r.name+' construído. Instale para acrescentar 12,5% de resistência dimensional.'+(c.chapter<8?' Abra o mapa do universo e escolha a próxima rota de dobra.':' O Coro está completo. Retorne ao Olho de Íris.');
   // Saída garantida (MR11): quem vence o capítulo sempre consegue sair da galáxia. Top-up uma
   // vez por capítulo, só até o piso — células da rota mais barata, oxigênio 60%, combustível 50%
   // (pisos escolhidos por Muse, para Felipe revisar). Sem campo novo no save.
@@ -4566,7 +4567,7 @@ E.restore=saved=>{const s=base.restore(saved);return s&&E.validate(s)?s:null;};
 (function(root){
 'use strict';
 const E=root.OrbitEngine;
-E.campaignMilestones=function(s){const v=E.campaignView(s),a=v.active;if(!a)return [];return [
+E.campaignMilestones=function(s,v=E.campaignView(s)){const a=v.active;if(!a)return [];return [
  {label:'Primeiro eco',done:a.sitesDone>0},
  {label:'Peça da transmissão',done:a.sitesDone>=Math.ceil(a.sitesRequired/2)},
  {label:'Descoberta única',done:a.itemOwned},
@@ -4580,17 +4581,20 @@ E.extractionConsequence=function(s,reward={}){
  return 'Carga armazenada para abastecer, fabricar ou negociar no entreposto.';
 };
 // Guidance is derived from real, saved progress. Reading it never advances a mission.
-E.campaignLead=function(s){
- const v=E.campaignView(s),a=v.active;
+E.campaignLead=function(s,v=E.campaignView(s)){
+ const a=v.active;
  const base={completed:v.completed,chapter:Math.min(v.chapter,8),purpose:'Salvar a biosfera de Íris',planetId:null,siteId:null,action:'campaign',label:'Ver missão',progress:'Tecnologias '+v.completed+'/8'};
  if(v.finished)return {...base,title:'Íris voltou a respirar',detail:'A Aurora foi reencontrada. Complete suas coleções e descubra outros mundos.',progress:'Coro completo · 8/8'};
- if(!a)return {...base,title:v.atHome?'Prepare a travessia':'Volte ao Olho de Íris',detail:'Equipe as oito tecnologias para alcançar 100% de resistência dimensional. A Aurora espera do outro lado.',progress:'Resistência '+v.resistance+'%'};
+ if(!a){
+  const detail=!v.atHome?'No painel Olho de Íris, ative o farol de retorno.':v.canCross?'A nave está pronta. Abra o painel Olho de Íris para atravessar.':v.resistance<100?'Instale os oito módulos do Coro para atingir 100% de resistência dimensional.':'Entre em órbita no sistema do Olho de Íris e saia do entreposto antes de atravessar.';
+  return {...base,title:v.atHome?'Prepare a travessia':'Volte ao Olho de Íris',detail,progress:'Resistência '+String(v.resistance).replace('.',',')+'%'};
+ }
  const recipe=E.campaignRecipes.find(r=>r.id===a.recipeId);
- base.progress=E.campaignMilestones(s).filter(m=>m.done).length+'/5 marcos · Núcleos '+Math.min(a.sitesDone,a.sitesRequired)+'/'+a.sitesRequired;
+ base.progress=E.campaignMilestones(s,v).filter(m=>m.done).length+'/5 marcos · Núcleos '+Math.min(a.sitesDone,a.sitesRequired)+'/'+a.sitesRequired;
  base.unlock=recipe.name;
- if(a.claimed)return {...base,title:'Construa '+recipe.name,detail:'Nave → Oficina → Construir módulos. Essa tecnologia abre a próxima galáxia e acrescenta 12,5% de resistência quando instalada.',progress:'Receita decifrada',label:'Ver missão',action:'campaign',recipeId:a.recipeId};
- if(a.ready)return {...base,title:'Uma tecnologia foi decifrada',detail:'Os ecos se conectaram. Receba a receita de '+recipe.name+' para continuar a busca pela Aurora.',progress:'Capítulo pronto',label:'Receber receita',action:'campaignClaim'};
- if(!a.eligible)return {...base,title:'Siga a próxima frequência',detail:'A próxima voz do Coro está em outra galáxia. Prepare combustível de dobra e escolha uma rota.',label:'Ver rotas de dobra',action:'campaign-route'};
+ if(a.claimed)return {...base,title:'Monte '+recipe.name,detail:'Abra a receita na oficina e fabrique as peças que faltam. Instalar o módulo acrescenta 12,5% de resistência dimensional.',progress:'Receita recebida',label:'Ver receita na oficina',action:'campaign-recipe',recipeId:a.recipeId};
+ if(a.ready)return {...base,title:'Receita de '+recipe.name,detail:'Já temos todos os registros. Receba a receita para liberar a montagem na oficina.',progress:'Transmissão completa',label:'Receber receita',action:'campaignClaim'};
+ if(!a.eligible)return {...base,title:'Escolha uma rota de dobra',detail:'O sinal vem de outra galáxia. No mapa, toque em um destino para conferir o custo da travessia.',label:'Ver rotas de dobra',action:'campaign-route'};
  const worlds=new Set(),systems=new Set();
  for(const id of s.campaign.sites){const p=s.galaxy.planets.find(p=>p.sites.some(t=>t.id===id));if(p){worlds.add(p.id);systems.add(p.systemId);}}
  let remaining=s.galaxy.planets.flatMap(p=>p.sites.filter(t=>!t.explored).map(t=>({p,t})));
@@ -4607,33 +4611,35 @@ E.campaignLead=function(s){
  let target=null,title='',detail='';
  if(!a.itemOwned&&s.campaign.chapter===5){
   const relic=v.stationRelic;
-  return {...base,title:'Negocie o Escapamento Aural',detail:'Um único entreposto guarda a peça: '+(relic.systemName||'sistema indicado na missão')+'. Reúna '+relic.price+' Lumes; você tem '+s.resources.credits+'.',planetId:a.targetPlanetId,label:'Localizar entreposto',action:'campaign-route'};
+  return {...base,title:'Compre o Escapamento Aural',detail:'A peça custa '+relic.price+' Lumes no entreposto de '+relic.systemName+'. Você tem '+s.resources.credits+'.',planetId:a.targetPlanetId,stationSystemId:relic.systemId,label:relic.available?'Ir ao entreposto':'Localizar entreposto',action:'campaign-route'};
  }
  if(!a.itemOwned)target=findCandidate(({t})=>t.id===a.targetSiteId);
- if(target){title='Encontre '+a.item.name;detail='O eco único está em '+target.p.name+'. Recupere o núcleo e extraia a carga para preservar a descoberta.';}
+ if(target){title='Encontre '+a.item.name;detail='Recolha o núcleo e volte à nave para extrair a carga.';}
  else{
   target=findCandidate(({p})=>systems.size<a.systemsRequired&&!systems.has(p.systemId))||findCandidate(({p})=>worlds.size<a.worldsRequired&&!worlds.has(p.id))||findCandidate(({p})=>p.id===s.location.planetId)||findCandidate();
   if(!a.itemOwned){title='Decifre os ecos próximos';detail='O sinal único exige outra proteção. Recupere núcleos acessíveis para reunir recursos e preparar a nave para '+(a.targetName||'o mundo indicado')+'.';}
   else if(systems.size<a.systemsRequired){title='Escute outro sistema';detail='Precisamos comparar ecos de '+a.systemsRequired+' sistemas para distinguir a voz da Aurora. Você já confirmou '+systems.size+'.';}
   else if(worlds.size<a.worldsRequired){title='Investigue outro mundo';detail='A mesma frequência precisa aparecer em '+a.worldsRequired+' mundos. Você já confirmou '+worlds.size+'.';}
-  else{title='Complete a transmissão';detail='Faltam '+Math.max(0,a.sitesRequired-a.sitesDone)+' núcleos extraídos para reconstruir a receita de '+recipe.name+'.';}
+  else{const left=a.sitesRequired-a.sitesDone;title='Complete a transmissão';detail=(left===1?'Falta um núcleo':'Faltam '+left+' núcleos')+' para decifrar a receita de '+recipe.name+'.';}
  }
  if(!target){target=remaining.find(({t})=>!a.itemOwned&&t.id===a.targetSiteId)||remaining.find(({p})=>!systems.has(p.systemId))||remaining.find(({p})=>!worlds.has(p.id))||remaining[0];if(target){title='Prepare a próxima expedição';const missing=assessment(target).missing;detail='Falta proteção: '+[...new Set(missing.map(r=>r.label))].join(', ')+'. Ajuste os módulos para investigar este sinal.';}}
- return {...base,title,detail:detail+(target?' Próximo sinal: '+target.p.name+'.':''),planetId:target?.p.id||a.targetPlanetId,siteId:target?.t.id||a.targetSiteId,label:target?'Localizar próximo sinal':'Ver proteção necessária',action:'campaign-route'};
+ const location=target?[target.p.name,target.t.name].filter(Boolean).join(' · '):'';
+ return {...base,title,detail:location?location+'. '+detail:detail,planetId:target?.p.id||a.targetPlanetId,siteId:target?.t.id||a.targetSiteId,label:target?.p.id===s.location.planetId?'Ver local de exploração':'Localizar no mapa',action:'campaign-route'};
 };
 E.campaignDebrief=function(before,s,reward){
- const v=E.campaignView(s),a=v.active,old=before?.active,lead=E.campaignLead(s);
- const consequence=E.extractionConsequence(s,reward)+(reward?.emergencyDamage?' Sobrecarga: 12 de dano no casco; repare na oficina.':'');
+ const v=E.campaignView(s),a=v.active,old=before?.active;
+ const consequence=E.extractionConsequence(s,reward)+(reward?.emergencyDamage?' A sobrecarga tirou 12 pontos do casco. Faça o reparo na oficina.':'');
  if(!a||!old||a.id!==old.id)return {title:'Carga preservada',message:'A exploração abastece sua próxima viagem.',advanced:false,consequence};
- if(a.sitesDone<=old.sitesDone)return {title:'Suprimentos para a jornada',message:'A carga ajuda a manter sua nave. Para decifrar o Coro, recupere o núcleo do local e extraia: só visitar um mundo não confirma seu sinal.',advanced:false,consequence};
- let title='Um eco a mais',message='O núcleo trouxe outra parte da transmissão. Cada eco extraído aproxima a receita de '+lead.unlock+'.';
- if(a.sitesDone===1&&v.chapter===1){title='Não estamos sozinhos';message='Aurora: “O sinal chegou. As florestas de Íris ainda podem florescer. Cruzem os ecos de outros mundos; um único registro não revela o caminho.”';}
+ if(a.sitesDone<=old.sitesDone)return {title:'Suprimentos para a jornada',message:'A carga está a bordo. Para avançar no Coro, recolha o núcleo de um local novo e volte à nave para extrair.',advanced:false,consequence};
+ const unlock=E.campaignRecipes.find(r=>r.id===a.recipeId).name;
+ let title='Núcleo recuperado',message='O arquivo da Aurora ganhou mais um trecho da receita de '+unlock+'.';
+ if(a.sitesDone===1&&v.chapter===1){title='Não estamos sozinhos';message='“Aqui é a Aurora. Recebemos o primeiro sinal de Íris. Procurem a mesma frequência em outro mundo.”';}
  else if(a.sitesDone===1){title='A próxima voz do Coro';message=a.story;}
  else if(a.systemsDone>old.systemsDone&&old.systemsDone>0){title='A voz atravessa sistemas';message='Dois céus diferentes repetem a mesma assinatura. A Aurora existe: agora podemos separar sua voz do ruído das estrelas.';}
  else if(a.worldsDone>old.worldsDone){title='Outro mundo respondeu';message='A frequência reapareceu longe do primeiro núcleo. Os registros pertencem à mesma rede viva que pode restaurar Íris.';}
  if(a.transmission&&!old.transmission){title='Mensagem da Aurora';message=a.transmission;}
- if(a.itemOwned&&!old.itemOwned){title=a.item.name+' preservado';message=a.item.description+' Esta descoberta será usada em '+lead.unlock+', não vendida.';}
- if(a.ready&&!old.ready){title='Transmissão reconstruída';message='Os ecos formaram a receita de '+lead.unlock+'. Receba a tecnologia: você abriu o próximo passo da busca pela Aurora.';}
+ if(a.itemOwned&&!old.itemOwned){title=a.item.name;message=a.item.description+' A descoberta fica reservada para a montagem de '+unlock+'.';}
+ if(a.ready&&!old.ready){title='Transmissão reconstruída';message='Abra Missão para receber a receita de '+unlock+'.';}
  return {title,message,consequence,advanced:true,sites:a.sitesDone,required:a.sitesRequired,worlds:a.worldsDone,worldsRequired:a.worldsRequired,systems:a.systemsDone,systemsRequired:a.systemsRequired};
 };
 })(typeof window==='object'?window:globalThis);
@@ -4888,7 +4894,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     }else if(level==='galaxy'){
       if(enriched.length===1&&enriched[0].destination){
         // Focused warp destination: its frontier fills the galaxy scale, centred.
-        nodes.push(place(enriched[0],.5,.46,base*1.5,1.35));
+        nodes.push(place(enriched[0],.5,.48,Math.min(width*.306,height*.37),1.5));
       }else{
         const positions=wide?[[.22,.65,1.12],[.73,.25,.76],[.24,.22,.70],[.58,.75,.93]]:[[.24,.22,.86],[.76,.32,.82],[.24,.72,1.0],[.74,.76,.91]];
         enriched.forEach((n,i)=>{const p=positions[i%4];nodes.push(place(n,p[0],p[1],base*(wide?.65:.72)*p[2]));});
@@ -4901,7 +4907,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       const starBox=footprint(center.x,center.y,starRadius);
       occupied.push(starBox);
     }
-    if(level!=='universe'&&(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent)))){
+    if(level!=='universe'&&!enriched.some(n=>n.destination)&&(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent)))){
       const p=place({id:'__station',kind:'station'},wide?.64:.69,wide?.44:.43,Math.max(19,base*(wide?.52:.57)));
       p.x=p.px;p.y=p.py;extras.push(p);
     }
@@ -5391,7 +5397,10 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       const drawDt = clamp(now - (this.lastDrawNow || now - 16), 1, 48); this.lastDrawNow = now;
       if (this.planetOpacity === undefined) this.planetOpacity = planetTarget;
       this.planetOpacity = this.reduced ? planetTarget : lerp(this.planetOpacity, planetTarget, 1 - Math.exp(-drawDt / 90));
-      c.drawImage(this.layer('backdrop', (c, w, h) => {
+      // The painted chart is opaque. Don't render a second sky and 225 animated
+      // stars behind it on every frame, even while its image is still decoding.
+      const chart = galaxy && Array.isArray(this.state.navigation?.nodes);
+      if (!chart) c.drawImage(this.layer('backdrop', (c, w, h) => {
         const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#06110e'); bg.addColorStop(.48, '#10201a'); bg.addColorStop(1, '#08130f'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
         const fog = c.createRadialGradient(w * .70, h * .22, 0, w * .70, h * .22, w * .65); fog.addColorStop(0, 'rgba(66, 92, 65, .19)'); fog.addColorStop(.55, 'rgba(48, 67, 45, .07)'); fog.addColorStop(1, 'rgba(7,18,13,0)'); c.fillStyle = fog; c.fillRect(0, 0, w, h);
         c.save(); c.translate(w * .44, h * .51); c.rotate(-.38); c.scale(1, .3); const dust = c.createRadialGradient(0, 0, 10, 0, 0, w * .7); dust.addColorStop(0, 'rgba(154, 119, 62, .12)'); dust.addColorStop(.5, 'rgba(69, 95, 56, .11)'); dust.addColorStop(1, 'rgba(16,29,19,0)'); c.fillStyle = dust; c.fillRect(-w, -w, w * 2, w * 2); c.restore();
@@ -5399,7 +5408,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         for (let i = 0; i < 70; i++) { const x = rng() * w, y = rng() * h, r = 12 + rng() * 64; const cloud = c.createRadialGradient(x, y, 0, x, y, r); cloud.addColorStop(0, i % 3 ? 'rgba(66,87,56,.025)' : 'rgba(153,111,54,.022)'); cloud.addColorStop(1, 'rgba(7,18,13,0)'); c.fillStyle = cloud; c.fillRect(x-r,y-r,r*2,r*2); }
       }), 0, 0, w, h);
       if(cruising)this.drawCruise(t);
-      this.stars.forEach((s,index) => {
+      if (!chart) this.stars.forEach((s,index) => {
         if(cruising&&index%3!==0)return;
         const x = ((s.x * w - t * (cruising ? 3+s.r*s.r*9 : s.r*.34)) % w + w) % w, y = cruising ? (s.y*h+t*(1+s.r*s.r*2.4))%h : s.y*h;
         const alpha = s.a * (.85 + Math.sin(t * .75 + s.phase) * .15);
@@ -5410,7 +5419,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         if (s.r > 1.32) { c.globalAlpha = alpha * .32; c.fillRect(x - 3.3, y - .35, 6.6, .7); c.fillRect(x - .35, y - 3.3, .7, 6.6); }
         c.globalAlpha = 1;
       });
-      if (galaxy) { if (Array.isArray(this.state.navigation?.nodes)) this.drawNavigation(t); else this.drawGalaxy(t, portrait); }
+      if (galaxy) { if (chart) this.drawNavigation(t); else this.drawGalaxy(t, portrait); }
       const planet = this.state.planet || {};
       const medium = planet.medium || (planet.biome === 'gas' ? 'gas' : planet.biome === 'ocean' ? 'liquid' : 'solid');
       const pr = portrait ? Math.min(w * .287, h * .20, 124) : Math.min(w * .162, h * .325, 168);
@@ -5552,14 +5561,6 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       this.mapRect = rect;
       const wide = this.state.navigationLayout?.wide ?? rect.width > 620;
       const controls = syncDom && map ? Array.from(map.querySelectorAll('.og-nav-node')) : [];
-      const labelOf = button => {
-        const cap = button?.querySelector?.('.og-nav-caption');
-        if (!cap || !cap.textContent.trim()) return null;
-        cap.hidden = false; cap.style.width = 'max-content'; cap.style.maxWidth = (wide ? 190 : 100) + 'px';
-        cap.style.height = 'auto'; cap.style.margin = '0';
-        const measured = cap.getBoundingClientRect();
-        return { text: cap.textContent.trim(), width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
-      };
       let station = syncDom ? map?.querySelector('.og-station-node') : null;
       const local = level === 'system' && (nav.nodes || []).some(n => n.current || n.id === nav.currentId);
       if (local && map && syncDom && !station) {
@@ -5570,18 +5571,36 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         map.appendChild(station);
       }
       const hole = syncDom ? map?.querySelector('.og-wormhole-node') : null;
+      // Write the measurement styles together before reading any geometry, to
+      // avoid forcing one layout pass per label on the Android WebView.
+      const captions = new Map();
+      for (const button of [...controls, station, hole]) {
+        const cap = button?.querySelector?.('.og-nav-caption');
+        if (!cap || !cap.textContent.trim()) continue;
+        cap.hidden = false; cap.style.width = 'max-content'; cap.style.maxWidth = (wide ? 190 : 100) + 'px';
+        cap.style.height = 'auto'; cap.style.margin = '0';
+        captions.set(button, cap);
+      }
+      const labelOf = button => {
+        const cap = captions.get(button);
+        if (!cap) return null;
+        const measured = cap.getBoundingClientRect();
+        return { text: cap.textContent.trim(), width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
+      };
       const source = { ...nav, level, nodes: (nav.nodes || []).map(n => {
         const button = controls.find(b => (b.dataset.select || b.dataset.system || b.dataset.destination || b.dataset.galaxy) === n.id);
         return { ...n, label: syncDom ? labelOf(button) : n.label, signal: !!button?.classList?.contains('is-signal') || !!n.signal };
       }) };
       const labels = syncDom ? { __station: labelOf(station), __wormhole: labelOf(hole) } : {};
-      // Layouts are cached per layer signature: zooming/panning never re-packs the chart,
-      // it only transforms the painting and the dominant layer's DOM targets.
-      const signature = [level, rect.x, rect.y, rect.width, rect.height, wide, source.nodes.map(n => n.id + (n.selected ? '*' : '') + (n.current ? '@' : '') + (n.label?.text || '')).join(','), nav.wormhole ? 'w' : ''].join('|');
+      // Cached layouts include the state used by the painter. A new discovery,
+      // changed route cost or resized destination card must not reuse stale data.
+      const signature = JSON.stringify([level, rect, wide, this.state.navigationLayout?.reserved, labels,
+        nav.selectedId, nav.currentId, !!station, !!nav.wormhole,
+        source.nodes.map(n => [n.id,n.kind,n.planet?.seed,n.selected,n.current,n.discovery,n.blocked,n.signal,n.label])]);
       this.mapLayouts = this.mapLayouts || new Map();
       let layout = this.mapLayouts.get(signature);
       if (!layout) {
-        layout = layoutNavigation(rect, source, { ...this.state.navigationLayout, wide, station: level !== 'universe', labels });
+        layout = layoutNavigation(rect, source, { ...this.state.navigationLayout, wide, station: !!station, labels });
         if (this.mapLayouts.size >= 12) this.mapLayouts.delete(this.mapLayouts.keys().next().value);
         this.mapLayouts.set(signature, layout);
       }
@@ -5628,43 +5647,53 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       c.beginPath(); c.arc(0,-size*.48,Math.max(1.1,size*.024),0,TAU); c.fill(); c.restore();
     }
     drawNavigation(t) {
-      const c = this.ctx, nav = this.state.navigation || {};
-      c.save();
-      // A clean charcoal field lets the painted relief and the local amber lights carry the depth.
-      c.fillStyle='rgba(2,9,6,.38)';c.fillRect(0,0,this.width,this.height);
-      c.restore();
-      // One chart, three scales: layers crossfade and scale around the camera focus.
-      // The dominant layer is painted last and owns the accessible DOM targets.
-      const M = window.OrbitUnifiedMap;
-      if (nav.unified && M) {
-        const weights = M.layerWeights(nav.camera?.zoom ?? 2);
-        const side = Math.max(this.width,this.height);
-        const kind = nav.layers?.system?.star?.kind;
-        const nebula = ['blue-giant','pulsar'].includes(kind) ? 'mapIon' :
-          ['red-dwarf','binary'].includes(kind) ? 'mapEmber' : 'mapDust';
-        for (const [key,alpha] of [['mapFrontier',weights.universe*.94+weights.galaxy*.42],[nebula,weights.system*.95]]) {
-          if (alpha < .01 || !window.OrbitArt?.ready?.(key)) continue;
-          c.save(); c.globalAlpha=alpha;
-          c.drawImage(window.OrbitArt.images[key],(this.width-side)/2,(this.height-side)/2,side,side);
-          c.restore();
-        }
-        const order = M.LEVELS.filter(level => weights[level] > .01).sort((a, b) => weights[a] - weights[b]);
-        for (const level of order) {
-          const layerNav = nav.layers?.[level];
-          if (!layerNav) continue;
-          const layout = this.prepareNavigation(layerNav, level, level === nav.level);
-          const { rect } = layout, scale = M.layerScale(nav.camera?.zoom ?? 2, level);
-          const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
-          c.save();
-          c.globalAlpha = weights[level];
-          c.translate(cx + (nav.camera?.pan?.x || 0), cy + (nav.camera?.pan?.y || 0));
-          c.scale(scale, scale); c.translate(-cx, -cy);
-          this.drawNavigationLayer(t, layerNav, level, layout);
-          c.restore();
-        }
+      const nav = this.state.navigation || {};
+      const level=nav.level||'system', chart=nav.layers?.[level]||nav;
+      const layout=this.prepareNavigation(chart,level);
+      this.drawChartSky(chart,layout);
+      this.drawNavigationLayer(t,chart,level,layout);
+    }
+    drawChartSky(chart,layout){
+      const art=window.OrbitArt,kind=chart.star?.kind,region=chart.galaxy?.kind;
+      const system=chart.level==='system',preview=chart.nodes.some(n=>n.destination);
+      const sky=system ? (['blue-giant','pulsar'].includes(kind)?'mapIon':
+        ['red-dwarf','binary'].includes(kind)?'mapEmber':'mapDust') :
+        preview ? ({forge:'mapEmber',verdant:'mapDust',abyss:'mapIon'}[region]||'mapFrontier') : 'mapFrontier';
+      if(!art?.ready?.(sky)){
+        this.ctx.fillStyle='#06110e';
+        this.ctx.fillRect(0,0,this.width,this.height);
         return;
       }
-      this.drawNavigationLayer(t, nav, nav.level || 'system', this.prepareNavigation());
+      // Keep only one viewport-sized background. Crop around the playable area, not the full phone.
+      const {rect}=layout, key=[sky,region,chart.level,rect.x,rect.y,rect.width,rect.height].join('|');
+      if(this.chartSkyKey!==key){
+        if(this.layers?.chartSky)this.layers.chartSky.key='';
+        this.chartSkyKey=key;
+      }
+      const bg=this.layer('chartSky',(g,w,h)=>{
+        const size=Math.max(rect.width,rect.height)*1.08;
+        const x=rect.x+(rect.width-size)/2,y=rect.y+(rect.height-size)/2;
+        const im=art.images[sky];
+        // Dark margins behind the HUD. Fade the edges of the square painting
+        // into them instead of stretching the same texture underneath it.
+        g.fillStyle='#040d10';g.fillRect(0,0,w,h);
+        g.drawImage(im,x,y,size,size);
+        g.globalCompositeOperation='screen';
+        g.globalAlpha=system ? .78 : .36;
+        g.drawImage(im,x,y,size,size);
+        g.globalCompositeOperation='source-over';g.globalAlpha=1;
+        const fade=g.createLinearGradient(0,y,0,y+size);
+        fade.addColorStop(0,'#040d10');fade.addColorStop(.10,'#040d1030');
+        fade.addColorStop(.90,'#040d1020');fade.addColorStop(1,'#040d10');
+        g.fillStyle=fade;g.fillRect(0,0,w,h);
+        if (x>0 || x+size<w) {
+          const side=g.createLinearGradient(x,0,x+size,0);
+          side.addColorStop(0,'#040d10');side.addColorStop(.08,'#040d1000');
+          side.addColorStop(.92,'#040d1000');side.addColorStop(1,'#040d10');
+          g.fillStyle=side;g.fillRect(0,0,w,h);
+        }
+      });
+      this.ctx.drawImage(bg,0,0,this.width,this.height);
     }
     drawNavigationLayer(t, nav, level, layout) {
       const c = this.ctx;
@@ -5676,7 +5705,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         c.fillStyle=warmth;c.fillRect(rect.x,rect.y,rect.width,rect.height);
         // The full ellipses are the orbital plane; the bodies are sorted by depth below.
         nodes.forEach(node => {
-          c.strokeStyle = node.isSelected ? 'rgba(204,164,92,.37)' : 'rgba(156,129,76,.20)';
+          c.strokeStyle = node.isSelected ? 'rgba(244,195,125,.57)' : 'rgba(205,170,115,.33)';
           c.lineWidth = node.isSelected ? .95 : .65; c.beginPath();
           c.ellipse(center.x,center.y,node.orbit,node.orbit*tilt,0,0,TAU); c.stroke();
         });
@@ -5684,7 +5713,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         if (level === 'galaxy' && !nodes.some(n => n.destination)) {
           const radius=Math.min(rect.width*.49,rect.height*.62);
           c.save(); c.globalAlpha*=.76;
-          window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,radius) || window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,radius);
+          window.OrbitArt?.region?.(c,nav.galaxy||{},center.x,center.y,radius) || window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,radius);
           c.restore();
         }
         c.save(); c.translate(center.x,center.y); c.rotate(-.28); c.scale(1,.58);
@@ -5695,7 +5724,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         for(let i=1;i<nodes.length;i++){c.beginPath();c.moveTo(nodes[i-1].px,nodes[i-1].py);c.lineTo(nodes[i].px,nodes[i].py);c.stroke();}c.setLineDash([]);
       }
       const selected=nodes.find(n=>n.isSelected),current=nodes.find(n=>n.isCurrent);
-      if(selected&&(!current||selected.id!==current.id)){
+      if(selected&&!selected.destination&&(!current||selected.id!==current.id)){
         const from=current||center,ax=from.px??from.x,ay=from.py??from.y,dx=selected.px-ax,dy=selected.py-ay;
         const mx=(ax+selected.px)/2-dy*.13,my=(ay+selected.py)/2+dx*.13;
         c.strokeStyle=selected.blocked?'rgba(199,132,99,.57)':'rgba(222,181,106,.65)';c.lineWidth=1;c.setLineDash([3,7]);
@@ -5708,7 +5737,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       for(const node of [...nodes].sort((a,b)=>a.py-b.py)){
         const x=node.px,y=node.py,r=node.radius;
         if(level==='system'&&!starPainted&&y>=center.y){this.drawNavStar(center.x,center.y,starRadius,nav.star?.kind||'yellow',nav.star?.color||nav.star?.starColor,t);starPainted=true;}
-        if(node.isSelected){
+        if(node.isSelected&&!node.destination){
           const halo=c.createRadialGradient(x,y,r,x,y,r+20);halo.addColorStop(0,'rgba(222,174,89,.16)');halo.addColorStop(1,'rgba(212,154,63,0)');
           c.fillStyle=halo;c.fillRect(x-r-20,y-r-20,(r+20)*2,(r+20)*2);
         }
@@ -5731,7 +5760,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
           }
         }else if(level==='galaxy'&&node.destination){
           // The focused destination galaxy in its own form; systems stay unknown.
-          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92)||window.OrbitArt?.phenomenon(c,node,x,y,r))){
+          if(!window.OrbitArt?.phenomenon(c,node,x,y,r)){
             const key=`${node.id}:${node.kind}:${node.color}`;
             if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
             c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
@@ -5756,7 +5785,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
           this.drawNavStar(x,y,r,node.kind||'yellow',node.color,t);c.restore();
         }else if(node.galaxy){
           // The current galaxy in its own painted form, by kind.
-          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92))){
+          if(!(window.OrbitArt?.region?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92))){
             const key=`${node.id}:${node.kind}:${node.color}`;
             if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
             c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
@@ -5789,7 +5818,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
             c.restore();
           }
         }
-        if(node.isSelected){
+        if(node.isSelected&&!node.destination){
           c.strokeStyle='rgba(239,200,128,.85)';c.lineWidth=1;c.beginPath();c.ellipse(x,y,r*(level==='universe'?1.5:1)+7,r+7,0,0,TAU);c.stroke();
           c.fillStyle='#edc27b';c.beginPath();c.arc(x-r*(level==='universe'?1.5:1)-7,y,2,0,TAU);c.fill();
         }
@@ -6068,7 +6097,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
  // Each galaxy keeps its own form from the atlas, by kind: verdant spiral, forge
  // elliptical, abyss irregular. The unified chart uses this (not the single diorama
  // painting) so no two kinds of galaxy ever look alike, silhouettes included.
- const chartQueue=['mapDust','mapSpiral','mapFrontier','mapForge','mapAbyss'];
+ const chartQueue=['mapDust','mapSpiral','mapFrontier','warpForge','warpVerdant','warpAbyss','mapIon','mapEmber'];
  function warmChart(){
   if(!chartQueue.length)return;
   const next=async()=>{
@@ -6112,6 +6141,10 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
   }
   const w=Math.min(r*2.5,300),h=w*1.28;c.drawImage(galaxyTiles.get(i),x-w/2,y-h/2,w,h);return true;
  }
+ function region(c,node,x,y,r){
+  if(['verdant','forge','abyss'].includes(node.kind))return phenomenon(c,node,x,y,r);
+  return galaxyForm(c,node,x,y,r);
+ }
  function phenomenon(c,node,x,y,r){
   const key=node.kind==='forge'?'warpForge':node.kind==='verdant'?'warpVerdant':'warpAbyss';
   if(ready(key)){c.drawImage(images[key],x-r*1.5,y-r,r*3,r*2);return true;}
@@ -6136,7 +6169,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
  const hullKeys=id=>id&&id!=='andorinha'&&('hull-'+id)in sources&&('open-'+id)in sources?{ship:'hull-'+id,interior:'open-'+id}:{ship:'ship',interior:'interior'};
  const ANDORINHA_NOZZLES=[[21,84,0],[50,95.5,1],[79,84,0]];
  const nozzlesOf=id=>window.OrbitEngine?.fleetCatalog?.SHIPS.find(s=>s.id===id)?.nozzles||ANDORINHA_NOZZLES;
- window.OrbitArt={images,ready,loading,module,icon,world,galaxy,galaxyForm,chartKey,phenomenon,star,station,wormhole,types,hullKeys};
+ window.OrbitArt={images,ready,loading,module,icon,world,galaxy,galaxyForm,chartKey,region,phenomenon,star,station,wormhole,types,hullKeys};
  if('modules' in sources)game.style.setProperty('--og-module-art',`url("${sources.modules}")`);
  const premiumCache=new Map(),tintCache=new Map();
  // Paint colours were a canvas filter re-applied to the full hull on every frame; bake each tint once.
@@ -6301,6 +6334,13 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
   function layoutCells(scene, g) {
     const layer = scene.canvas.parentElement?.querySelector('#og-field-cells');
     if (!layer) return;
+    // The board stays fixed while weather and footsteps animate. A render can
+    // replace all buttons without changing the size, so track both identities.
+    const prior = scene.planarLayout;
+    if (prior && prior.layer === layer && prior.first === layer.firstElementChild &&
+        prior.view === scene.data.view && prior.g.stepX === g.stepX && prior.g.stepY === g.stepY &&
+        prior.g.originX === g.originX && prior.g.originY === g.originY) return;
+    scene.planarLayout = { layer, first: layer.firstElementChild, view: scene.data.view, g };
     layer.dataset.projection = 'planar';
     Object.assign(layer.style, { inset: '0', display: 'block', pointerEvents: 'none' });
     for (const button of layer.querySelectorAll('[data-expedition-x]')) {
@@ -6384,8 +6424,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     const art = window.OrbitArt, key = keys[biome] || keys.forest;
     c.fillStyle = palette.ground; c.fillRect(0, 0, scene.width, scene.height);
     if (art?.ready(key)) {
-      const im = art.images[key], scale = Math.max(scene.width / im.naturalWidth, scene.height / im.naturalHeight);
-      const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+      const im = art.images[key];
       const index=atlasBiomes.indexOf(biome);
       if(index>=0)c.drawImage(im,index%2*im.naturalWidth/2,Math.floor(index/2)*im.naturalHeight/3,im.naturalWidth/2,im.naturalHeight/3,0,0,scene.width,scene.height);
       else c.drawImage(im, 0, 0, scene.width, scene.height);
@@ -6394,11 +6433,11 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     c.fillStyle = '#08120a0a'; c.fillRect(0, 0, scene.width, scene.height);
   }
   function fog(scene, g, cells, palette) {
-    const key = [scene.width, scene.height, scene.dpr, palette.mist, cells.map(c => c.visible ? 1 : 0).join('')].join(':');
+    const key = [scene.width, scene.height, scene.dpr, g.columns, g.rows, palette.mist,
+      cells.filter(c => c.visible && c.kind !== 'unknown').map(c => c.x + ',' + c.y).join(';')].join(':');
     if (scene.prismaFogKey === key) return scene.prismaFog;
-    const layer = document.createElement('canvas'), dpr = scene.dpr || 1;
-    layer.width = Math.ceil(scene.width * dpr); layer.height = Math.ceil(scene.height * dpr);
-    const c = layer.getContext('2d'); c.scale(dpr, dpr);
+    const layer = scene.prismaFog || document.createElement('canvas');
+    const c = layerContext(scene, layer);
     c.fillStyle = '#17251b55'; c.fillRect(0, 0, scene.width, scene.height);
     const light = c.createLinearGradient(0, 0, 0, scene.height);
     light.addColorStop(0, palette.mist + '30'); light.addColorStop(1, palette.mist + '08');
@@ -6466,7 +6505,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     sprite(c, index, p, cell.kind === 'wall' ? size * 1.08 : size);
   }
   function drawHose(c, scene, view, g, position, explorerSize) {
-    let route = hoseRoute(view); const base = view.base || { x: 2, y: 5 };
+    let route = scene.planarGround.route; const base = view.base || { x: 2, y: 5 };
     const ship = project(base.x, base.y, g), target = project(position.x, position.y, g);
     if(scene.motion?.points&&scene.motion.fromHose)route=scene.motion.fromHose.slice(0,scene.motion.fromHose.length-(scene.motion.segment||0));
     else if(scene.motion?.fromHose){
@@ -6536,6 +6575,24 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     }
     c.stroke(); c.restore();
   }
+  // Three lengths and nine wind angles. A storm otherwise builds 352 gradients
+  // per frame just for its drops. Draw the atlas at 2x for high-density phones.
+  function rainAtlas(scene, k) {
+    if (scene.rainAtlas?.intensity === k) return scene.rainAtlas;
+    const atlas = scene.rainAtlas || document.createElement('canvas');
+    atlas.width = 3 * 24; atlas.height = 9 * 52; atlas.intensity = k;
+    const c = atlas.getContext('2d');
+    c.scale(2, 2); c.lineWidth = 1.7; c.lineCap = 'round';
+    for (let angle = 0; angle < 9; angle++) for (let j = 0; j < 3; j++) {
+      const x = j * 12 + 4, y = angle * 26 + 22;
+      const left = x + 1 + angle * .5, top = y - (7 + k * 9 + j * 2);
+      const tail = c.createLinearGradient(left, top, x, y);
+      tail.addColorStop(0, 'rgba(200,232,238,0)'); tail.addColorStop(1, 'rgba(214,242,246,' + (.35 + k * .5) + ')');
+      c.strokeStyle = tail; c.beginPath(); c.moveTo(left, top); c.lineTo(x, y); c.stroke();
+      puff(c, x, y, 2.6, '225,248,250', .5 + k * .4);
+    }
+    return scene.rainAtlas = atlas;
+  }
   function weather(c, scene, view, now, biome) {
     const k = weatherIntensity(view, biome), t = scene.reduced ? 0 : now * .001;
     const W = scene.width, H = scene.height;
@@ -6550,14 +6607,14 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       // In calm it is a gentle drizzle under a break of light; in storm, a downpour.
       if (k < .5) puff(c, W * .78, H * .1, W * .42, '255,236,180', .20);
       const drops = scene.reduced ? 22 : Math.round(46 + k * 130);
+      const atlas = rainAtlas(scene, k), row = Math.round(gust * 8) * 52;
+      // Integrate the gust instead of multiplying its instantaneous velocity by
+      // the entire session age, which made rain jump sideways on long trips.
+      const drift = 63*t + 18.5*(Math.sin(.47*t-1.7)/.47 - Math.sin(.93*t+1.7)/.93);
       for (let i = 0; i < drops; i++) {
-        const speed = 340 + (i % 5) * 46, x = wrap(i * 97.3 + t * (26 + gust * 74), W + 30) - 15;
-        const y = wrap(i * 67.7 + t * speed, H + 24) - 12, len = 7 + k * 9 + (i % 3) * 2;
-        const tail = c.createLinearGradient(x, y - len, x - gust * 4, y);
-        tail.addColorStop(0, 'rgba(200,232,238,0)'); tail.addColorStop(1, 'rgba(214,242,246,' + (.35 + k * .5) + ')');
-        c.strokeStyle = tail; c.lineWidth = 1.7; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(x, y - len); c.lineTo(x - gust * 4, y); c.stroke();
-        puff(c, x - gust * 4, y, 2.6, '225,248,250', .5 + k * .4);
+        const speed = 340 + (i % 5) * 46, x = wrap(i * 97.3 - drift, W + 30) - 15;
+        const y = wrap(i * 67.7 + t * speed, H + 28) - 4;
+        c.drawImage(atlas, (i % 3) * 24, row, 24, 52, x - 4, y - 22, 12, 26);
         if (i % 4 === 0) {
           const phase = scene.reduced ? .5 : wrap(t * 1.4 + i * .37, 1);
           c.globalAlpha = (1 - phase) * (.25 + k * .45); c.strokeStyle = '#d8f0ee'; c.lineWidth = 1.1;
@@ -6714,22 +6771,46 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     }
     c.restore();
   }
-  function draw(scene, now) {
-    const c = scene.ctx, { view, planet } = scene.data, biome = view.biome || planet.biome, palette = palettes[biome] || palettes.forest;
-    const g = geometry(scene), cells = view.cells || [], position = scene.currentPosition(now);
-    layoutCells(scene, g); background(c, scene, biome, palette);
+  function layerContext(scene, layer) {
+    const dpr = scene.dpr || 1;
+    const w = Math.ceil(scene.width * dpr), h = Math.ceil(scene.height * dpr);
+    if (layer.width !== w) layer.width = w;
+    if (layer.height !== h) layer.height = h;
+    const c = layer.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, scene.width, scene.height);
+    return c;
+  }
+  // Engine views are snapshots. Keep one terrain raster per active expedition,
+  // reusing its backing store on movement, collection, and newly revealed cells.
+  function ground(scene, view, g, biome, palette) {
+    const prior = scene.planarGround;
+    if (prior && prior.view === view && prior.biome === biome && prior.width === scene.width &&
+        prior.height === scene.height && prior.dpr === scene.dpr) return prior;
+    const layer = prior?.layer || document.createElement('canvas');
+    const c = layerContext(scene, layer), cells = view.cells || [];
+    background(c, scene, biome, palette);
     for (const cell of cells) if (cell.visible && cell.moveAllowed) {
       const p = project(cell.x, cell.y, g);
       ellipse(c, p.x, p.y + 2, Math.min(g.stepX, g.stepY) * .25, Math.min(g.stepX, g.stepY) * .12, '#e5c67c0d', palette.line + '60');
     }
-    const drawables = cells.filter(cell => cell.visible && cell.kind !== 'unknown').map(cell => ({ cell, y: cell.y }));
+    const drawables = cells.filter(cell => cell.visible && cell.kind !== 'unknown' && cell.kind !== 'base');
     drawables.sort((a, b) => a.y - b.y);
-    for (const item of drawables) if (item.cell.kind !== 'base') groundObject(c, item.cell, g, biome, palette);
+    for (const cell of drawables) groundObject(c, cell, g, biome, palette);
+    return scene.planarGround = { layer, view, biome, width: scene.width, height: scene.height, dpr: scene.dpr,
+      route: hoseRoute(view), fog: fog(scene, g, cells, palette) };
+  }
+  function draw(scene, now) {
+    const c = scene.ctx, { view, planet } = scene.data, biome = view.biome || planet.biome, palette = palettes[biome] || palettes.forest;
+    const g = geometry(scene), position = scene.currentPosition(now);
+    layoutCells(scene, g);
+    const terrain = ground(scene, view, g, biome, palette);
+    c.drawImage(terrain.layer, 0, 0, scene.width, scene.height);
     groundLife(c, scene, view, g, biome, now);
     const base = view.base || { x: 2, y: 5 }, ship = project(base.x, base.y, g);
     ellipse(c, ship.x, ship.y + 1, g.size * .65, g.size * .19, '#07120c77'); landedShip(c, scene, ship, g);
     drawHose(c, scene, view, g, position, g.size * 1.0); explorer(c, scene, view, g, position);
-    c.drawImage(fog(scene, g, cells, palette), 0, 0, scene.width, scene.height);
+    c.drawImage(terrain.fog, 0, 0, scene.width, scene.height);
     weather(c, scene, view, now, biome);
   }
   window.OrbitPrismaScene = { enabled, geometry, project, cellAt, layoutCells, hoseRoute, draw, keys, explorerAnchor, prepare };
@@ -6812,7 +6893,19 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       if (typeof IntersectionObserver !== 'undefined') {
         this.intersection = new IntersectionObserver(entries => { this.visible = entries[0].isIntersecting; if (this.visible) this.wake(); else this.stop(); }); this.intersection.observe(canvas);
       }
-      this.onArtReady=()=>{if(!this.dead){this.cacheKey='';this.draw(performance.now());}};
+      this.onArtReady=event=>{
+        if(this.dead || !this.data?.view)return;
+        // Loading portraits, charts and menu art must not repaint the field.
+        if(window.OrbitPrismaScene?.enabled(this.data)){
+          const biome=this.data.view.biome||this.data.planet?.biome||'forest';
+          const ship=window.OrbitArt?.hullKeys?.(this.data.shipModel)?.ship||'ship';
+          if(![window.OrbitPrismaScene.keys[biome],ship,'fieldSprites','xenoSpecimens','prismaExplorer'].includes(event.detail))return;
+          this.planarGround=null;
+          if(this.prepared&&!this.prepared.ready&&!this.prepared.error)return;
+        }
+        this.cacheKey='';
+        if(!this.paused&&!document.hidden)this.draw(performance.now());
+      };
       window.addEventListener('orbit-art-ready',this.onArtReady);
       this.resize();
     }
@@ -6892,6 +6985,10 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
 
     update(data) {
       if (this.dead) return;
+      if(!data?.view){
+        this.planarGround=null; this.prismaFog=null; this.prismaFogKey=null;
+        this.planarLayout=null; this.rainAtlas=null;
+      }
       const prepared=window.OrbitPrismaScene?.prepare(data);
       if(prepared&&prepared!==this.prepared){this.prepared=prepared;prepared.promise.then(()=>{if(!this.dead&&this.prepared===prepared){this.draw(performance.now());this.wake();}});}
       const next = data?.view?.position || (data?.view ? { x: data.view.x ?? 2, y: data.view.y ?? 5 } : null);
@@ -6929,7 +7026,12 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
     }
 
     effect(kind) { this.signal = { kind, start: performance.now() }; this.draw(performance.now()); this.wake(); }
-    setPaused(value){this.paused=value;if(value)this.stop();else{this.draw(performance.now());this.wake();}}
+    setPaused(value){
+      const resuming = this.paused && !value;
+      this.paused=value;
+      if(value)this.stop();
+      else{if(resuming)this.draw(performance.now());this.wake();}
+    }
     stop() { cancelAnimationFrame(this.frame); this.frame = 0; }
     wake() {
       if (this.paused || this.dead || this.frame || !this.visible || document.hidden || !this.data?.view || this.reduced) return;
@@ -6938,7 +7040,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
         this.frame = 0;
         // Rover moves and scan/collect signals animate at full rate; the idle board (weather, bob, pulse) runs at ~24 fps.
         const busy = this.motion || (this.signal && now - this.signal.start < 2500);
-        if (busy || now - this.lastFrame > 40) { this.lastFrame = now; this.draw(now); }
+        if (now - this.lastFrame >= (busy ? 15 : 40)) { this.lastFrame = now; this.draw(now); }
         this.wake();
       });
     }
@@ -7356,6 +7458,7 @@ root.OrbitCommerce={groupOfResource,render,art,symbol,coin,purposeByAction,pairs
       this.media.removeEventListener?.('change', this.onReduce); document.removeEventListener('visibilitychange', this.onVisibility);
       this.canvas.removeEventListener('pointerup', this.onPointer);
       window.removeEventListener('orbit-art-ready',this.onArtReady); this.data = null; this.cache = null; this.fogCache=null;this.routeLayer=null;
+      this.planarGround=null;this.planarLayout=null;this.prismaFog=null;this.rainAtlas=null;
     }
   }
 
@@ -7726,11 +7829,16 @@ const E=root.OrbitEngine,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;
 const order=['engine','warp','life','shield','scanner','arm','cargo','survival'];
 const names={engine:'Motor',warp:'Dobra',life:'Suporte de vida',shield:'Escudo',scanner:'Scanner',arm:'Coletor',cargo:'Depósito',survival:'Sobrevivência'};
 const intro=[
- ['A última primavera','Em Íris, nossa casa, as florestas pararam de florescer. O ar perde vida a cada estação. Deixamos o planeta para buscar uma forma de fazê-lo respirar outra vez.'],
- ['Uma voz além do impossível','A arca Aurora desapareceu há gerações. Agora sua voz atravessa o Olho de Íris: “A vida não se reconstrói sozinha. Encontrem o Coro.”'],
- ['Oito vozes, uma travessia','Você não estará só: Aural preserva a vida, Veyra conhece as rotas e Thar guarda memórias. Explore, negocie e restaure seus postos. Siga as missões do Coro para criar oito módulos e voltar ao Olho de Íris. Juntos, eles permitem alcançar Aurora.']
+ ['A última primavera','Na última primavera de Íris, as flores se fecharam ao nascer do sol. Agora até o ar começa a faltar.'],
+ ['Uma chamada da Aurora','A arca sumiu há décadas. Esta manhã, o rádio da Andorinha captou uma voz vinda do Olho de Íris. “Aqui é a Aurora. Vocês ainda nos ouvem?”'],
+ ['O Coro do Limiar','“Guardamos um jardim a bordo. Para chegar até aqui, sigam os sinais do Coro. Cada um traz o projeto de uma das oito peças que vão proteger a nave na travessia.”']
 ];
-const ending=[['Além do Olho','As oito vozes se alinham. Por um instante, sua nave é luz. Do outro lado, a arca Aurora ainda guarda um jardim vivo.'],['O Coro despertou','As amostras preservadas ensinam Aurora a recriar ciclos inteiros: solo, água, ar e vida. Não era uma cura escondida. Era uma aliança esperando por você.'],['Uma nova primavera','O primeiro sinal enviado a Íris não é uma mensagem. É o som de chuva caindo sobre folhas novas. A viagem de volta começa com esperança.'],['As estrelas continuam abertas','Você concluiu O Coro do Limiar. Sua nave, coleções e tecnologias continuam aqui. Há muitos mundos esperando por um nome no seu catálogo.']];
+const ending=[
+ ['Além do Olho','Os oito módulos entram em sintonia. Do outro lado do Olho, uma claraboia se acende. Atrás do vidro da Aurora, há árvores.'],
+ ['O jardim da Aurora','Os arquivos que você trouxe preenchem as lacunas do jardim. A tripulação reconhece o solo de Íris e põe as primeiras sementes na terra.'],
+ ['Uma nova primavera','O rádio fica aberto durante a primeira chuva. Lá em casa, por alguns minutos, todo mundo escuta a água bater nas folhas.'],
+ ['De volta às estrelas','Você concluiu O Coro do Limiar. A Andorinha está pronta para partir de novo. Seu catálogo, suas descobertas e seus módulos continuam a bordo.']
+];
 const view=s=>E.campaignView?.(s);
 const art=i=>`<div class="og-campaign-scene" style="--scene-art:var(--og-story-scene-${i})" aria-hidden="true"></div>`;
 const relicOrder=['iris-lens','vesper-seed','naia-imprint','stillwater','violet-breath','aural-escapement','memory-fossil','resonance-heart'];
@@ -7738,24 +7846,23 @@ function icon(item){const i=Math.max(0,relicOrder.indexOf(item?.id));return `<sp
 function action(s,id,label){const p=E.preview(s,id,{});return `<button class="og-button primary" data-action="${id}" ${p.allowed?'':'disabled'}>${esc(label)}</button>${!p.allowed?`<p class="og-note">${esc(p.reason)}</p>`:''}`;}
 function stages(v){return `<div class="og-campaign-stages" aria-label="${v.completed} de 8 tecnologias construídas">${Array.from({length:8},(_,i)=>`<i class="${i<v.completed?'is-done':i===v.completed?'is-current':''}">${i<v.completed?'✓':i+1}</i>`).join('')}</div>`;}
 function progress(label,done,total){return `<div class="og-mission-progress"><span>${esc(label)}</span><strong>${Math.min(done||0,total)} / ${total}</strong><progress value="${Math.min(done||0,total)}" max="${total}"></progress></div>`;}
-function mission(state,v){const a=v.active;if(!a)return `<article class="og-atlas-detail">${art(v.finished?3:2)}<h3>${v.finished?'Íris volta a respirar.':'Volte ao Olho de Íris.'}</h3><p>${v.finished?'Sua jornada continua nas coleções.':'Instale as oito tecnologias para atravessar.'}</p></article>`;
-return `<article class="og-mission-compact"><small>CAPÍTULO ${v.chapter} / 8</small><h3>${esc(a.title)}</h3><p>${esc(a.objective)}</p><small>${esc(a.targetName||a.galaxyName||a.targetHint)}</small><div class="og-mission-research">${progress('Núcleos',a.sitesDone,a.sitesRequired)}${progress('Mundos',a.worldsDone,a.worldsRequired)}${progress('Sistemas',a.systemsDone,a.systemsRequired)}${a.samplesRequired?progress('Coletas',a.samplesDone,a.samplesRequired):''}</div><div class="og-mission-specimen">${icon(a.item)}<span><strong>${esc(a.item?.name)}</strong><small>${a.itemOwned?'Preservado':a.claimed?'Integrado':'A localizar'}</small></span></div></article>`;}
-function story(state,v){const a=v.active;return `<article class="og-mission-compact">${art(Math.min(2,Math.floor((v.chapter-1)/3)))}<h3>${esc(a?.title||'Uma nova primavera')}</h3><p>${esc(a?.story||'Aurora guarda a esperança de Íris.')}</p>${a?.transmission?`<p class="og-transmission">“${esc(a.transmission)}”</p>`:''}<p><b>Próxima tecnologia</b><br>${esc(E.campaignBenefit?.(state)||'As oito vozes sustentam a travessia.')}</p></article>`;}
+function mission(state,v,lead){const a=v.active;if(!a)return `<article class="og-atlas-detail">${art(v.finished?3:2)}<h3>${v.finished?'Íris volta a respirar.':'Volte ao Olho de Íris.'}</h3><p>${esc(lead.detail)}</p></article>`;
+return `<article class="og-mission-compact"><small>CAPÍTULO ${v.chapter} / 8</small><h3>${esc(a.title)}</h3><p><b>${esc(lead.title)}</b><br>${esc(lead.detail)}</p><div class="og-mission-research">${progress('Núcleos',a.sitesDone,a.sitesRequired)}${progress('Mundos',a.worldsDone,a.worldsRequired)}${progress('Sistemas',a.systemsDone,a.systemsRequired)}${a.samplesRequired?progress('Coletas',a.samplesDone,a.samplesRequired):''}</div><div class="og-mission-specimen">${icon(a.item)}<span><strong>${esc(a.item?.name)}</strong><small>${a.itemOwned?'A bordo':'A localizar'}</small></span></div></article>`;}
+function story(state,v){const a=v.active;return `<article class="og-mission-compact">${art(Math.min(2,Math.floor((v.chapter-1)/3)))}<h3>${esc(a?.title||'Uma nova primavera')}</h3><p>${esc(a?.objective||'')}</p><p>${esc(a?.story||'Aurora guarda a esperança de Íris.')}</p>${a?.transmission?`<p class="og-transmission">“${esc(a.transmission)}”</p>`:''}<p><b>Próxima tecnologia</b><br>${esc(E.campaignBenefit?.(state)||'As oito vozes sustentam a travessia.')}</p></article>`;}
 function collection(v,state){return `<div class="og-relic-grid">${v.items.map(item=>`<article class="og-quest-card ${item.discovered?'':'is-unknown'}">${icon(item)}<strong>${item.discovered?esc(item.name):'Voz desconhecida'}</strong><small>${item.used?'Integrado':item.owned?'Preservado':item.discovered?'Identificado':'Não descoberta'}</small></article>`).join('')}</div><small>Descobertas únicas · protegidas · sem comércio</small>`;}
 function beacon(state){const b=E.beaconView(state);return `<article class="og-atlas-detail">${root.OrbitArt.icon('warp')}<h3>Farol Horizonte</h3>${b.fragments.map(f=>`<p>${f.collected?'✓':'◇'} ${esc(f.name)}</p>`).join('')}<p>${b.claimed?'Núcleo de dobra recebido.':b.ready?'As três frequências estão reunidas.':'Recupere núcleos em ambientes de origem, brasa e maré.'}</p>${b.ready&&!b.claimed?action(state,'claimBeacon','Reconstruir núcleo'):''}</article>`;}
 function gate(state,v){return `<div class="og-gate-title">${root.OrbitIllustrations?.irisDiorama?`<img class="og-gate-portrait" src="${root.OrbitIllustrations.irisDiorama}" width="104" height="104" alt="">`:''}<div><strong>Olho de Íris</strong><small>8 assinaturas · 12,5% por módulo instalado</small></div></div><div class="og-gate-resistance"><strong>${v.resistance}%</strong><span>Resistência dimensional</span><progress max="100" value="${v.resistance}"></progress></div><div class="og-campaign-rack">${order.map(type=>{const m=state.equipped[type],installed=m?.mission;return `<div class="${installed?'is-ready':''}">${root.OrbitArt.icon(type,'',installed?m:{mission:true})}<small>${names[type]}</small><b>${installed?'12,5%':'—'}</b></div>`;}).join('')}</div>`;}
 function render(state,page='mission'){
  const v=view(state);if(!v)return {title:'O Coro do Limiar',html:'<p>O sinal ainda não foi encontrado.</p>'};
+ const lead=page==='mission'?E.campaignLead(state,v):null;
  const header=(page==='gate'?'':stages(v))+`<label class="og-atlas-picker">Registro<select data-campaign-select>${[['mission','Objetivo atual'],['story','História e transmissão'],['discovery','Descoberta única'],['collection','Relíquias do Coro'],['gate','Olho de Íris'],['beacon','Farol Horizonte'],['honors','Conquistas']].map(([id,label])=>`<option value="${id}" ${page===id?'selected':''}>${label}</option>`).join('')}</select></label>`;
- let html=page==='collection'?collection(v,state):page==='gate'?gate(state,v):page==='story'?story(state,v):page==='discovery'?`<article class="og-atlas-detail">${icon(v.active?.item)}<h3>${esc(v.active?.item?.name||'O Coro está completo')}</h3><p>${esc(v.active?.item?.description||'As oito descobertas sustentam a travessia.')}</p><small>Único · protegido · não comerciável</small><p>${esc(v.active?.targetHint||'')}</p></article>`:page==='beacon'?beacon(state):page==='honors'?(root.OrbitVoyageUI?.honors(state)||''):mission(state,v),footer='';
+ let html=page==='collection'?collection(v,state):page==='gate'?gate(state,v):page==='story'?story(state,v):page==='discovery'?`<article class="og-atlas-detail">${icon(v.active?.item)}<h3>${esc(v.active?.item?.name||'O Coro está completo')}</h3><p>${esc(v.active?.item?.description||'As oito descobertas sustentam a travessia.')}</p><small>Único · protegido · não comerciável</small><p>${esc(v.active?.targetHint||'')}</p></article>`:page==='beacon'?beacon(state):page==='honors'?(root.OrbitVoyageUI?.honors(state)||''):mission(state,v,lead),footer='';
  if(page==='mission'){
   const a=v.active;
   if(v.finished)footer='<button class="og-button secondary" data-action="campaign-ending">Rever o desfecho</button>';
   else if(!a)footer='<button class="og-button primary" data-campaign-page="gate">Conferir a travessia</button>';
-  else if(a.ready&&!a.claimed)footer=action(state,'campaignClaim','Decifrar transmissão · receber receita');
-  else if(a.claimed)footer='<p class="og-mission-ready">✦ Receita recebida. Monte a tecnologia na oficina de bordo.</p>';
-  else if(a.targetPlanetId&&state.galaxy.planets.some(p=>p.id===a.targetPlanetId))footer=`<button class="og-button primary" data-catalog-planet="${esc(a.targetPlanetId)}">Localizar o sinal no mapa</button>`;
-  else footer='<p class="og-note">Explore novas rotas de dobra. O sinal se revela ao alcançar sua região.</p>';
+  else if(a.ready&&!a.claimed)footer=action(state,'campaignClaim',lead.label);
+  else footer=`<button class="og-button primary" data-action="${esc(lead.action)}" ${lead.recipeId?`data-recipe="${esc(lead.recipeId)}"`:''}>${esc(lead.label)}</button>`;
  }else if(page==='gate'){
   if(v.finished)footer='<p class="og-mission-ready">✦ Travessia concluída · Aurora encontrada</p>';
   else if(v.completed===8&&!v.atHome)footer=action(state,'campaignReturnHome','Ativar farol de retorno a Íris');
@@ -7825,9 +7932,9 @@ function mount(container,app){
   const close=['Continue o treinamento','Feche o cartão para seguir a próxima etapa.','[data-action="close-sheet"]'];
   if(g.region===0&&g.installed){
    if(!g.oxygenMade||!g.fuelMade){const a=!g.oxygenMade?'refillOxygen':'refuel',oxygen=a==='refillOxygen';
-    if(v.sheet==='maintenance'){if(!visible(`[data-action="${a}"]`))return ['Abastecimento de bordo','Escolha o serviço indicado. A receita mostra consumo, estoque e resultado.',`[data-maintenance="${a}"]`];return [oxygen?'Plantas viram oxigênio':'Minério vira combustível',oxygen?'O kit didático já traz 1 Samambaia-lume para esta aula; ela não veio da extração. Uma unidade produz até 12 O₂; em mundos respiráveis, a atmosfera também ajuda.':'3 minérios rendem até 12 de combustível. Cada viagem e descida consome reservas: veja quanto sobra antes de partir.',`[data-action="${a}"]`];}
+    if(v.sheet==='maintenance'){if(!visible(`[data-action="${a}"]`))return ['Abastecimento de bordo','Escolha o serviço indicado. A receita mostra consumo, estoque e resultado.',`[data-maintenance="${a}"]`];return [oxygen?'Plantas viram oxigênio':'Minério vira combustível',oxygen?'A Samambaia-lume do kit de treino rende até 12 O₂. Em mundos respiráveis, você também pode usar o ar local.':'3 minérios rendem até 12 de combustível. Cada viagem e descida consome reservas: veja quanto sobra antes de partir.',`[data-action="${a}"]`];}
     if(v.sheet==='workshop')return ['Manutenção','Aqui você produz oxigênio e combustível, repara o casco e refina células de dobra.','[data-action="maintenance"]'];
-    if(v.sheet)return close;if(v.tab!=='ship')return ['Oficina de bordo','Vamos usar os recursos que você trouxe.','.og-tabs [data-tab="ship"]'];if(v.shipDetail.mode==='exterior')return ['Entre na nave','Toque na nave para abrir os compartimentos.','#og-canvas'];return ['Oficina de bordo','Oficina: manutenção repõe reservas; componentes viram módulos. Tudo ocupa espaço no depósito.','[data-action="workshop"]'];
+    if(v.sheet)return close;if(v.tab!=='ship')return ['Oficina de bordo','Vamos usar os recursos que você trouxe.','.og-tabs [data-tab="ship"]'];if(v.shipDetail.mode==='exterior')return ['Entre na nave','Toque na nave para abrir os compartimentos.','#og-canvas'];return ['Oficina de bordo','Abra Manutenção para repor oxigênio e combustível. Depois vamos montar seu primeiro módulo.','[data-action="workshop"]'];
    }
    if(!g.crafted){
     if(v.sheet==='fabricator'){
@@ -7844,11 +7951,11 @@ function mount(container,app){
    return ['Primeira preparação concluída','Você já coletou, extraiu, abasteceu e montou um abrigo. Vamos testar o frio de Prisma.',null,'guideRegion','Rumo à geleira'];
   }
   if(g.region>0){
-   if(g.visited.includes(g.region)){if(v.sheet)return close;return g.region===3?['Pronto para o desconhecido','Seu abrigo segue com você; kits de treino ficam em Prisma. Missão mostra a próxima meta; Catálogo registra sua jornada. Viaje aos entrepostos para comércio e alianças. Nos postos restaurados: Aural cultiva ar, Veyra lê mundos e Thar recupera peças. O sinal violeta indica vida única.',null,'guideFinish','Começar a jornada']:['Amostra a bordo','Carga no depósito; descobertas entram no Catálogo. Consulte energia e custo da volta antes de avançar. A próxima região exige outra proteção.',null,'guideRegion','Próxima região'];}
+   if(g.visited.includes(g.region)){if(v.sheet)return close;return g.region===3?['Pronto para o desconhecido','Você leva o abrigo. Os kits ficam em Prisma. Abra Missão para localizar o primeiro sinal do Coro e toque na estrela para ver os mundos.',null,'guideFinish','Começar a jornada']:['Amostra a bordo','Carga no depósito; descobertas entram no Catálogo. Consulte energia e custo da volta antes de avançar. A próxima região exige outra proteção.',null,'guideRegion','Próxima região'];}
    if(!ex){if(v.sheet==='sites'){
      const id='g0-p0-s'+g.region;if(!visible(`[data-pick-site="${id}"][aria-pressed="true"]`))return ['Quatro climas, um mundo','Escolha '+regions[g.region].name+'. Cada região tem requisitos próprios.',`[data-pick-site="${id}"]`];
      if(g.region>=2&&!g.loan)return ['Proteção antes da descida','Observe o requisito em vermelho. Nesta demonstração, a escola empresta proteção térmica e suporte atmosférico para o traje. Na campanha, você terá de obter esses módulos.',null,'guideLoan','Receber kit de simulação'];
-     return ['Leia antes de descer',g.region===1?'Seu abrigo atende ao frio. Confira a energia e a reserva para voltar.':g.region===2?'Escudo térmico conectado. Na Forja, você caminha pelo chão vulcânico com o traje ligado à nave; a nave fica no ponto de extração.':'Umbilical conectado. Nesta simulação, você percorre uma plataforma entre nuvens. A nave sustenta seu traje; em gigantes gasosos reais, a exploração continua por sonda.',`[data-action="explore"][data-site="${id}"]`];}
+     return ['Leia antes de descer',g.region===1?'Seu abrigo atende ao frio. Confira a energia e a reserva para voltar.':g.region===2?'Escudo térmico conectado. Na Forja, você caminha pelo chão vulcânico com o traje ligado à nave; a nave fica no ponto de extração.':'Siga pela plataforma entre as nuvens. A mangueira liga seu traje à nave. Em gigantes gasosos, você também vai precisar de uma sonda.',`[data-action="explore"][data-site="${id}"]`];}
     if(v.sheet)return close;if(v.tab!=='explore')return ['Próxima região','Abra Explorar para selecionar outro horizonte de Prisma.','.og-tabs [data-tab="explore"]'];return ['Escolha a região','Abra os locais de Prisma.','[data-action="sites"]'];
    }
    if(v.tab!=='expedition')return ['Retome sua saída','Sua carga ainda está com o explorador.','.og-tabs [data-tab="expedition"]'];
@@ -7857,7 +7964,7 @@ function mount(container,app){
    const target=ex.harvested.length?32:25,index=ex.y*6+ex.x;
    if(index===target)return [target===32?'Voltar com a descoberta':'Coleta e reserva',target===32?'Extraia para guardar a amostra e encerrar a saída.':'Recolher também usa energia. O painel separa energia total, custo da volta e folga.',`[data-action="${target===32?'expeditionExtract':'expeditionCollect'}"]`];
    const next=index===32?26:index===26?(target===25?25:32):26;
-   return ['Energia para ir e voltar',`Região ${g.region+1}/4 · ${E.expeditionReturnRoute(s).reserve} energia para retornar agora. A tempestade não é só decoração.`,`[data-expedition-x="${next%6}"][data-expedition-y="${Math.floor(next/6)}"]`];
+   return ['Energia para ir e voltar',`Região ${g.region+1}/4 · ${E.expeditionReturnRoute(s).reserve} energia para retornar agora. A tempestade pode aumentar esse custo.`,`[data-expedition-x="${next%6}"][data-expedition-y="${Math.floor(next/6)}"]`];
   }
   return null;
  }
@@ -7902,7 +8009,7 @@ function mount(container,app){
  }
  function feedback(event){notice=String(event.detail?.text||'');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice='';schedule();},4400);schedule();}
  container.addEventListener('orbit-guide-feedback',feedback);
- function draw(){frame=0;container.querySelectorAll('.og-guide-target').forEach(e=>e.classList.remove('og-guide-target'));const step=plan();if(!step){tip.hidden=true;ring.hidden=true;selector='';delete container.dataset.training;return;}tip.hidden=false;tip.inert=false;const [title,text,target,action,label]=step;selector=target||'';container.dataset.training=app.getState().guide?.v===2&&app.getState().guide?.active?'prisma':'';const s=app.getState(),energy=s.expedition?` · Energia ${s.expedition.reserve}/${s.expedition.maxReserve}`:'';const markup=`${s.guide?.v===2?`<nav class="og-prisma-progress" aria-label="Regiões de Prisma">${regions.map((r,i)=>`<span data-biome="${r.biome}" class="${s.guide.visited.includes(i)?'done':i===s.guide.region?'current':''}" title="${r.name}">${['Bosque','Gelo','Fogo','Nuvens'][i]}</span>`).join('')}</nav>`:''}<div><strong>${title}</strong><button data-guide-skip>Pular tutorial</button></div><p>${text}</p>${notice?'<small class="og-guide-feedback" role="status"></small>':''}${action?`<button data-guide-start data-guide-command="${action}" class="og-guide-target">${label}</button>`:`<small>Toque no destaque${energy}</small>`}`;if(markup!==last){tip.innerHTML=markup;last=markup;}if(notice){const line=tip.querySelector('.og-guide-feedback');if(line)line.textContent=notice;}if(action)tip.querySelector('[data-guide-start]')?.classList.add('og-guide-target');let el=target&&visible(target);if(!el&&target){el=visible('[data-sheet-page="1"]:not(:disabled)');if(el)selector='[data-sheet-page="1"]';}el?.classList.add('og-guide-target');const bounds=el?.getBoundingClientRect(),origin=container.getBoundingClientRect();const height=tip.offsetHeight, top=container.clientWidth>=900?75:0, bottom=Math.max(top,container.clientHeight-70-height);
+ function draw(){frame=0;container.querySelectorAll('.og-guide-target').forEach(e=>e.classList.remove('og-guide-target'));const step=plan();if(!step){tip.hidden=true;ring.hidden=true;selector='';delete container.dataset.training;return;}tip.hidden=false;tip.inert=false;const [title,text,target,action,label]=step;selector=target||'';container.dataset.training=app.getState().guide?.v===2&&app.getState().guide?.active?'prisma':'';const s=app.getState(),energy=s.expedition?` · Energia ${s.expedition.reserve}/${s.expedition.maxReserve}`:'';const markup=`${s.guide?.v===2?`<nav class="og-prisma-progress" aria-label="Regiões de Prisma">${regions.map((r,i)=>`<span data-biome="${r.biome}" class="${s.guide.visited.includes(i)?'done':i===s.guide.region?'current':''}" title="${r.name}">${['Bosque','Gelo','Fogo','Nuvens'][i]}</span>`).join('')}</nav>`:''}<div><strong>${title}</strong><button data-guide-skip>Pular tutorial</button></div><p>${text}</p>${notice?'<small class="og-guide-feedback" role="status"></small>':''}${action?`<button data-guide-start data-guide-command="${action}" class="og-guide-target">${label}</button>`:`<small>${container.querySelector('#og-field-cells[inert]')&&app.getState().expedition?'Aguarde o terreno carregar':'Toque no destaque'}${energy}</small>`}`;if(markup!==last){tip.innerHTML=markup;last=markup;}if(notice){const line=tip.querySelector('.og-guide-feedback');if(line)line.textContent=notice;}if(action)tip.querySelector('[data-guide-start]')?.classList.add('og-guide-target');let el=target&&visible(target);if(!el&&target){el=visible('[data-sheet-page="1"]:not(:disabled)');if(el)selector='[data-sheet-page="1"]';}el?.classList.add('og-guide-target');const bounds=el?.getBoundingClientRect(),origin=container.getBoundingClientRect();const height=tip.offsetHeight, top=container.clientWidth>=900?75:0, bottom=Math.max(top,container.clientHeight-70-height);
  const overlap=y=>bounds?Math.max(0,Math.min(y+height,bounds.bottom-origin.top+12)-Math.max(y,bounds.top-origin.top-12)):0;
  const y=overlap(top)<=overlap(bottom)?top:bottom;tip.style.top=y+'px';tip.style.bottom='auto';tip.dataset.position='placed';
  ring.hidden=!bounds||tip.contains(el);if(!ring.hidden)Object.assign(ring.style,{left:(bounds.left-origin.left)+'px',top:(bounds.top-origin.top)+'px',width:bounds.width+'px',height:bounds.height+'px'});}
@@ -7979,7 +8086,7 @@ function rack(v){return `<span class="og-journey-rack" aria-label="${v.completed
 function tracker(s){if(s.guide?.active||!s.campaign?.introSeen)return '';const lead=E.campaignLead(s);return `<button class="og-journey-track" data-action="journey" aria-label="Objetivo: ${esc(lead.title)}. ${esc(lead.progress)}. ${lead.completed} de 8 tecnologias."><span><b>${lead.completed===8?'CORO COMPLETO':'SALVAR ÍRIS'}</b>${rack(lead)}<small>${lead.completed}/8</small></span><strong>${esc(lead.title)} <i aria-hidden="true">›</i></strong><small class="og-journey-local">${esc(lead.progress)}</small></button>`;}
 function costs(s,cost){const names={fuel:'Combustível',oxygen:'Oxigênio',hull:'Casco'};return `<div class="og-departure-costs">${Object.entries(cost).filter(([,n])=>n>0).map(([key,n])=>`<span data-cost-resource="${key}" class="${s.resources[key]<(key==='hull'?n+1:n)?'is-short':''}">${glyph(key)}<b>−${n}</b><small>${names[key]}<br>${s.resources[key]} a bordo</small></span>`).join('')}</div>`;}
 function debrief(s,event){if(!event)return '';return `<article class="og-story-receipt ${event.advanced?'is-progress':''}" role="status"><small>${event.advanced?'✦ SINAL CONFIRMADO':'CARGA EXTRAÍDA · SINAL PENDENTE'}</small><h3>${esc(event.title)}</h3><p>${esc(event.message)}</p>${event.consequence?`<p class="og-consequence"><b>O que mudou</b> · ${esc(event.consequence)}</p>`:''}${event.advanced?`<div><span>Núcleos <b>${Math.min(event.sites,event.required)}/${event.required}</b></span><span>Mundos <b>${Math.min(event.worlds,event.worldsRequired)}/${event.worldsRequired}</b></span><span>Sistemas <b>${Math.min(event.systems,event.systemsRequired)}/${event.systemsRequired}</b></span></div>`:''}</article>`;}
-function sheet(s){const lead=E.campaignLead(s),v=E.campaignView(s),a=v.active,r=E.campaignRecipes.find(r=>r.id===a?.recipeId);return {singleCard:true,title:'Seu próximo passo',header:`<button class="og-journey-banner" data-action="campaign" aria-label="Ver a história do Coro do Limiar"><span><b>SALVAR ÍRIS · ${lead.completed}/8</b>${rack(lead)}</span><small>${v.finished?'Aurora reencontrada. Nosso lar voltou a respirar.':'Oito tecnologias para alcançar Aurora e restaurar a vida em casa.'}</small></button>`,html:`<article class="og-journey-next">${r?root.OrbitArt.icon(r.type,'',r):''}<div><small>AGORA · ${esc(lead.progress)}</small><h3>${esc(lead.title)}</h3><p>${esc(lead.detail)}</p>${r?`<b>Desbloqueia: ${esc(r.name)}</b>`:''}</div></article>${a?`<div class="og-journey-checklist"><span>${Math.min(a.sitesDone,a.sitesRequired)}/${a.sitesRequired} núcleos</span><span>${Math.min(a.worldsDone,a.worldsRequired)}/${a.worldsRequired} mundos</span><span>${Math.min(a.systemsDone,a.systemsRequired)}/${a.systemsRequired} sistemas</span><span>${a.itemOwned?'✓':'◇'} descoberta única</span></div>`:''}`,footer:`<button class="og-button primary" data-action="${lead.action}">${esc(lead.label)}</button>`};}
+function sheet(s){const v=E.campaignView(s),lead=E.campaignLead(s,v),a=v.active,r=E.campaignRecipes.find(r=>r.id===a?.recipeId);return {singleCard:true,title:'Seu próximo passo',header:`<button class="og-journey-banner" data-action="campaign" aria-label="Ver a história do Coro do Limiar"><span><b>SALVAR ÍRIS · ${lead.completed}/8</b>${rack(lead)}</span><small>${v.finished?'Aurora reencontrada. Nosso lar voltou a respirar.':'Oito tecnologias para alcançar Aurora e restaurar a vida em casa.'}</small></button>`,html:`<article class="og-journey-next">${r?root.OrbitArt.icon(r.type,'',r):''}<div><small>AGORA · ${esc(lead.progress)}</small><h3>${esc(lead.title)}</h3><p>${esc(lead.detail)}</p>${r&&!a.claimed?`<b>Desbloqueia: ${esc(r.name)}</b>`:''}</div></article>${a?`<div class="og-journey-checklist"><span>${Math.min(a.sitesDone,a.sitesRequired)}/${a.sitesRequired} núcleos</span><span>${Math.min(a.worldsDone,a.worldsRequired)}/${a.worldsRequired} mundos</span><span>${Math.min(a.systemsDone,a.systemsRequired)}/${a.systemsRequired} sistemas</span><span>${a.itemOwned?'✓':'◇'} descoberta única</span></div>`:''}`,footer:`<button class="og-button primary" data-action="${esc(lead.action)}" ${lead.recipeId?`data-recipe="${esc(lead.recipeId)}"`:''}>${esc(lead.label)}</button>`};}
 
 function controlArt(action,key){
  const semantic=root.OrbitControlIcons?.forAction(action);if(semantic)return semantic;
@@ -8090,7 +8197,7 @@ window.OrbitHelp={topic:0,render(){const topics=[
  ['Equipamentos','shield','Abra a nave e toque num módulo. Compare atributos antes de instalar. Cada ambiente exige proteções próprias. Favorite peças úteis para evitar reciclá-las.'],
  ['Oficina e reservas','life','Fabrique componentes e módulos na oficina. Na manutenção, confira os ingredientes e o saldo antes de repor reservas. Componentes também ocupam o depósito.'],
  ['Rumo a Aurora','warp','Siga a missão do Coro do Limiar. Cada capítulo revela uma descoberta única e uma receita. Reúna oito tecnologias para atravessar o Olho de Íris e restaurar a vida em casa.'],
- ['Mapa e comércio','engine','Sistema mostra planetas; Galáxia mostra sistemas e o entreposto. Viaje e atraque na estação para negociar. Outras galáxias só revelam seus mundos após a dobra.'],
+ ['Mapa e comércio','engine','No Universo, toque em uma galáxia. Toque numa estrela para ver os mundos do sistema. Voltar sobe um nível. Para negociar, atraque no entreposto. Os sistemas de outra galáxia só aparecem após a dobra.'],
  ['Naves e hangar','engine','Em cada galáxia, um viajante pode esperar no entreposto com uma nave à venda. Ele fica até você comprar ou partir para outra galáxia. A nave comprada vai para o Hangar (Nave aberta → Hangar, ou Estação). Atracado, escolha qual pilotar: módulos, runas, pintura e rastro vão junto. Cada nave tem um trunfo exclusivo, como pousar em oceanos, atravessar rochas ou ver o exemplar único desde o pouso. Um planeta bloqueado avisa quando uma nave sua pousaria nele.']];const i=Math.min(this.topic,topics.length-1),[title,type,body]=topics[i];return {singleCard:true,title:'Guia de bordo',html:`<label class="og-atlas-picker">Assunto<select data-help-topic>${topics.map((t,n)=>`<option value="${n}" ${n===i?'selected':''}>${t[0]}</option>`).join('')}</select></label><article class="og-atlas-detail">${window.OrbitArt.icon(type)}<h3>${title}</h3><p>${body}</p></article>`};}};
 
 (function(root){
@@ -11239,64 +11346,52 @@ root.OrbitFeedback={show(container,result,action,state){
   let state=E.create(),tab='explore',selected=state.location.planetId,sheet=null,inventoryTab='inventory';
   let shipDetail={mode:'exterior'},cargoResource='ore';
   let mapLevel='system',selectedSystem=null,selectedDestination=null,environmentSite=null;
-  // Unified chart camera: one continuous zoom (0 universe, 1 galaxy, 2 system) + pan.
-  // mapLevel is derived from the zoom and kept only for save compatibility.
+  // Legacy saves stored fractional zoom and pan. New views always settle on a single chart.
   const UM=window.OrbitUnifiedMap;
-  let mapZoom=2,mapPan={x:0,y:0},mapZoomAnim=null;
-  // Where the camera is focused, which is not necessarily where the ship is:
-  // a warp destination id while zoomed into that galaxy's frontier, else null
-  // (current galaxy; the focused system is selectedSystem).
+  let mapZoom=2,mapPan={x:0,y:0};
   let mapFocusDestination=null,mapNavCache=null,mapChromeButtons=null,mapCrumb=null;
-  function syncMapLevel(){mapLevel=UM?UM.levelForZoom(mapZoom):mapLevel;}
-  function setMapCamera(zoom,pan){mapZoom=UM?UM.clampZoom(zoom):zoom;if(mapFocusDestination)mapZoom=Math.min(mapZoom,1);if(pan)mapPan=UM?UM.clampPan(pan):pan;syncMapLevel();}
-  // Apply a zoomFocus() result: selection/focus follow the player's point, and
-  // the cached chart layers are rebuilt only when the focus actually changes.
-  function applyMapFocus(focus){
-    if(!focus)return false;
-    const changed=focus.destinationId!==mapFocusDestination||(focus.systemId&&focus.systemId!==selectedSystem);
-    mapFocusDestination=focus.destinationId;
-    if(focus.systemId&&focus.systemId!==selectedSystem){selectedSystem=focus.systemId;const arrival=systemArrival(mapSystem());if(arrival)selected=arrival.id;}
-    if(mapFocusDestination)selectedDestination=mapFocusDestination;
-    if(changed)mapNavCache=null;
-    return changed;
+  let chartAnimations=[];
+  // Back from an untouched map tab returns to the planet. A deliberate dive
+  // remembers the broadest scale visited during this trip.
+  let chartRoot=2;
+  function setMapCamera(zoom){
+    mapZoom=Math.round(UM.clampZoom(zoom));
+    chartRoot=mapZoom;
+    mapLevel=UM.levelForZoom(mapZoom);
+    mapFocusDestination=null;
+    selectedDestination=null;
   }
-  function resolveMapFocus(toZoom,pointed){
-    if(!UM)return null;
-    return UM.zoomFocus({fromZoom:mapZoom,toZoom,pointed,selectedSystemId:selectedSystem,selectedDestinationId:selectedDestination,currentSystemId:currentSystem().id,focusDestinationId:mapFocusDestination});
-  }
-  // Light camera refresh for gestures/animation: cached chart data, only the
-  // camera moves. Rebuilding navigationData() per pointermove was the lag.
-  let mapRefreshLevel=null,mapRefreshQueued=false;
-  function refreshMapCamera(){
-    if(mapRefreshQueued)return;mapRefreshQueued=true;
-    requestAnimationFrame(()=>{mapRefreshQueued=false;
-      if(tab!=='galaxy')return;
-      scene.state.navigation=navigationData();
-      if(scene.reduced)scene.draw(performance.now());
-      if(mapRefreshLevel!==mapLevel){mapRefreshLevel=mapLevel;scene.prepareNavigation();updateMapChrome();}
-    });
-  }
-  function animateMapZoom(target,pointed){
-    const focus=resolveMapFocus(target,pointed);
-    const focusChanged=applyMapFocus(focus);
-    const from=mapZoom,to=focus?focus.zoom:(UM?UM.clampZoom(target):target);
-    if(mapZoomAnim)cancelAnimationFrame(mapZoomAnim);
-    if(focusChanged)render();
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-from)<.01){setMapCamera(to);render();saveSoon();return;}
-    const start=performance.now(),duration=380,fromPan={...mapPan};
-    scene.mapGesture=true;
-    const step=now=>{const k=Math.min(1,(now-start)/duration),eased=k*k*(3-2*k);
-      setMapCamera(from+(to-from)*eased,{x:fromPan.x*(1-eased),y:fromPan.y*(1-eased)});
-      if(tab==='galaxy')refreshMapCamera();
-      if(k<1)mapZoomAnim=requestAnimationFrame(step);
-      else{mapZoomAnim=null;scene.mapGesture=false;render();saveSoon();}
-    };
-    mapZoomAnim=requestAnimationFrame(step);
+  function openChart(level,source=null,destination=null){
+    const origin=source?.getBoundingClientRect();
+    const from=mapZoom,previousRoot=chartRoot;
+    if(sheet)closeSheet();
+    tab='galaxy';environmentSite=null;
+    setMapCamera(UM.zoomForLevel(level));
+    chartRoot=Math.min(previousRoot,mapZoom);
+    if(destination && level==='galaxy')selectedDestination=mapFocusDestination=destination;
+    render();
+    const canvas=$('og-canvas'),map=$('og-map');
+    // Paint once before the compositor expands the new chart. No per-frame layout or input lock.
+    scene.draw(performance.now());
+    if(!scene.reduced&&!scene.light&&canvas.animate&&from!==mapZoom){
+      const box=map.getBoundingClientRect(),cx=box.left+box.width/2,cy=box.top+box.height/2;
+      const dx=origin?origin.left+origin.width/2-cx:0,dy=origin?origin.top+origin.height/2-cy:0;
+      const scale=mapZoom<from ? 1.12 : origin ? .38 : .86;
+      chartAnimations=[canvas,map].map(el=>{
+        const rect=el.getBoundingClientRect();
+        const transformOrigin=(cx-rect.left)+'px '+(cy-rect.top)+'px';
+        return el.animate([{transformOrigin,transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:.25},
+          {transformOrigin,transform:'none',opacity:1}],{duration:245,easing:'cubic-bezier(.2,.75,.25,1)'});
+      });
+    }
+    $('og-map-levels').querySelector('[data-map-level='+level+']')?.focus({preventScroll:true});
+    saveSoon();
   }
   function updateMapChrome(){
     root.dataset.mapLevel=mapLevel;
     if(!mapChromeButtons)mapChromeButtons=[...$('og-map-levels').querySelectorAll('[data-map-level]')];
     for(const b of mapChromeButtons){const active=b.dataset.mapLevel===mapLevel;b.setAttribute('aria-pressed',String(active));b.classList.toggle('is-active',active);}
+    $('og-map-levels').querySelector('[data-map-level=system]').disabled=!!mapFocusDestination;
     if(!mapCrumb)mapCrumb=$('og-map-breadcrumb');
     if(mapCrumb){mapCrumb.hidden=tab!=='galaxy';
       const dest=mapFocusDestination?destinations().find(d=>d.id===mapFocusDestination):null;
@@ -11324,10 +11419,11 @@ root.OrbitFeedback={show(container,result,action,state){
     // Saves from before the module close-up was retired may hold mode 'module': that view was the open ship.
     shipDetail={mode:['interior','module'].includes(s.shipDetail?.mode)?'interior':'exterior'};
     mapLevel=['system','galaxy','universe'].includes(s.mapLevel)?s.mapLevel:'system';
-    // Old saves carry only mapLevel; new ones carry the camera. Either restores the same chart.
-    mapZoom=Number.isFinite(s.mapZoom)?(UM?UM.clampZoom(s.mapZoom):s.mapZoom):(UM?UM.zoomForLevel(mapLevel):2);
-    mapPan=UM?UM.clampPan(s.mapPan):{x:0,y:0};syncMapLevel();
-    selectedSystem=s.selectedSystem||null;selectedDestination=s.selectedDestination||null;
+    setMapCamera(Number.isFinite(s.mapZoom)?s.mapZoom:UM.zoomForLevel(mapLevel));
+    selectedSystem=s.selectedSystem||null;
+    if(mapLevel==='galaxy'&&s.selectedDestination&&E.destinations(state).some(d=>d.id===s.selectedDestination)){
+      selectedDestination=mapFocusDestination=s.selectedDestination;chartRoot=0;
+    }
     return true;
   }
   let tutorialCleanup=null;
@@ -11355,13 +11451,15 @@ root.OrbitFeedback={show(container,result,action,state){
     if(sheet==='fabricated')return {label:fabricatedParent==='campaign'?'Missão':'Receita',action:fabricatedParent};
     if(['stored-module','system-module'].includes(sheet)&&['reward','fabricated'].includes(moduleOrigin))return {label:moduleOrigin==='reward'?'Carga recuperada':'Peça fabricada',action:moduleOrigin};
     if(['stored-module','system-module'].includes(sheet)&&moduleOrigin==='workshop')return {label:'Receita',action:'fabricator'};
+    if(sheet==='fabricator'&&lab.page==='recipe'&&lab.campaignOrigin)return {label:'Missão',action:'campaign'};
     if(placeParents[sheet])return placeParents[sheet];
     if(sheet==='environment'&&environmentSite)return {label:'Locais do planeta',action:'sites'};
     if(['stored-module','system-module'].includes(sheet)&&moduleOrigin==='ship')return {label:'Nave aberta',action:'ship-overview'};
     if(sheet==='system-module'&&moduleOrigin==='inventory'&&!selectedCandidateId)return {label:'Módulos',action:'modules'};
     if(sheet==='fabricator'){const prev=lab.history?.at(-1);return {label:lab.page==='component'?(prev?.page==='component'?'Peça principal':lab.returnRecipeId?'Receita':prev?.page==='components'?'Componentes':'Bancada'):lab.page==='recipe'?'Categoria':lab.page==='type'?'Categorias':'Oficina',action:'lab-parent'};}
     const places={civilizations:['Estação','station'],'alien-post':['Planeta','world'],fleet:['Nave aberta','ship-overview'],'fleet-trader':['Estação','station'],xeno:['Menu','menu'],'xeno-specimen':['Laboratório','xeno'],'xeno-rune':['Laboratório','xeno'],'xeno-tools':['Estação','station'],'station-route':['Mapa','world'],settings:['Menu','menu'],saves:['Menu','menu'],'save-review':['Partida segura','saves'],contracts:['Estação','station'],'overdrive-menu':['Retorno à nave','expedition-return-menu'],'stock-components':['Estoque','stock'],station:['Mapa','world'],market:['Estação','station'],'market-item':['Mercado','market'],stock:['Nave','world'],modules:['Estoque','stock'],'stored-module':['Módulos','modules'],'salvage-review':['Cartão','stored-module'],workshop:['Nave','world'],maintenance:['Oficina','workshop'],fabricated:['Módulos','modules'],'system-module':[selectedCandidateId?'Cartão':'Nave aberta',selectedCandidateId?'stored-module':'ship-overview'],'cargo-content':['Estoque','stock']};
-    const [label,action]=places[sheet]||['Jogo','world'];return {label,action};
+    const origin=tab==='galaxy'?'Mapa':tab==='ship'?(shipDetail.mode==='interior'?'Nave aberta':'Nave'):tab==='expedition'?(state.expedition?'Terreno':'Missão'):'Planeta';
+    const [label,action]=places[sheet]||[origin,'world'];return {label,action};
   }
   function updateHistoryButtons(){}
   function navigate(fn){const before=saveCount;fn();if(saveCount===before)saveSoon();}
@@ -11450,6 +11548,8 @@ root.OrbitFeedback={show(container,result,action,state){
 
   function missionDots(){return `<div class="og-mission-dots" aria-label="${Math.min(5,state.mission.stage+1)} de 5 etapas da primeira expedição">${[0,1,2,3,4].map(i=>`<i class="${i<state.mission.stage?'complete':i===state.mission.stage?'current':''}"></i>`).join('')}</div>`;}
   function render(){
+    for(const animation of chartAnimations)animation.cancel();
+    chartAnimations=[];
     mapNavCache=null;
     if(!state.galaxy.planets.some(p=>p.id===selected))selected=state.location.planetId;
     if(!systems().some(s=>s.id===selectedSystem))selectedSystem=currentSystem().id;
@@ -11469,7 +11569,7 @@ root.OrbitFeedback={show(container,result,action,state){
     fieldScene?.update({planet:here(),view:ex,shipModel:state.fleet?.active||'andorinha'});
     $('og-map-levels').hidden=tab!=='galaxy';updateMapChrome();
     $('og-ship-back').hidden=tab!=='ship';$('og-module-hotspots').hidden=tab!=='ship'||shipDetail.mode!=='interior';
-    $('og-canvas').setAttribute('aria-label',tab==='ship'&&shipDetail.mode!=='exterior'?'Interior do foguete com oito módulos. Selecione um compartimento para examinar seu encaixe.':'Foguete e planeta. Toque na nave para abrir o casco. Arraste para girar.');
+    $('og-canvas').setAttribute('aria-label',tab==='galaxy'?'Carta celeste. Toque em uma galáxia ou estrela para abrir.':tab==='ship'&&shipDetail.mode!=='exterior'?'Interior do foguete com oito módulos. Selecione um compartimento para examinar seu encaixe.':'Foguete e planeta. Toque na nave para abrir o casco. Arraste para girar.');
     if(tab==='explore')renderExplore();else if(tab==='ship')renderShip();else if(tab==='galaxy')renderMap();else renderExpedition(ex);
     renderShipStats();
     window.OrbitXenoUI?.header(root,state);
@@ -11622,45 +11722,48 @@ root.OrbitFeedback={show(container,result,action,state){
     else{tab='explore';render();save();root.querySelector('[data-tab="explore"]').focus({preventScroll:true});}
   }
   function navigationData(){
-    // Cached layers: gestures only move the camera over this data. render()
+    // The scene and accessible controls share a chart snapshot. render()
     // invalidates the cache whenever state or selection changes.
-    if(mapNavCache)return {...mapNavCache.layers[mapLevel],unified:true,camera:{zoom:mapZoom,pan:{...mapPan}},layers:mapNavCache.layers};
-    const sy=mapSystem(),level=mapLevel;
+    if(mapNavCache)return mapNavCache;
+    const level=mapLevel,sy=mapSystem();
+    const galaxy={kind:state.galaxy.kind};
+    const star={name:sy.name,kind:sy.kind,color:sy.starColor};
     const campaign=state.campaign||{chapter:0,crafted:0,finished:false};
-    const frequency=UM?UM.frequencyActive(campaign.chapter,campaign.crafted,campaign.finished):false;
-    // System layer: every planet in its own skin; unscanned worlds stay veiled.
-    const planets=sy.planetIds.map(id=>state.galaxy.planets.find(p=>p.id===id)).filter(Boolean);
-    const systemNodes=planets.map((planet,i)=>{const angle=-Math.PI/2+i*Math.PI*2/planets.length,orbit=[29,43,35,46,39,32][i%6];
-      return {id:planet.id,x:50+Math.cos(angle)*orbit,y:50+Math.sin(angle)*orbit,size:planet.medium==='gas'?23:planet.medium==='liquid'?19:14+Math.min(4,planet.size*3),planet,name:planet.name,color:planet.color,kind:planet.biome,selected:planet.id===selected,current:planet.id===state.location.planetId,blocked:!assessment(planet).allowed||!systemAssessment(sy.id).allowed,discovery:UM?UM.planetDiscovery(planet,state.location.planetId):'scanned'};});
-    // Galaxy layer: each system is its star's own art; unscanned systems hide their planets.
-    const galaxyPositions=[[23,18],[78,35],[26,78],[78,83]];
-    const galaxyNodes=systems().map((sys,i)=>({id:sys.id,x:galaxyPositions[i%4][0],y:galaxyPositions[i%4][1],size:sys.kind==='blue-giant'?23:sys.kind==='pulsar'?14:19,name:sys.name,color:sys.starColor,kind:sys.kind,selected:sys.id===selectedSystem,current:sys.id===currentSystem().id,blocked:!systemAssessment(sys.id).allowed,discovery:UM?UM.systemDiscovery(sys,state.galaxy.planets,currentSystem().id):'scanned'}));
-    // Universe layer: the current galaxy in its own form, the warp routes to the next
-    // galaxy as their phenomena, and the galaxies still ahead as nameless silhouettes
-    // whose shape is already theirs. Zooming out never names what was not reached.
-    const d=destinations().find(item=>item.id===selectedDestination)||null;
-    const universeNodes=[{id:'current-galaxy',galaxy:true,x:26,y:30,size:26,name:state.galaxy.name,color:'#c9d8b8',kind:state.galaxy.kind,selected:!d,current:true,blocked:false,discovery:'current'}];
-    destinations().forEach((item,i)=>{const pos=[[72,22],[82,58],[58,84]][i%3];
-      universeNodes.push({id:item.id,x:pos[0],y:pos[1],size:24,name:item.name,color:['#97cae5','#e5b9a1','#ada4e1'][i%3],kind:item.kind,selected:item.id===d?.id,current:false,blocked:state.resources.warpFuel<item.warpCost,discovery:'next'});});
-    const futureCount=Math.max(0,8-(campaign.chapter+1));
-    for(let i=0;i<futureCount;i++){
-      const index=state.galaxyIndex+2+i,angle=i*2.4+.7;
-      universeNodes.push({id:'future-galaxy-'+index,silhouette:true,x:50+Math.cos(angle)*40,y:50+Math.sin(angle)*38,size:20,name:'Galáxia não alcançada',color:'#8fa5b8',kind:UM?UM.silhouetteKind(state.seed,index):'verdant',selected:false,current:false,blocked:true,discovery:'future'});
+    const frequency=UM.frequencyActive(campaign.chapter,campaign.crafted,campaign.finished);
+    if(level==='system'){
+      const routeAllowed=systemAssessment(sy.id).allowed;
+      // System layer: every planet in its own skin; unscanned worlds stay veiled.
+      const planets=sy.planetIds.map(id=>state.galaxy.planets.find(p=>p.id===id)).filter(Boolean);
+      const systemNodes=planets.map((planet,i)=>{const angle=-Math.PI/2+i*Math.PI*2/planets.length,orbit=[29,43,35,46,39,32][i%6];
+        return {id:planet.id,x:50+Math.cos(angle)*orbit,y:50+Math.sin(angle)*orbit,size:planet.medium==='gas'?23:planet.medium==='liquid'?19:14+Math.min(4,planet.size*3),planet,name:planet.name,color:planet.color,kind:planet.biome,selected:planet.id===selected,current:planet.id===state.location.planetId,blocked:!assessment(planet).allowed||!routeAllowed,discovery:UM?UM.planetDiscovery(planet,state.location.planetId):'scanned'};});
+      const hole=E.campaignView?.(state)?.wormhole;
+      const wormhole=hole?.visible&&hole.systemId===sy.id?hole:null;
+      mapNavCache={level,nodes:systemNodes,galaxy,star,wormhole,selectedId:selected,currentId:state.location.planetId};
+    }else if(level==='galaxy'){
+      const focusDest=mapFocusDestination&&destinations().find(item=>item.id===mapFocusDestination);
+      if(focusDest){
+        const node={id:focusDest.id,destination:true,x:50,y:48,name:focusDest.name,kind:focusDest.kind,
+          selected:true,blocked:state.resources.warpFuel<focusDest.warpCost,discovery:'next'};
+        mapNavCache={level,nodes:[node],galaxy:{kind:focusDest.kind},frequency,selectedId:node.id};
+      }else{
+        // Galaxy layer: each system is its star's own art; unscanned systems hide their planets.
+        const galaxyPositions=[[23,18],[78,35],[26,78],[78,83]];
+        const galaxyNodes=systems().map((sys,i)=>({id:sys.id,x:galaxyPositions[i%4][0],y:galaxyPositions[i%4][1],size:sys.kind==='blue-giant'?23:sys.kind==='pulsar'?14:19,name:sys.name,color:sys.starColor,kind:sys.kind,selected:sys.id===selectedSystem,current:sys.id===currentSystem().id,blocked:!systemAssessment(sys.id).allowed,discovery:UM?UM.systemDiscovery(sys,state.galaxy.planets,currentSystem().id):'scanned'}));
+        mapNavCache={level,nodes:galaxyNodes,galaxy,star,selectedId:selectedSystem,currentId:currentSystem().id};
+      }
+    }else{
+      const d=destinations().find(item=>item.id===selectedDestination)||null;
+      const universeNodes=[{id:'current-galaxy',galaxy:true,x:26,y:30,size:26,name:state.galaxy.name,color:'#c9d8b8',kind:state.galaxy.kind,selected:!d,current:true,blocked:false,discovery:'current'}];
+      destinations().forEach((item,i)=>{const pos=[[72,22],[82,58],[58,84]][i%3];
+        universeNodes.push({id:item.id,x:pos[0],y:pos[1],size:24,name:item.name,color:['#97cae5','#e5b9a1','#ada4e1'][i%3],kind:item.kind,selected:item.id===d?.id,current:false,blocked:state.resources.warpFuel<item.warpCost,discovery:'next'});});
+      const futureCount=Math.max(0,8-(campaign.chapter+1));
+      for(let i=0;i<futureCount;i++){
+        const index=state.galaxyIndex+2+i,angle=i*2.4+.7;
+        universeNodes.push({id:'future-galaxy-'+index,silhouette:true,x:50+Math.cos(angle)*40,y:50+Math.sin(angle)*38,size:20,name:'Galáxia não alcançada',color:'#8fa5b8',kind:UM?UM.silhouetteKind(state.seed,index):'verdant',selected:false,current:false,blocked:true,discovery:'future'});
+      }
+      mapNavCache={level,nodes:universeNodes,galaxy,frequency,selectedId:d?.id,currentId:'current-galaxy'};
     }
-    const wormhole=E.campaignView?.(state)?.wormhole;
-    // Zoomed into a warp destination: that galaxy's frontier fills the galaxy
-    // scale — its own form and phenomenon, no systems (unknown until the warp).
-    const focusDest=mapFocusDestination?destinations().find(item=>item.id===mapFocusDestination):null;
-    const galaxyLayer=focusDest
-      ?{level:'galaxy',nodes:[{id:focusDest.id,destination:true,x:50,y:44,size:30,name:focusDest.name,color:'#c9d8b8',kind:focusDest.kind,selected:true,current:false,blocked:state.resources.warpFuel<focusDest.warpCost,discovery:'next'}],galaxy:{kind:focusDest.kind},star:null,frequency,selectedId:focusDest.id,currentId:null}
-      :{level:'galaxy',nodes:galaxyNodes,galaxy:{kind:state.galaxy.kind},star:{name:sy.name,kind:sy.kind,color:sy.starColor},selectedId:selectedSystem,currentId:currentSystem().id};
-    const layers={
-      system:{level:'system',nodes:systemNodes,galaxy:{kind:state.galaxy.kind},star:{name:sy.name,kind:sy.kind,color:sy.starColor},wormhole:wormhole?.visible&&wormhole.systemId===sy.id?wormhole:null,selectedId:selected,currentId:state.location.planetId},
-      galaxy:galaxyLayer,
-      universe:{level:'universe',nodes:universeNodes,galaxy:{kind:state.galaxy.kind},frequency,selectedId:d?.id,currentId:'current-galaxy'}
-    };
-    mapNavCache={layers};
-    return {...layers[level],unified:true,camera:{zoom:mapZoom,pan:{...mapPan}},layers};
+    return mapNavCache;
   }
   function systemArrival(sy){
     const worlds=state.galaxy.planets.filter(p=>p.systemId===sy.id);
@@ -11927,9 +12030,16 @@ root.OrbitFeedback={show(container,result,action,state){
     if(['station','market','contracts','civilizations'].includes(name)&&!state.location.stationId)name='station-route';
     const source=sheet,labels={fleet:'Hangar','fleet-trader':'Viajante',journey:'Objetivo',stock:'Estoque',station:'Estação',workshop:'Oficina',menu:'Menu',status:'Condição da nave',market:'Mercado',modules:'Módulos',fabricator:'Receita',journey:'Objetivo','planet-info':'Análise do planeta',sites:'Pontos de exploração'};
     const entrances={fleet:['station','fleet-trader'],'fleet-trader':['station'],campaign:['journey','stock','menu'],'reset-menu':['menu'],stock:['station','workshop','menu'],workshop:['station','menu','status'],modules:['stock','workshop','station','menu','fabricator'],market:['station'], 'market-item':['stock','market'],catalog:['menu'],help:['menu'],environment:['planet-info','sites'],sites:['planet-info'],'rescue-menu':['workshop'],customize:['menu']};
+    labels.campaign='Missão';
+    entrances.viveiro=['workshop'];
+    entrances.station=entrances['station-route']=['campaign','journey'];
+    entrances.sites.push('campaign','journey');
     if(name==='planet-info')delete placeParents['planet-info'];
     if(name==='modules'&&!source&&tab==='ship')placeParents.modules={label:shipDetail.mode==='interior'?'Nave aberta':'Nave',action:shipDetail.mode==='interior'?'ship-overview':'world'};
     else if(entrances[name]){if(entrances[name].includes(source))placeParents[name]={label:labels[source],action:source};else if(!source)delete placeParents[name];}
+    if(!source&&tab==='ship'&&['workshop','fleet','customize'].includes(name)){
+      placeParents[name]={label:shipDetail.mode==='interior'?'Nave aberta':'Nave',action:'world'};
+    }
     if(name==='modules'&&!['stored-module','system-module','salvage-review'].includes(source))moduleOrigin='inventory';
     if(sheet&&sheet!==name)pageMemory[sheet]=sheetPage;
     sheetPage=0;if(!sheet)focusBeforeSheet=document.activeElement;sheet=name;sheetNotice='';$('og-toast').hidden=true;renderSheet();afterSheet(()=>$('og-sheet-backdrop').querySelector('button:not(:disabled)')?.focus({preventScroll:true}));}
@@ -12045,6 +12155,7 @@ root.OrbitFeedback={show(container,result,action,state){
     if(control.dataset.catalogPlanet){const planet=state.galaxy.planets.find(p=>p.id===control.dataset.catalogPlanet);if(!planet)return;closeSheet();selected=planet.id;selectedSystem=planet.systemId;setMapCamera(2,{x:0,y:0});tab=planet.id===state.location.planetId?'explore':'galaxy';render();save();return;}
     if(control.dataset.sheetPage){sheetPage+=Number(control.dataset.sheetPage);renderSheet();return;}
     if(control.dataset.xenoSheet){window.OrbitXenoUI?.select(control.dataset.xenoSpecimen,control.dataset.xenoRune);openSheet(control.dataset.xenoSheet);return;}
+    if(control.dataset.labBack&&sheet==='fabricator'){stepNavigation();return;}
     if(window.OrbitWorkshop.handle(control,lab)){sheetPage=0;sheetNotice='';renderSheet();return;}
     if(control.dataset.fieldHint){toast(control.dataset.fieldHint);return;}
     if(control.dataset.expeditionX!==undefined){act('expeditionMove',{x:Number(control.dataset.expeditionX),y:Number(control.dataset.expeditionY)});return;}
@@ -12052,16 +12163,25 @@ root.OrbitFeedback={show(container,result,action,state){
     if(control.dataset.moduleFocus){focusModule(control.dataset.moduleFocus);return;}
     if(control.dataset.pickSite){environmentSite=control.dataset.pickSite;sheetPage=0;renderSheet();return;}
     if(control.dataset.tab){if(sheet)closeSheet();tab=control.dataset.tab;environmentSite=null;render();save();return;}
-    if(control.dataset.mapLevel){if(sheet)closeSheet();tab='galaxy';environmentSite=null;
-      if(control.dataset.mapLevel==='system'&&mapFocusDestination){toast('Os sistemas dessa galáxia só se revelam depois da dobra.');return;}
-      render();animateMapZoom(UM?UM.zoomForLevel(control.dataset.mapLevel):2);$('og-map-levels').querySelector(`[data-map-level="${control.dataset.mapLevel}"]`)?.focus({preventScroll:true});return;}
-    if(control.dataset.mapZoom){if(sheet)closeSheet();tab='galaxy';render();animateMapZoom(Math.round(mapZoom)+Number(control.dataset.mapZoom));return;}
-    if(control.dataset.mapHome!==undefined){if(sheet)closeSheet();tab='galaxy';mapFocusDestination=null;selectedDestination=null;selectedSystem=currentSystem().id;selected=state.location.planetId;mapPan={x:0,y:0};render();animateMapZoom(2);return;}
-    // Tapping a node only selects it; zoom (pinch, double-tap, +, scale buttons)
-    // is what dives — and it dives into the selection, not into the ship.
-    if(control.dataset.galaxy){tab='galaxy';selectedDestination=null;mapFocusDestination=null;render();save();return;}
-    if(control.dataset.system){selectedSystem=control.dataset.system;selected=systemArrival(mapSystem()).id;render();save();$('og-map').querySelector(`[data-system="${selectedSystem}"]`)?.focus({preventScroll:true});return;}
-    if(control.dataset.destination){selectedDestination=control.dataset.destination;render();save();$('og-map').querySelector(`[data-destination="${selectedDestination}"]`)?.focus({preventScroll:true});return;}
+    if(control.dataset.mapLevel){
+      const level=control.dataset.mapLevel;
+      if(level==='system'&&mapFocusDestination){toast('Os sistemas dessa galáxia só se revelam depois da dobra.');return;}
+      if(tab==='galaxy'&&!sheet&&level===mapLevel)return;
+      openChart(level);return;
+    }
+    if(control.dataset.mapHome!==undefined){
+      selectedSystem=currentSystem().id;selected=state.location.planetId;openChart('system');return;
+    }
+    if(control.dataset.galaxy){openChart('galaxy',control);return;}
+    if(control.dataset.system){
+      selectedSystem=control.dataset.system;selected=systemArrival(mapSystem()).id;
+      openChart('system',control);return;
+    }
+    if(control.dataset.destination){
+      if(mapFocusDestination===control.dataset.destination)openSheet('warp-menu');
+      else openChart('galaxy',control,control.dataset.destination);
+      return;
+    }
     if(control.dataset.select){selected=control.dataset.select;environmentSite=null;render();save();$('og-map').querySelector(`[data-select="${selected}"]`)?.focus({preventScroll:true});return;}
     if(control.dataset.inventory){inventoryTab=control.dataset.inventory;sheetNotice='';renderSheet();return;}
     if(control.dataset.maintenance){maintenanceAction=control.dataset.maintenance;sheetNotice='';renderSheet();return;}
@@ -12069,7 +12189,26 @@ root.OrbitFeedback={show(container,result,action,state){
     if(control.dataset.stockGroup){commerceView.stockGroup=control.dataset.stockGroup;sheetNotice='';renderSheet();return;}
     const action=control.dataset.action;if(!action)return;
     if(action==='journey'){openSheet('journey');return;}
-    if(action==='campaign-route'){const lead=E.campaignLead(state);closeSheet();tab='galaxy';environmentSite=null;const planet=state.galaxy.planets.find(p=>p.id===lead.planetId);if(planet){selected=planet.id;selectedSystem=planet.systemId;setMapCamera(2,{x:0,y:0});}else setMapCamera(0,{x:0,y:0});render();save();return;}
+    if(action==='campaign-recipe'){
+      const active=E.campaignView(state).active;
+      const recipe=E.recipes.find(r=>r.id===control.dataset.recipe);
+      if(!active?.claimed||!recipe||active.recipeId!==recipe.id)return;
+      lab={page:'recipe',type:recipe.type,recipeId:recipe.id,returnRecipeId:recipe.id,panel:'recipe',history:[],campaignOrigin:true};
+      openSheet('fabricator');return;
+    }
+    if(action==='campaign-route'){
+      const lead=E.campaignLead(state);
+      const stationSystem=systems().find(s=>s.id===lead.stationSystemId);
+      if(stationSystem?.id===currentSystem().id){openSheet('station');return;}
+      const planet=stationSystem?systemArrival(stationSystem):state.galaxy.planets.find(p=>p.id===lead.planetId);
+      if(!stationSystem&&planet?.id===here().id&&lead.siteId&&planet.scanned&&!state.expedition&&!state.location.stationId){
+        environmentSite=lead.siteId;openSheet('sites');return;
+      }
+      closeSheet();tab='galaxy';environmentSite=null;
+      if(planet){selected=planet.id;selectedSystem=planet.systemId;setMapCamera(2);}
+      else setMapCamera(0);
+      render();save();return;
+    }
     if(action==='campaign'||action==='campaign-gate'||action==='campaign-relics'){campaignPage=action==='campaign-gate'?'gate':action==='campaign-relics'?'collection':'mission';openSheet('campaign');return;}
     if(action==='campaign-intro'||action==='campaign-ending'){closeSheet();window.OrbitCampaignUI.playClip(root,()=>{E.dispatch(state,'campaignIntro');save();render();},action==='campaign-ending');return;}
     if(action==='components-menu'){lab={page:'components',history:[{page:'home'}]};openSheet('fabricator');return;}
@@ -12119,7 +12258,7 @@ root.OrbitFeedback={show(container,result,action,state){
   window.orbitReceiveSave=receiveSave;
   const onChangeBatched=e=>batchSheet(()=>onChange(e)),onClickBatched=e=>batchSheet(()=>onClick(e)),onSubmitBatched=e=>batchSheet(()=>onSubmit(e)),onKeyBatched=e=>batchSheet(()=>onKey(e));
   function onChange(event){if(event.target.hasAttribute('data-campaign-select')){campaignPage=event.target.value;sheetPage=0;renderSheet();return;}if(event.target.hasAttribute('data-help-topic')){window.OrbitHelp.topic=Number(event.target.value);renderSheet();return;}if(event.target.dataset.atlasSelect){catalogView[event.target.dataset.atlasSelect]=Number(event.target.value);renderSheet();return;}if(event.target.hasAttribute('data-atlas-source')){catalogView.sourceId=event.target.value;renderSheet();return;}if(event.target.dataset.preference){const k=event.target.dataset.preference;window.OrbitAudio.set(k,k==='light'?event.target.checked:Number(event.target.value)/100);syncExperience();return;}if(event.target.id==='og-save-file'){const file=event.target.files?.[0];if(file){if(file.size>2000000){sheetNotice='Arquivo grande demais.';renderSheet();return;}file.text().then(receiveSave).catch(()=>{sheetNotice='Não foi possível ler o arquivo.';renderSheet();});}return;}if(event.target.id==='og-module-choice')navigate(()=>{selectedCandidateId=event.target.value;sheetPage=0;sheetNotice='';renderSheet();afterSheet(()=>$('og-module-choice')?.focus({preventScroll:true}));});}
-  function onClick(event){if(window.__orbitMapSuppressClick&&performance.now()<window.__orbitMapSuppressClick)return;const control=event.target.closest('button');if(['nav-back','nav-forward'].includes(control?.dataset.action)||control?.dataset.sheetPage)handleClick(event);else navigate(()=>handleClick(event));}
+  function onClick(event){const control=event.target.closest('button');if(['nav-back','nav-forward'].includes(control?.dataset.action)||control?.dataset.sheetPage)handleClick(event);else navigate(()=>handleClick(event));}
   function onSubmit(event){if(event.target.id==='og-name-form'){event.preventDefault();act('rename',{name:$('og-name').value.trim()});}}
   function navigateBack(){
     // By design, Back is consumed during the introduction and the guided training (use the scene controls or Skip).
@@ -12127,6 +12266,7 @@ root.OrbitFeedback={show(container,result,action,state){
     if(window.OrbitXenoCinema?.isPlaying())return true;
     {const card=root.querySelector('.og-achievement.is-chapter');if(card){card.remove();return true;}}if(root.querySelector('.og-story-clip')||state.guide?.active)return true;
     if(sheet){stepNavigation();save();return true;}
+    if(tab==='galaxy'&&mapZoom>chartRoot){openChart(mapZoom===2?'galaxy':'universe');return true;}
     if(tab==='ship'){shipBack();return true;}
     if(tab!=='explore'&&!state.expedition){tab='explore';render();save();return true;}
     if(state.expedition&&tab!=='expedition'){tab='expedition';render();save();return true;}
@@ -12146,84 +12286,6 @@ root.OrbitFeedback={show(container,result,action,state){
     if(['1','2','3','4'].includes(event.key)&&!state.guide?.active){tab=['ship','explore','galaxy','expedition'][Number(event.key)-1];render();save();}
   }
   root.addEventListener('change',onChangeBatched);root.addEventListener('click',onClickBatched);root.addEventListener('submit',onSubmitBatched);root.addEventListener('keydown',onKeyBatched);root.addEventListener('orbit-clip',syncExperience);document.addEventListener('visibilitychange',onHidden);window.addEventListener('pagehide',flushSave);
-  // Unified chart gestures: pinch, wheel, drag-pan and double-tap drive the same camera
-  // as the scale buttons. Node buttons keep their own taps; gestures start on empty chart.
-  (function mapGestures(){
-    const stage=$('og-stage');if(!stage)return;
-    const pointers=new Map();let pinchStart=null,panStart=null,lastTap=0,gestureMoved=false;
-    const active=()=>tab==='galaxy'&&!sheet;
-    const exempt=e=>e.target.closest('.og-map-levels,.og-context,.og-heading,.og-tabs');
-    // Which chart node is under a gesture point, from the DOM targets the player
-    // sees. The zoom dives into that node, not into the ship's position.
-    function pointedNode(point){
-      if(!UM)return null;
-      const nodes=[...$('og-map').querySelectorAll('.og-nav-node:not(:disabled)')].map(button=>{
-        const r=button.getBoundingClientRect();
-        const kind=button.dataset.system?'system':button.dataset.destination?'destination':button.dataset.galaxy?'current-galaxy':button.dataset.select?'planet':null;
-        return {kind,id:button.dataset.system||button.dataset.destination||button.dataset.galaxy||button.dataset.select,x:r.left+r.width/2,y:r.top+r.height/2};
-      }).filter(n=>n.kind);
-      return UM.nearestNode(nodes,point,130);
-    }
-    stage.addEventListener('pointerdown',e=>{
-      if(!active()||exempt(e))return;
-      if(mapZoomAnim){cancelAnimationFrame(mapZoomAnim);mapZoomAnim=null;scene.mapGesture=false;}
-      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(pointers.size===2){const [a,b]=[...pointers.values()];
-        pinchStart={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom:mapZoom,pointed:pointedNode({x:(a.x+b.x)/2,y:(a.y+b.y)/2})};
-        panStart=null;gestureMoved=true;scene.mapGesture=true;}
-      else panStart={x:e.clientX,y:e.clientY,pan:{...mapPan},moved:false};
-    });
-    stage.addEventListener('pointermove',e=>{
-      if(!active()||!pointers.has(e.pointerId))return;
-      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(pinchStart&&pointers.size===2){
-        const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
-        const target=UM?UM.pinchZoom(pinchStart.zoom,pinchStart.dist,dist):mapZoom;
-        // Crossing into a deeper scale adopts the pointed node as the focus.
-        const focus=resolveMapFocus(target,pinchStart.pointed);
-        if(applyMapFocus(focus))render();
-        setMapCamera(focus?focus.zoom:target);
-        refreshMapCamera();return;
-      }
-      if(panStart){
-        const dx=e.clientX-panStart.x,dy=e.clientY-panStart.y;
-        if(Math.hypot(dx,dy)>6){panStart.moved=true;gestureMoved=true;scene.mapGesture=true;}
-        if(panStart.moved){mapPan=UM?UM.clampPan({x:panStart.pan.x+dx,y:panStart.pan.y+dy}):mapPan;refreshMapCamera();}
-      }
-    });
-    const end=e=>{
-      const wasPinch=!!pinchStart,moved=panStart?.moved,pointed=pinchStart?.pointed;
-      pointers.delete(e.pointerId);
-      if(pointers.size<2)pinchStart=null;
-      if(!pointers.size){
-        panStart=null;scene.mapGesture=false;
-        if(active()&&e.type==='pointerup'&&!exempt(e)){
-          if(wasPinch){window.__orbitMapSuppressClick=performance.now()+350;animateMapZoom(UM?UM.snapZoom(mapZoom):mapZoom,pointed);}
-          else if(moved){window.__orbitMapSuppressClick=performance.now()+350;render();saveSoon();}
-          else{
-            const now=performance.now();
-            if(now-lastTap<340){window.__orbitMapSuppressClick=now+350;
-              const node=pointedNode({x:e.clientX,y:e.clientY});
-              if(node?.kind==='planet'){selected=node.id;}
-              animateMapZoom(UM?UM.doubleTapZoom(mapZoom):2,node);lastTap=0;}
-            else{lastTap=now;if(gestureMoved)render();}
-          }
-        }else if(active()&&gestureMoved){render();saveSoon();}
-        gestureMoved=false;
-      }
-    };
-    stage.addEventListener('pointerup',end);
-    stage.addEventListener('pointercancel',end);
-    stage.addEventListener('wheel',e=>{
-      if(!active()||e.ctrlKey||e.metaKey||exempt(e))return;
-      e.preventDefault();
-      const target=mapZoom-e.deltaY*.0022,focus=resolveMapFocus(target,pointedNode({x:e.clientX,y:e.clientY}));
-      if(applyMapFocus(focus))render();
-      setMapCamera(focus?focus.zoom:target);refreshMapCamera();
-      clearTimeout(stage._mapWheelTimer);
-      stage._mapWheelTimer=setTimeout(()=>{if(active())animateMapZoom(UM?UM.snapZoom(mapZoom):mapZoom);},160);
-    },{passive:false});
-  })();
   window.orbitApp={back:navigateBack,getState:()=>state,getView:()=>({tab,selected,sheet,sheetPage,campaignPage,history:{back:history.past.length,forward:history.future.length},systemType,selectedCandidateId,lab:{...lab},catalogView:{...catalogView},cargoResource,mapLevel,mapZoom,mapPan:{...mapPan},selectedSystem,selectedDestination,environmentSite,shipDetail:{...shipDetail}}),act,destroy(){tutorialCleanup?.();window.OrbitCampaignUI?.closeClip();resizeObserver.disconnect();scene.destroy();fieldScene?.destroy();clearTimeout(toastTimer);clearTimeout(effectTimer);clearTimeout(deltaTimer);root.removeEventListener('orbit-clip',syncExperience);flushSave();document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',flushSave);root.removeEventListener('change',onChangeBatched);root.removeEventListener('click',onClickBatched);root.removeEventListener('submit',onSubmitBatched);root.removeEventListener('keydown',onKeyBatched);audioModule?.destroy();delete window.orbitReceiveSave;}};
   let lastSize='';
   const resizeObserver=new ResizeObserver(()=>{const size=root.clientWidth+'x'+root.clientHeight;if(size===lastSize)return;lastSize=size;fitStage();if(sheet)renderSheet();});resizeObserver.observe(root);

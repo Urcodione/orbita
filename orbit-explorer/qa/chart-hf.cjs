@@ -29,18 +29,45 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     }).filter(Boolean)));
     assert(targets.length && targets.every(Boolean));
   }
-  await p.mouse.move(width*.42,height*.4);await p.mouse.wheel(0,240);await p.waitForTimeout(650);
-  assert.equal(await p.evaluate(()=>orbitApp.getView().mapZoom),1);
-  if(width===390){
-    const session=await p.context().newCDPSession(p);
-    const pinch=(type,d)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{id:1,x:195-d,y:400},{id:2,x:195+d,y:400}]:[]});
-    await pinch('touchStart',90);
-    for(let d=87;d>=54;d-=3)await pinch('touchMove',d);
-    await pinch('touchEnd');
-    await p.waitForTimeout(700);
-    assert.equal(await p.evaluate(()=>orbitApp.getView().mapZoom),0);
-    console.log('pinch ok');
+  const button=level=>p.locator('#og-map-levels [data-map-level='+level+']');
+  const view=()=>p.evaluate(()=>orbitApp.getView());
+  await button('universe').tap();
+  const routes=p.locator('#og-map [data-destination]');
+  assert.equal(await routes.count(),3);
+  for(let i=0;i<3;i++){
+    const id=await routes.nth(i).getAttribute('data-destination');
+    await routes.nth(i).tap();
+    await p.waitForTimeout(300);
+    assert.equal((await view()).selectedDestination,id);
+    assert.equal((await view()).mapZoom,1);
+    assert(await button('system').isDisabled());
+    assert.equal(await p.locator('#og-map .og-station-node,#og-map [data-system]').count(),0);
+    await p.screenshot({path:'/tmp/chart-'+width+'-route'+i+'.jpg',quality:85});
+    if(width===390){
+      if(i===1){
+        await p.waitForTimeout(500);
+        await p.reload();
+        await p.waitForFunction(()=>window.orbitApp);
+        assert.equal((await view()).selectedDestination,id);
+        assert(await button('system').isDisabled());
+      }
+      await p.locator('#og-context [data-action=warp-menu]').tap();
+      assert.equal((await view()).sheet,'warp-menu');
+      assert.equal(await p.locator('[data-warp-destination]').first().getAttribute('data-warp-destination'),id);
+      await p.evaluate(()=>orbitApp.back());
+    }
+    await p.evaluate(()=>orbitApp.back());
+    assert.equal((await view()).mapZoom,0);
   }
+  await p.locator('#og-map [data-galaxy="current-galaxy"]').tap();
+  await p.waitForTimeout(300);
+  const star=p.locator('#og-map [data-system]').last();
+  const id=await star.getAttribute('data-system');
+  await star.tap();
+  assert.equal((await view()).selectedSystem,id);
+  assert.equal((await view()).mapZoom,2);
+  await p.waitForTimeout(300);
+  await p.screenshot({path:'/tmp/chart-'+width+'-other.jpg',quality:85});
   assert.deepEqual(errors,[]);
   await p.close();
  }

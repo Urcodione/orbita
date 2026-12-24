@@ -27,6 +27,47 @@ test('planar DOM hit regions match painted ground without diamond clipping',()=>
   assert.equal(buttons[0].tabIndex,-1);
 });
 
+test('weather frames reuse planar targets until view, buttons, or board geometry changes',()=>{
+  let passes=0;
+  const layer={dataset:{},style:{},firstElementChild:{},querySelectorAll(){passes++;return [];}};
+  const s=scene(320,400);s.canvas={parentElement:{querySelector:()=>layer}};
+  for(let i=0;i<30;i++)s.layoutCells();
+  assert.equal(passes,1);
+  layer.firstElementChild={};s.layoutCells();
+  s.width=400;s.layoutCells();
+  s.data.view={...s.data.view};s.layoutCells();
+  assert.equal(passes,4);
+});
+
+test('storm reuses terrain, fog, hose and rain sprites, and updates after discovery',()=>{
+  let allocations=0,gradients=0;
+  const gradient=()=>{gradients++;return {addColorStop(){}};};
+  const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},
+    {get:(o,k)=>k in o?o[k]:()=>{},set:()=>true});
+  context.document={createElement(){allocations++;return {getContext:()=>ctx};}};
+  const s=scene(320,400);
+  Object.assign(s,{ctx,dpr:2,canvas:{},position:{x:2,y:5}});
+  Object.assign(s.data.view,{biome:'forest',weather:{active:true},position:s.position,
+    cells:[{x:2,y:5,kind:'base',visible:true},{x:2,y:4,kind:'unknown',visible:true}]});
+  Prisma.draw(s,1000);
+  const terrain=s.planarGround,fogKey=s.prismaFogKey,firstAllocations=allocations;
+  gradients=0;
+  Prisma.draw(s,1040);
+  assert.equal(s.planarGround,terrain);
+  assert.equal(allocations,firstAllocations);
+  assert(gradients<20,'raindrops are drawn from the atlas instead of two gradients per drop');
+  s.position={x:2,y:4};
+  s.data.view={...s.data.view,position:s.position,cells:[s.data.view.cells[0],{...s.position,visible:true,kind:'ore'}]};
+  Prisma.draw(s,1080);
+  assert.notEqual(s.prismaFogKey,fogKey);
+  assert.equal(s.planarGround.layer,terrain.layer);
+  assert.equal(s.planarGround.fog,terrain.fog);
+  assert.deepEqual(plain(s.planarGround.route.at(-1)),s.position);
+  s.width=390;Prisma.draw(s,1120);
+  assert.equal(s.planarGround.layer.width,780);
+  assert.equal(s.planarGround.fog.width,780);
+});
+
 test('the hose follows visited ground around obstacles and reconstructs from a save',()=>{
   const positions=[[2,5],[1,5],[1,4],[1,3],[2,3],[3,3],[3,4]], cells=positions.map(([x,y])=>({x,y,visited:true,visible:true,kind:'empty'}));
   cells.push({x:2,y:4,visited:false,visible:true,kind:'wall'});

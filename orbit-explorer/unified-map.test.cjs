@@ -96,7 +96,7 @@ test('scale controls are present, large and above the chart', () => {
   const shell = fs.readFileSync(path.join(__dirname, 'shell.html'), 'utf8');
   for (const level of ['universe', 'galaxy', 'system'])
     assert.ok(shell.includes(`data-map-level="${level}"`), level + ' button');
-  assert.ok(shell.includes('data-map-zoom="-1"') && shell.includes('data-map-zoom="1"'), 'zoom +/- step a full scale');
+  assert.ok(!shell.includes('data-map-zoom'), 'discrete charts have no incremental zoom controls');
   assert.ok(shell.includes('data-map-home'), 'home button');
   assert.ok(shell.includes('og-map-breadcrumb'), 'breadcrumb');
   const css = fs.readFileSync(path.join(__dirname, 'navigation.css'), 'utf8');

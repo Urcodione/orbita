@@ -62,6 +62,11 @@ for (const node of layout.nodes) {
   assert.equal(parseFloat(control.style.height), node.hitHeight);
 }
 assert.equal(renderer.prepareNavigation(), layout, 'the layout is cached between animation frames');
+assert(!layout.station,'remote system must not paint an untappable local trading post');
+renderer.state.navigation = {...renderer.state.navigation,nodes:renderer.state.navigation.nodes.map(n=>({...n,discovery:'scanned',blocked:true}))};
+const refreshed = renderer.prepareNavigation();
+assert.equal(refreshed.nodes[0].discovery,'scanned','new survey replaces stale chart data');
+assert.equal(refreshed.nodes[0].blocked,true,'route changes update the cached layout');
 
 // Actual UI rectangles: the desktop destination card reserves one corner; short phones still expose the portal.
 const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;

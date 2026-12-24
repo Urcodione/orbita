@@ -75,7 +75,19 @@
       if (typeof IntersectionObserver !== 'undefined') {
         this.intersection = new IntersectionObserver(entries => { this.visible = entries[0].isIntersecting; if (this.visible) this.wake(); else this.stop(); }); this.intersection.observe(canvas);
       }
-      this.onArtReady=()=>{if(!this.dead){this.cacheKey='';this.draw(performance.now());}};
+      this.onArtReady=event=>{
+        if(this.dead || !this.data?.view)return;
+        // Loading portraits, charts and menu art must not repaint the field.
+        if(window.OrbitPrismaScene?.enabled(this.data)){
+          const biome=this.data.view.biome||this.data.planet?.biome||'forest';
+          const ship=window.OrbitArt?.hullKeys?.(this.data.shipModel)?.ship||'ship';
+          if(![window.OrbitPrismaScene.keys[biome],ship,'fieldSprites','xenoSpecimens','prismaExplorer'].includes(event.detail))return;
+          this.planarGround=null;
+          if(this.prepared&&!this.prepared.ready&&!this.prepared.error)return;
+        }
+        this.cacheKey='';
+        if(!this.paused&&!document.hidden)this.draw(performance.now());
+      };
       window.addEventListener('orbit-art-ready',this.onArtReady);
       this.resize();
     }
@@ -155,6 +167,10 @@
 
     update(data) {
       if (this.dead) return;
+      if(!data?.view){
+        this.planarGround=null; this.prismaFog=null; this.prismaFogKey=null;
+        this.planarLayout=null; this.rainAtlas=null;
+      }
       const prepared=window.OrbitPrismaScene?.prepare(data);
       if(prepared&&prepared!==this.prepared){this.prepared=prepared;prepared.promise.then(()=>{if(!this.dead&&this.prepared===prepared){this.draw(performance.now());this.wake();}});}
       const next = data?.view?.position || (data?.view ? { x: data.view.x ?? 2, y: data.view.y ?? 5 } : null);
@@ -192,7 +208,12 @@
     }
 
     effect(kind) { this.signal = { kind, start: performance.now() }; this.draw(performance.now()); this.wake(); }
-    setPaused(value){this.paused=value;if(value)this.stop();else{this.draw(performance.now());this.wake();}}
+    setPaused(value){
+      const resuming = this.paused && !value;
+      this.paused=value;
+      if(value)this.stop();
+      else{if(resuming)this.draw(performance.now());this.wake();}
+    }
     stop() { cancelAnimationFrame(this.frame); this.frame = 0; }
     wake() {
       if (this.paused || this.dead || this.frame || !this.visible || document.hidden || !this.data?.view || this.reduced) return;
@@ -201,7 +222,7 @@
         this.frame = 0;
         // Rover moves and scan/collect signals animate at full rate; the idle board (weather, bob, pulse) runs at ~24 fps.
         const busy = this.motion || (this.signal && now - this.signal.start < 2500);
-        if (busy || now - this.lastFrame > 40) { this.lastFrame = now; this.draw(now); }
+        if (now - this.lastFrame >= (busy ? 15 : 40)) { this.lastFrame = now; this.draw(now); }
         this.wake();
       });
     }
@@ -619,6 +640,7 @@
       this.media.removeEventListener?.('change', this.onReduce); document.removeEventListener('visibilitychange', this.onVisibility);
       this.canvas.removeEventListener('pointerup', this.onPointer);
       window.removeEventListener('orbit-art-ready',this.onArtReady); this.data = null; this.cache = null; this.fogCache=null;this.routeLayer=null;
+      this.planarGround=null;this.planarLayout=null;this.prismaFog=null;this.rainAtlas=null;
     }
   }
 

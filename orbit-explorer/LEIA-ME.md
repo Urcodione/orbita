@@ -1,6 +1,6 @@
 # Órbita — Fronteiras desconhecidas
 
-Protótipo jogável de exploração espacial para navegador, em português. No computador, os cenários ocupam a tela ampla com HUD e ações contextuais; no celular, a interface se adapta à largura disponível. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
+Jogo de exploração espacial para Android e navegador, em português. No computador, os cenários ocupam a tela ampla com HUD e ações contextuais; no celular, a interface se adapta à largura disponível. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
 
 ## Abrir e jogar
 
@@ -200,7 +200,7 @@ Toda expedição tinha a mesma espinha (2 balizas → operação → circuito �
 
 ### Mapa unificado
 
-Os três menus de navegação (planetas do sistema, sistemas da galáxia, rotas de dobra) viraram uma carta só com zoom semântico contínuo: pinça, roda, arrastar, toque duplo ou os botões Universo/Galáxia/Sistema e +/− movem a mesma câmera, com breadcrumb da escala atual e botão de voltar à nave. Cada entidade mantém sua arte: planeta com a skin do seu bioma, sistema com a arte da sua estrela, galáxia com a forma do seu tipo no atlas. O descobrimento não é revelado pelo zoom: galáxia futura é silhueta sem nome (a forma já é a dela), sistema não escaneado esconde os planetas, mundo não escaneado aparece velado e sem nome, e a frequência do Coro pulsa nas rotas da próxima galáxia só quando a dobra está aberta. Cartões e custos continuam os reais do motor; save antigo com `mapLevel` restaura na mesma escala.
+Toque em **Universo**, **Galáxia** ou **Sistema** para trocar de escala. Toque em uma galáxia para abrir seu mapa e em uma estrela para ver os planetas. A casa leva à posição da nave. Voltar refaz o caminho pelos níveis que você abriu. Uma rota de dobra pode ser examinada antes do salto, mas os sistemas de destino só aparecem na chegada.
 
 ### Mundos hostis
 

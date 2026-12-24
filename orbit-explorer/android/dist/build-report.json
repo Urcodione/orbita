@@ -1,13 +1,13 @@
 {
-  "apk": "orbita-1.3.0.apk",
+  "apk": "orbita-2.0.0.apk",
   "bytes": 19005980,
-  "sha256": "23762749de7361e897da326cf006b5bb991e731a22d87a4f5d96ae223247c03d",
+  "sha256": "5e7c354551c6ce70ee32f0b7fa6e02a618f7333a895fe1e92e13296d5f28cbde",
   "assets": [
     "assets/index.html"
   ],
   "minAndroid": "8.0",
   "targetApi": 36,
-  "version": "1.3.0",
+  "version": "2.0.0",
   "bundledSave": false,
   "networkPermission": false
 }

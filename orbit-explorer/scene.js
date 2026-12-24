@@ -83,7 +83,7 @@
     }else if(level==='galaxy'){
       if(enriched.length===1&&enriched[0].destination){
         // Focused warp destination: its frontier fills the galaxy scale, centred.
-        nodes.push(place(enriched[0],.5,.46,base*1.5,1.35));
+        nodes.push(place(enriched[0],.5,.48,Math.min(width*.306,height*.37),1.5));
       }else{
         const positions=wide?[[.22,.65,1.12],[.73,.25,.76],[.24,.22,.70],[.58,.75,.93]]:[[.24,.22,.86],[.76,.32,.82],[.24,.72,1.0],[.74,.76,.91]];
         enriched.forEach((n,i)=>{const p=positions[i%4];nodes.push(place(n,p[0],p[1],base*(wide?.65:.72)*p[2]));});
@@ -96,7 +96,7 @@
       const starBox=footprint(center.x,center.y,starRadius);
       occupied.push(starBox);
     }
-    if(level!=='universe'&&(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent)))){
+    if(level!=='universe'&&!enriched.some(n=>n.destination)&&(options.station||level==='galaxy'||(level==='system'&&enriched.some(n=>n.isCurrent)))){
       const p=place({id:'__station',kind:'station'},wide?.64:.69,wide?.44:.43,Math.max(19,base*(wide?.52:.57)));
       p.x=p.px;p.y=p.py;extras.push(p);
     }
@@ -586,7 +586,10 @@
       const drawDt = clamp(now - (this.lastDrawNow || now - 16), 1, 48); this.lastDrawNow = now;
       if (this.planetOpacity === undefined) this.planetOpacity = planetTarget;
       this.planetOpacity = this.reduced ? planetTarget : lerp(this.planetOpacity, planetTarget, 1 - Math.exp(-drawDt / 90));
-      c.drawImage(this.layer('backdrop', (c, w, h) => {
+      // The painted chart is opaque. Don't render a second sky and 225 animated
+      // stars behind it on every frame, even while its image is still decoding.
+      const chart = galaxy && Array.isArray(this.state.navigation?.nodes);
+      if (!chart) c.drawImage(this.layer('backdrop', (c, w, h) => {
         const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#06110e'); bg.addColorStop(.48, '#10201a'); bg.addColorStop(1, '#08130f'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
         const fog = c.createRadialGradient(w * .70, h * .22, 0, w * .70, h * .22, w * .65); fog.addColorStop(0, 'rgba(66, 92, 65, .19)'); fog.addColorStop(.55, 'rgba(48, 67, 45, .07)'); fog.addColorStop(1, 'rgba(7,18,13,0)'); c.fillStyle = fog; c.fillRect(0, 0, w, h);
         c.save(); c.translate(w * .44, h * .51); c.rotate(-.38); c.scale(1, .3); const dust = c.createRadialGradient(0, 0, 10, 0, 0, w * .7); dust.addColorStop(0, 'rgba(154, 119, 62, .12)'); dust.addColorStop(.5, 'rgba(69, 95, 56, .11)'); dust.addColorStop(1, 'rgba(16,29,19,0)'); c.fillStyle = dust; c.fillRect(-w, -w, w * 2, w * 2); c.restore();
@@ -594,7 +597,7 @@
         for (let i = 0; i < 70; i++) { const x = rng() * w, y = rng() * h, r = 12 + rng() * 64; const cloud = c.createRadialGradient(x, y, 0, x, y, r); cloud.addColorStop(0, i % 3 ? 'rgba(66,87,56,.025)' : 'rgba(153,111,54,.022)'); cloud.addColorStop(1, 'rgba(7,18,13,0)'); c.fillStyle = cloud; c.fillRect(x-r,y-r,r*2,r*2); }
       }), 0, 0, w, h);
       if(cruising)this.drawCruise(t);
-      this.stars.forEach((s,index) => {
+      if (!chart) this.stars.forEach((s,index) => {
         if(cruising&&index%3!==0)return;
         const x = ((s.x * w - t * (cruising ? 3+s.r*s.r*9 : s.r*.34)) % w + w) % w, y = cruising ? (s.y*h+t*(1+s.r*s.r*2.4))%h : s.y*h;
         const alpha = s.a * (.85 + Math.sin(t * .75 + s.phase) * .15);
@@ -605,7 +608,7 @@
         if (s.r > 1.32) { c.globalAlpha = alpha * .32; c.fillRect(x - 3.3, y - .35, 6.6, .7); c.fillRect(x - .35, y - 3.3, .7, 6.6); }
         c.globalAlpha = 1;
       });
-      if (galaxy) { if (Array.isArray(this.state.navigation?.nodes)) this.drawNavigation(t); else this.drawGalaxy(t, portrait); }
+      if (galaxy) { if (chart) this.drawNavigation(t); else this.drawGalaxy(t, portrait); }
       const planet = this.state.planet || {};
       const medium = planet.medium || (planet.biome === 'gas' ? 'gas' : planet.biome === 'ocean' ? 'liquid' : 'solid');
       const pr = portrait ? Math.min(w * .287, h * .20, 124) : Math.min(w * .162, h * .325, 168);
@@ -747,14 +750,6 @@
       this.mapRect = rect;
       const wide = this.state.navigationLayout?.wide ?? rect.width > 620;
       const controls = syncDom && map ? Array.from(map.querySelectorAll('.og-nav-node')) : [];
-      const labelOf = button => {
-        const cap = button?.querySelector?.('.og-nav-caption');
-        if (!cap || !cap.textContent.trim()) return null;
-        cap.hidden = false; cap.style.width = 'max-content'; cap.style.maxWidth = (wide ? 190 : 100) + 'px';
-        cap.style.height = 'auto'; cap.style.margin = '0';
-        const measured = cap.getBoundingClientRect();
-        return { text: cap.textContent.trim(), width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
-      };
       let station = syncDom ? map?.querySelector('.og-station-node') : null;
       const local = level === 'system' && (nav.nodes || []).some(n => n.current || n.id === nav.currentId);
       if (local && map && syncDom && !station) {
@@ -765,18 +760,36 @@
         map.appendChild(station);
       }
       const hole = syncDom ? map?.querySelector('.og-wormhole-node') : null;
+      // Write the measurement styles together before reading any geometry, to
+      // avoid forcing one layout pass per label on the Android WebView.
+      const captions = new Map();
+      for (const button of [...controls, station, hole]) {
+        const cap = button?.querySelector?.('.og-nav-caption');
+        if (!cap || !cap.textContent.trim()) continue;
+        cap.hidden = false; cap.style.width = 'max-content'; cap.style.maxWidth = (wide ? 190 : 100) + 'px';
+        cap.style.height = 'auto'; cap.style.margin = '0';
+        captions.set(button, cap);
+      }
+      const labelOf = button => {
+        const cap = captions.get(button);
+        if (!cap) return null;
+        const measured = cap.getBoundingClientRect();
+        return { text: cap.textContent.trim(), width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
+      };
       const source = { ...nav, level, nodes: (nav.nodes || []).map(n => {
         const button = controls.find(b => (b.dataset.select || b.dataset.system || b.dataset.destination || b.dataset.galaxy) === n.id);
         return { ...n, label: syncDom ? labelOf(button) : n.label, signal: !!button?.classList?.contains('is-signal') || !!n.signal };
       }) };
       const labels = syncDom ? { __station: labelOf(station), __wormhole: labelOf(hole) } : {};
-      // Layouts are cached per layer signature: zooming/panning never re-packs the chart,
-      // it only transforms the painting and the dominant layer's DOM targets.
-      const signature = [level, rect.x, rect.y, rect.width, rect.height, wide, source.nodes.map(n => n.id + (n.selected ? '*' : '') + (n.current ? '@' : '') + (n.label?.text || '')).join(','), nav.wormhole ? 'w' : ''].join('|');
+      // Cached layouts include the state used by the painter. A new discovery,
+      // changed route cost or resized destination card must not reuse stale data.
+      const signature = JSON.stringify([level, rect, wide, this.state.navigationLayout?.reserved, labels,
+        nav.selectedId, nav.currentId, !!station, !!nav.wormhole,
+        source.nodes.map(n => [n.id,n.kind,n.planet?.seed,n.selected,n.current,n.discovery,n.blocked,n.signal,n.label])]);
       this.mapLayouts = this.mapLayouts || new Map();
       let layout = this.mapLayouts.get(signature);
       if (!layout) {
-        layout = layoutNavigation(rect, source, { ...this.state.navigationLayout, wide, station: level !== 'universe', labels });
+        layout = layoutNavigation(rect, source, { ...this.state.navigationLayout, wide, station: !!station, labels });
         if (this.mapLayouts.size >= 12) this.mapLayouts.delete(this.mapLayouts.keys().next().value);
         this.mapLayouts.set(signature, layout);
       }
@@ -823,43 +836,53 @@
       c.beginPath(); c.arc(0,-size*.48,Math.max(1.1,size*.024),0,TAU); c.fill(); c.restore();
     }
     drawNavigation(t) {
-      const c = this.ctx, nav = this.state.navigation || {};
-      c.save();
-      // A clean charcoal field lets the painted relief and the local amber lights carry the depth.
-      c.fillStyle='rgba(2,9,6,.38)';c.fillRect(0,0,this.width,this.height);
-      c.restore();
-      // One chart, three scales: layers crossfade and scale around the camera focus.
-      // The dominant layer is painted last and owns the accessible DOM targets.
-      const M = window.OrbitUnifiedMap;
-      if (nav.unified && M) {
-        const weights = M.layerWeights(nav.camera?.zoom ?? 2);
-        const side = Math.max(this.width,this.height);
-        const kind = nav.layers?.system?.star?.kind;
-        const nebula = ['blue-giant','pulsar'].includes(kind) ? 'mapIon' :
-          ['red-dwarf','binary'].includes(kind) ? 'mapEmber' : 'mapDust';
-        for (const [key,alpha] of [['mapFrontier',weights.universe*.94+weights.galaxy*.42],[nebula,weights.system*.95]]) {
-          if (alpha < .01 || !window.OrbitArt?.ready?.(key)) continue;
-          c.save(); c.globalAlpha=alpha;
-          c.drawImage(window.OrbitArt.images[key],(this.width-side)/2,(this.height-side)/2,side,side);
-          c.restore();
-        }
-        const order = M.LEVELS.filter(level => weights[level] > .01).sort((a, b) => weights[a] - weights[b]);
-        for (const level of order) {
-          const layerNav = nav.layers?.[level];
-          if (!layerNav) continue;
-          const layout = this.prepareNavigation(layerNav, level, level === nav.level);
-          const { rect } = layout, scale = M.layerScale(nav.camera?.zoom ?? 2, level);
-          const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
-          c.save();
-          c.globalAlpha = weights[level];
-          c.translate(cx + (nav.camera?.pan?.x || 0), cy + (nav.camera?.pan?.y || 0));
-          c.scale(scale, scale); c.translate(-cx, -cy);
-          this.drawNavigationLayer(t, layerNav, level, layout);
-          c.restore();
-        }
+      const nav = this.state.navigation || {};
+      const level=nav.level||'system', chart=nav.layers?.[level]||nav;
+      const layout=this.prepareNavigation(chart,level);
+      this.drawChartSky(chart,layout);
+      this.drawNavigationLayer(t,chart,level,layout);
+    }
+    drawChartSky(chart,layout){
+      const art=window.OrbitArt,kind=chart.star?.kind,region=chart.galaxy?.kind;
+      const system=chart.level==='system',preview=chart.nodes.some(n=>n.destination);
+      const sky=system ? (['blue-giant','pulsar'].includes(kind)?'mapIon':
+        ['red-dwarf','binary'].includes(kind)?'mapEmber':'mapDust') :
+        preview ? ({forge:'mapEmber',verdant:'mapDust',abyss:'mapIon'}[region]||'mapFrontier') : 'mapFrontier';
+      if(!art?.ready?.(sky)){
+        this.ctx.fillStyle='#06110e';
+        this.ctx.fillRect(0,0,this.width,this.height);
         return;
       }
-      this.drawNavigationLayer(t, nav, nav.level || 'system', this.prepareNavigation());
+      // Keep only one viewport-sized background. Crop around the playable area, not the full phone.
+      const {rect}=layout, key=[sky,region,chart.level,rect.x,rect.y,rect.width,rect.height].join('|');
+      if(this.chartSkyKey!==key){
+        if(this.layers?.chartSky)this.layers.chartSky.key='';
+        this.chartSkyKey=key;
+      }
+      const bg=this.layer('chartSky',(g,w,h)=>{
+        const size=Math.max(rect.width,rect.height)*1.08;
+        const x=rect.x+(rect.width-size)/2,y=rect.y+(rect.height-size)/2;
+        const im=art.images[sky];
+        // Dark margins behind the HUD. Fade the edges of the square painting
+        // into them instead of stretching the same texture underneath it.
+        g.fillStyle='#040d10';g.fillRect(0,0,w,h);
+        g.drawImage(im,x,y,size,size);
+        g.globalCompositeOperation='screen';
+        g.globalAlpha=system ? .78 : .36;
+        g.drawImage(im,x,y,size,size);
+        g.globalCompositeOperation='source-over';g.globalAlpha=1;
+        const fade=g.createLinearGradient(0,y,0,y+size);
+        fade.addColorStop(0,'#040d10');fade.addColorStop(.10,'#040d1030');
+        fade.addColorStop(.90,'#040d1020');fade.addColorStop(1,'#040d10');
+        g.fillStyle=fade;g.fillRect(0,0,w,h);
+        if (x>0 || x+size<w) {
+          const side=g.createLinearGradient(x,0,x+size,0);
+          side.addColorStop(0,'#040d10');side.addColorStop(.08,'#040d1000');
+          side.addColorStop(.92,'#040d1000');side.addColorStop(1,'#040d10');
+          g.fillStyle=side;g.fillRect(0,0,w,h);
+        }
+      });
+      this.ctx.drawImage(bg,0,0,this.width,this.height);
     }
     drawNavigationLayer(t, nav, level, layout) {
       const c = this.ctx;
@@ -871,7 +894,7 @@
         c.fillStyle=warmth;c.fillRect(rect.x,rect.y,rect.width,rect.height);
         // The full ellipses are the orbital plane; the bodies are sorted by depth below.
         nodes.forEach(node => {
-          c.strokeStyle = node.isSelected ? 'rgba(204,164,92,.37)' : 'rgba(156,129,76,.20)';
+          c.strokeStyle = node.isSelected ? 'rgba(244,195,125,.57)' : 'rgba(205,170,115,.33)';
           c.lineWidth = node.isSelected ? .95 : .65; c.beginPath();
           c.ellipse(center.x,center.y,node.orbit,node.orbit*tilt,0,0,TAU); c.stroke();
         });
@@ -879,7 +902,7 @@
         if (level === 'galaxy' && !nodes.some(n => n.destination)) {
           const radius=Math.min(rect.width*.49,rect.height*.62);
           c.save(); c.globalAlpha*=.76;
-          window.OrbitArt?.galaxyForm?.(c,nav.galaxy||{},center.x,center.y,radius) || window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,radius);
+          window.OrbitArt?.region?.(c,nav.galaxy||{},center.x,center.y,radius) || window.OrbitArt?.galaxy(c,nav.galaxy||{},center.x,center.y,radius);
           c.restore();
         }
         c.save(); c.translate(center.x,center.y); c.rotate(-.28); c.scale(1,.58);
@@ -890,7 +913,7 @@
         for(let i=1;i<nodes.length;i++){c.beginPath();c.moveTo(nodes[i-1].px,nodes[i-1].py);c.lineTo(nodes[i].px,nodes[i].py);c.stroke();}c.setLineDash([]);
       }
       const selected=nodes.find(n=>n.isSelected),current=nodes.find(n=>n.isCurrent);
-      if(selected&&(!current||selected.id!==current.id)){
+      if(selected&&!selected.destination&&(!current||selected.id!==current.id)){
         const from=current||center,ax=from.px??from.x,ay=from.py??from.y,dx=selected.px-ax,dy=selected.py-ay;
         const mx=(ax+selected.px)/2-dy*.13,my=(ay+selected.py)/2+dx*.13;
         c.strokeStyle=selected.blocked?'rgba(199,132,99,.57)':'rgba(222,181,106,.65)';c.lineWidth=1;c.setLineDash([3,7]);
@@ -903,7 +926,7 @@
       for(const node of [...nodes].sort((a,b)=>a.py-b.py)){
         const x=node.px,y=node.py,r=node.radius;
         if(level==='system'&&!starPainted&&y>=center.y){this.drawNavStar(center.x,center.y,starRadius,nav.star?.kind||'yellow',nav.star?.color||nav.star?.starColor,t);starPainted=true;}
-        if(node.isSelected){
+        if(node.isSelected&&!node.destination){
           const halo=c.createRadialGradient(x,y,r,x,y,r+20);halo.addColorStop(0,'rgba(222,174,89,.16)');halo.addColorStop(1,'rgba(212,154,63,0)');
           c.fillStyle=halo;c.fillRect(x-r-20,y-r-20,(r+20)*2,(r+20)*2);
         }
@@ -926,7 +949,7 @@
           }
         }else if(level==='galaxy'&&node.destination){
           // The focused destination galaxy in its own form; systems stay unknown.
-          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92)||window.OrbitArt?.phenomenon(c,node,x,y,r))){
+          if(!window.OrbitArt?.phenomenon(c,node,x,y,r)){
             const key=`${node.id}:${node.kind}:${node.color}`;
             if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
             c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
@@ -951,7 +974,7 @@
           this.drawNavStar(x,y,r,node.kind||'yellow',node.color,t);c.restore();
         }else if(node.galaxy){
           // The current galaxy in its own painted form, by kind.
-          if(!(window.OrbitArt?.galaxyForm?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92))){
+          if(!(window.OrbitArt?.region?.(c,node,x,y,r*.92)||window.OrbitArt?.galaxy(c,node,x,y,r*.92))){
             const key=`${node.id}:${node.kind}:${node.color}`;
             if(!this.mapArtCache.has(key)){if(this.mapArtCache.size>=28)this.mapArtCache.delete(this.mapArtCache.keys().next().value);this.mapArtCache.set(key,galaxyStamp(node));}
             c.drawImage(this.mapArtCache.get(key),x-r*1.22,y-r*1.22,r*2.44,r*2.44);
@@ -984,7 +1007,7 @@
             c.restore();
           }
         }
-        if(node.isSelected){
+        if(node.isSelected&&!node.destination){
           c.strokeStyle='rgba(239,200,128,.85)';c.lineWidth=1;c.beginPath();c.ellipse(x,y,r*(level==='universe'?1.5:1)+7,r+7,0,0,TAU);c.stroke();
           c.fillStyle='#edc27b';c.beginPath();c.arc(x-r*(level==='universe'?1.5:1)-7,y,2,0,TAU);c.fill();
         }

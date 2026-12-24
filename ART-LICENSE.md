@@ -22,6 +22,8 @@ A licença permite adaptações, redistribuição e uso comercial, respeitadas s
 
 ## Origem e direitos de terceiros
 
+A capa de Órbita 2.0 foi criada com o gerador de imagens da OpenAI a partir da capa anterior. As capturas de tela em `docs/images/` vêm da versão jogável. As pinturas da carta celeste incluem imagens do Higgsfield, com [origem e instruções registradas](orbit-explorer/assets/src/cartography-v2/HIGGSFIELD.md).
+
 O projeto inclui artes produzidas com auxílio de IA; prompts e arquivos de origem estão preservados onde disponíveis, especialmente em `orbit-explorer/assets/src/`. Este aviso não afirma autoria humana exclusiva nem cria direitos sobre materiais que não sejam protegidos. Licenças e créditos de materiais de terceiros devem ser preservados; esta licença não substitui permissões que o projeto não possui.
 
 Novas contribuições de arte devem identificar autor, origem, ferramentas utilizadas quando pertinente e eventuais condições de terceiros. Direitos sobre nomes e marcas não são concedidos pela CC BY 4.0.

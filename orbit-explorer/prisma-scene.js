@@ -37,6 +37,13 @@
   function layoutCells(scene, g) {
     const layer = scene.canvas.parentElement?.querySelector('#og-field-cells');
     if (!layer) return;
+    // The board stays fixed while weather and footsteps animate. A render can
+    // replace all buttons without changing the size, so track both identities.
+    const prior = scene.planarLayout;
+    if (prior && prior.layer === layer && prior.first === layer.firstElementChild &&
+        prior.view === scene.data.view && prior.g.stepX === g.stepX && prior.g.stepY === g.stepY &&
+        prior.g.originX === g.originX && prior.g.originY === g.originY) return;
+    scene.planarLayout = { layer, first: layer.firstElementChild, view: scene.data.view, g };
     layer.dataset.projection = 'planar';
     Object.assign(layer.style, { inset: '0', display: 'block', pointerEvents: 'none' });
     for (const button of layer.querySelectorAll('[data-expedition-x]')) {
@@ -120,8 +127,7 @@
     const art = window.OrbitArt, key = keys[biome] || keys.forest;
     c.fillStyle = palette.ground; c.fillRect(0, 0, scene.width, scene.height);
     if (art?.ready(key)) {
-      const im = art.images[key], scale = Math.max(scene.width / im.naturalWidth, scene.height / im.naturalHeight);
-      const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+      const im = art.images[key];
       const index=atlasBiomes.indexOf(biome);
       if(index>=0)c.drawImage(im,index%2*im.naturalWidth/2,Math.floor(index/2)*im.naturalHeight/3,im.naturalWidth/2,im.naturalHeight/3,0,0,scene.width,scene.height);
       else c.drawImage(im, 0, 0, scene.width, scene.height);
@@ -130,11 +136,11 @@
     c.fillStyle = '#08120a0a'; c.fillRect(0, 0, scene.width, scene.height);
   }
   function fog(scene, g, cells, palette) {
-    const key = [scene.width, scene.height, scene.dpr, palette.mist, cells.map(c => c.visible ? 1 : 0).join('')].join(':');
+    const key = [scene.width, scene.height, scene.dpr, g.columns, g.rows, palette.mist,
+      cells.filter(c => c.visible && c.kind !== 'unknown').map(c => c.x + ',' + c.y).join(';')].join(':');
     if (scene.prismaFogKey === key) return scene.prismaFog;
-    const layer = document.createElement('canvas'), dpr = scene.dpr || 1;
-    layer.width = Math.ceil(scene.width * dpr); layer.height = Math.ceil(scene.height * dpr);
-    const c = layer.getContext('2d'); c.scale(dpr, dpr);
+    const layer = scene.prismaFog || document.createElement('canvas');
+    const c = layerContext(scene, layer);
     c.fillStyle = '#17251b55'; c.fillRect(0, 0, scene.width, scene.height);
     const light = c.createLinearGradient(0, 0, 0, scene.height);
     light.addColorStop(0, palette.mist + '30'); light.addColorStop(1, palette.mist + '08');
@@ -202,7 +208,7 @@
     sprite(c, index, p, cell.kind === 'wall' ? size * 1.08 : size);
   }
   function drawHose(c, scene, view, g, position, explorerSize) {
-    let route = hoseRoute(view); const base = view.base || { x: 2, y: 5 };
+    let route = scene.planarGround.route; const base = view.base || { x: 2, y: 5 };
     const ship = project(base.x, base.y, g), target = project(position.x, position.y, g);
     if(scene.motion?.points&&scene.motion.fromHose)route=scene.motion.fromHose.slice(0,scene.motion.fromHose.length-(scene.motion.segment||0));
     else if(scene.motion?.fromHose){
@@ -272,6 +278,24 @@
     }
     c.stroke(); c.restore();
   }
+  // Three lengths and nine wind angles. A storm otherwise builds 352 gradients
+  // per frame just for its drops. Draw the atlas at 2x for high-density phones.
+  function rainAtlas(scene, k) {
+    if (scene.rainAtlas?.intensity === k) return scene.rainAtlas;
+    const atlas = scene.rainAtlas || document.createElement('canvas');
+    atlas.width = 3 * 24; atlas.height = 9 * 52; atlas.intensity = k;
+    const c = atlas.getContext('2d');
+    c.scale(2, 2); c.lineWidth = 1.7; c.lineCap = 'round';
+    for (let angle = 0; angle < 9; angle++) for (let j = 0; j < 3; j++) {
+      const x = j * 12 + 4, y = angle * 26 + 22;
+      const left = x + 1 + angle * .5, top = y - (7 + k * 9 + j * 2);
+      const tail = c.createLinearGradient(left, top, x, y);
+      tail.addColorStop(0, 'rgba(200,232,238,0)'); tail.addColorStop(1, 'rgba(214,242,246,' + (.35 + k * .5) + ')');
+      c.strokeStyle = tail; c.beginPath(); c.moveTo(left, top); c.lineTo(x, y); c.stroke();
+      puff(c, x, y, 2.6, '225,248,250', .5 + k * .4);
+    }
+    return scene.rainAtlas = atlas;
+  }
   function weather(c, scene, view, now, biome) {
     const k = weatherIntensity(view, biome), t = scene.reduced ? 0 : now * .001;
     const W = scene.width, H = scene.height;
@@ -286,14 +310,14 @@
       // In calm it is a gentle drizzle under a break of light; in storm, a downpour.
       if (k < .5) puff(c, W * .78, H * .1, W * .42, '255,236,180', .20);
       const drops = scene.reduced ? 22 : Math.round(46 + k * 130);
+      const atlas = rainAtlas(scene, k), row = Math.round(gust * 8) * 52;
+      // Integrate the gust instead of multiplying its instantaneous velocity by
+      // the entire session age, which made rain jump sideways on long trips.
+      const drift = 63*t + 18.5*(Math.sin(.47*t-1.7)/.47 - Math.sin(.93*t+1.7)/.93);
       for (let i = 0; i < drops; i++) {
-        const speed = 340 + (i % 5) * 46, x = wrap(i * 97.3 + t * (26 + gust * 74), W + 30) - 15;
-        const y = wrap(i * 67.7 + t * speed, H + 24) - 12, len = 7 + k * 9 + (i % 3) * 2;
-        const tail = c.createLinearGradient(x, y - len, x - gust * 4, y);
-        tail.addColorStop(0, 'rgba(200,232,238,0)'); tail.addColorStop(1, 'rgba(214,242,246,' + (.35 + k * .5) + ')');
-        c.strokeStyle = tail; c.lineWidth = 1.7; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(x, y - len); c.lineTo(x - gust * 4, y); c.stroke();
-        puff(c, x - gust * 4, y, 2.6, '225,248,250', .5 + k * .4);
+        const speed = 340 + (i % 5) * 46, x = wrap(i * 97.3 - drift, W + 30) - 15;
+        const y = wrap(i * 67.7 + t * speed, H + 28) - 4;
+        c.drawImage(atlas, (i % 3) * 24, row, 24, 52, x - 4, y - 22, 12, 26);
         if (i % 4 === 0) {
           const phase = scene.reduced ? .5 : wrap(t * 1.4 + i * .37, 1);
           c.globalAlpha = (1 - phase) * (.25 + k * .45); c.strokeStyle = '#d8f0ee'; c.lineWidth = 1.1;
@@ -450,22 +474,46 @@
     }
     c.restore();
   }
-  function draw(scene, now) {
-    const c = scene.ctx, { view, planet } = scene.data, biome = view.biome || planet.biome, palette = palettes[biome] || palettes.forest;
-    const g = geometry(scene), cells = view.cells || [], position = scene.currentPosition(now);
-    layoutCells(scene, g); background(c, scene, biome, palette);
+  function layerContext(scene, layer) {
+    const dpr = scene.dpr || 1;
+    const w = Math.ceil(scene.width * dpr), h = Math.ceil(scene.height * dpr);
+    if (layer.width !== w) layer.width = w;
+    if (layer.height !== h) layer.height = h;
+    const c = layer.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, scene.width, scene.height);
+    return c;
+  }
+  // Engine views are snapshots. Keep one terrain raster per active expedition,
+  // reusing its backing store on movement, collection, and newly revealed cells.
+  function ground(scene, view, g, biome, palette) {
+    const prior = scene.planarGround;
+    if (prior && prior.view === view && prior.biome === biome && prior.width === scene.width &&
+        prior.height === scene.height && prior.dpr === scene.dpr) return prior;
+    const layer = prior?.layer || document.createElement('canvas');
+    const c = layerContext(scene, layer), cells = view.cells || [];
+    background(c, scene, biome, palette);
     for (const cell of cells) if (cell.visible && cell.moveAllowed) {
       const p = project(cell.x, cell.y, g);
       ellipse(c, p.x, p.y + 2, Math.min(g.stepX, g.stepY) * .25, Math.min(g.stepX, g.stepY) * .12, '#e5c67c0d', palette.line + '60');
     }
-    const drawables = cells.filter(cell => cell.visible && cell.kind !== 'unknown').map(cell => ({ cell, y: cell.y }));
+    const drawables = cells.filter(cell => cell.visible && cell.kind !== 'unknown' && cell.kind !== 'base');
     drawables.sort((a, b) => a.y - b.y);
-    for (const item of drawables) if (item.cell.kind !== 'base') groundObject(c, item.cell, g, biome, palette);
+    for (const cell of drawables) groundObject(c, cell, g, biome, palette);
+    return scene.planarGround = { layer, view, biome, width: scene.width, height: scene.height, dpr: scene.dpr,
+      route: hoseRoute(view), fog: fog(scene, g, cells, palette) };
+  }
+  function draw(scene, now) {
+    const c = scene.ctx, { view, planet } = scene.data, biome = view.biome || planet.biome, palette = palettes[biome] || palettes.forest;
+    const g = geometry(scene), position = scene.currentPosition(now);
+    layoutCells(scene, g);
+    const terrain = ground(scene, view, g, biome, palette);
+    c.drawImage(terrain.layer, 0, 0, scene.width, scene.height);
     groundLife(c, scene, view, g, biome, now);
     const base = view.base || { x: 2, y: 5 }, ship = project(base.x, base.y, g);
     ellipse(c, ship.x, ship.y + 1, g.size * .65, g.size * .19, '#07120c77'); landedShip(c, scene, ship, g);
     drawHose(c, scene, view, g, position, g.size * 1.0); explorer(c, scene, view, g, position);
-    c.drawImage(fog(scene, g, cells, palette), 0, 0, scene.width, scene.height);
+    c.drawImage(terrain.fog, 0, 0, scene.width, scene.height);
     weather(c, scene, view, now, biome);
   }
   window.OrbitPrismaScene = { enabled, geometry, project, cellAt, layoutCells, hoseRoute, draw, keys, explorerAnchor, prepare };
