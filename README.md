@@ -1,5 +1,8 @@
 # Órbita — Fronteiras desconhecidas
 
+**In English:** [Órbita — Unknown Frontiers](#orbita--unknown-frontiers-english) · **En español:** el juego incluye español (selector PT / ES / EN en la pantalla principal).
+
+
 ![Órbita 2.0. Um explorador e sua nave diante de um planeta com anéis](docs/images/social-preview.jpg)
 
 **[Baixar para Android · 2.0.0](https://github.com/Urcodione/orbita/releases/download/v2.0.0/orbita-2.0.0.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v2.0.0) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
@@ -71,3 +74,23 @@ O motor está em [engine.js](orbit-explorer/engine.js), a navegação em [ui.js]
 ## Licenças
 
 O [código e a documentação usam MIT](LICENSE). As [artes usam CC BY 4.0](ART-LICENSE.md). Ao reutilizar imagens, dê crédito, inclua o [link da licença](https://creativecommons.org/licenses/by/4.0/) e indique as alterações. Materiais de terceiros mantêm seus próprios avisos.
+
+---
+
+## Órbita — Unknown Frontiers (English)
+
+You are a few steps from your ship when the scanner points to a signal in the middle of the forest. You can reach it. The question is whether enough energy will remain to bring the cargo back.
+
+Órbita is a space-exploration game, now playable in **Portuguese, Spanish and English** — switch anytime with the PT / ES / EN selector on the main screen, or in the options. You pilot a modular ship, choose where to land, and step out on foot, tethered to the ship by an umbilical. Cargo is only safe once you extract it, so every expedition is a decision about when to turn back.
+
+The campaign, **The Choir of the Threshold**, starts on Prisma and crosses eight galaxies: eight discoveries, eight modules, and a signal from the lost ark *Aurora* that arrived before it was sent. Along the way there are ten biomes with living weather, ten ships to find and fly, alien species to study, outposts to trade with, three peoples to earn the trust of, and a single continuous zoom map from universe to planet surface — discovery is never given away: unscanned systems hide their worlds, and future galaxies are nameless silhouettes until you jump.
+
+**Play:** Android 8+ (portrait, offline, distributed via GitHub Releases — see the download link at the top) or in the browser by opening `orbit-explorer/index.html` from a clone/ZIP, or serving it locally:
+
+```bash
+git clone --depth 1 https://github.com/Urcodione/orbita.git
+cd orbita/orbit-explorer
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+No account, no network, no ads: saves stay on your device and can be exported/imported from the menu. Built with plain JavaScript, Canvas 2D and a Python packager. Contributions, playtest reports and translation fixes are welcome — open an issue or a pull request. Code and docs are MIT; artwork is CC BY 4.0 (see the license notes in the Portuguese section above).
