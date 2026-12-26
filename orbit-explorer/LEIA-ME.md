@@ -1,6 +1,6 @@
 # Órbita — Fronteiras desconhecidas
 
-Jogo de exploração espacial para Android e navegador, em português. No computador, os cenários ocupam a tela ampla com HUD e ações contextuais; no celular, a interface se adapta à largura disponível. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
+Jogo de exploração espacial para Android e navegador, em português, espanhol e inglês. O idioma troca na hora pelo seletor PT / ES / EN no topo da tela principal ou em Menu → Som e efeitos → Idioma; a preferência fica salva e, na primeira abertura, o jogo segue o idioma do aparelho/navegador (pt→português, es→espanhol, demais→inglês). O português é o texto-fonte; as traduções vivem em `i18n-dict.js` e o teste `i18n.test.cjs` falha se alguma string visível ficar sem tradução. No computador, os cenários ocupam a tela ampla com HUD e ações contextuais; no celular, a interface se adapta à largura disponível. A tela se ajusta à altura disponível e permanece fixa, sem rolagem. Conteúdo extenso é dividido em páginas com Anterior/Próxima; comandos de ação ficam acessíveis no painel.
 
 ## Abrir e jogar
 

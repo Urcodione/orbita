@@ -129,3 +129,5 @@
 #orbit-game[data-view=galaxy] .og-map-identity h2{font-size:16px}
 #orbit-game[data-view=galaxy] .og-context .og-button.primary{min-height:42px}
 @media(max-height:680px){#orbit-game .og-map-levels{top:58px}#orbit-game .og-map-breadcrumb{top:114px}}
+
+#orbit-game .og-lang{display:flex;gap:2px;margin-left:auto;background:#0d202d;border:1px solid var(--og-line,#314b59);border-radius:10px;padding:2px}#orbit-game .og-lang button{min-width:34px;min-height:32px;border-radius:8px;background:transparent;color:var(--og-dim);font-size:11px;font-weight:600;letter-spacing:.5px}#orbit-game .og-lang button.is-active{background:#35515f;color:var(--og-text)}
