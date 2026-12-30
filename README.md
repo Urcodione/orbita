@@ -5,7 +5,7 @@
 
 ![Órbita 2.0. Um explorador e sua nave diante de um planeta com anéis](docs/images/social-preview.jpg)
 
-**[Baixar para Android · 2.0.0](https://github.com/Urcodione/orbita/releases/download/v2.0.0/orbita-2.0.0.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v2.0.0) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
+**[Baixar para Android · 2.1.0](https://github.com/Urcodione/orbita/releases/download/v2.1.0/orbita-2.1.0.apk)** · [Notas da versão](https://github.com/Urcodione/orbita/releases/tag/v2.1.0) · [Reportar um problema](https://github.com/Urcodione/orbita/issues/new/choose) · [Fazer um fork](https://github.com/Urcodione/orbita/fork)
 
 Você está a poucos passos da nave quando o scanner aponta um sinal no meio da mata. Dá para chegar lá. A dúvida é se ainda vai sobrar energia para voltar com a carga.
 
@@ -33,9 +33,9 @@ As seis imagens são capturas do jogo. A ilustração de capa foi feita para est
 
 ## Jogar
 
-**Android 8 ou superior** · Use o celular em pé. Baixe o [APK na página da versão](https://github.com/Urcodione/orbita/releases/tag/v2.0.0) e abra o arquivo. O jogo é distribuído pelo GitHub, fora da Play Store. Se já joga, exporte a partida em **Menu → Partida segura** antes de atualizar. Instale sobre a versão anterior para manter os dados locais.
+**Android 8 ou superior** · Use o celular em pé. Baixe o [APK na página da versão](https://github.com/Urcodione/orbita/releases/tag/v2.1.0) e abra o arquivo. O jogo é distribuído pelo GitHub, fora da Play Store. Se já joga, exporte a partida em **Menu → Partida segura** antes de atualizar. Instale sobre a versão anterior para manter os dados locais.
 
-**Navegador** · [Baixe o projeto](https://github.com/Urcodione/orbita/archive/refs/tags/v2.0.0.zip), extraia o ZIP e abra `orbit-explorer/index.html`. Se preferir, use um servidor local.
+**Navegador** · [Baixe o projeto](https://github.com/Urcodione/orbita/archive/refs/tags/v2.1.0.zip), extraia o ZIP e abra `orbit-explorer/index.html`. Se preferir, use um servidor local.
 
 ```bash
 git clone --depth 1 https://github.com/Urcodione/orbita.git
